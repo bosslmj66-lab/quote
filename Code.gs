@@ -1,16 +1,8 @@
 /**
  * 하늘정원더파티 예약장부 — 견적서 웹앱 연동용 Google Apps Script
- *
- * 사용법
- * 1) 스프레드시트 '하늘정원더파티 예약장부' → 확장 프로그램 → Apps Script
- * 2) 이 파일 내용을 Code.gs 에 붙여넣고 저장
- * 3) 배포 → 새 배포 → 유형 '웹 앱'
- *    - 다음 사용자 권한으로 실행: 나
- *    - 액세스 권한이 있는 사용자: 모든 사용자
- * 4) 배포 후 나오는 https://script.google.com/macros/s/.../exec 주소를
- *    index.html 의 SHEET_API_URL 에 넣으면 폰·PC·직원 기기에서 예약 장부가 함께 보입니다.
+ * 사용법: 배포 -> 새 배포 -> 웹 앱 / 실행: 나 / 액세스: 모든 사용자
+ * 배포 주소(/exec)를 index.html 의 SHEET_API_URL 에 넣으면 공유 장부가 됩니다.
  */
-
 var SHEET_NAME = '예약장부';
 var HEADERS = ['관리ID', '등록일시', '행사날짜', '시간(부)', '단독홀', '행사종류', '고객명', '연락처', '보증인원', '상차림', '상태', '메모', '최종견적(원)', '수정일시'];
 
@@ -48,9 +40,10 @@ function rows_(sh) {
   var list = [];
   for (var i = 0; i < data.length; i++) {
     var r = data[i];
-    if (String(r[0]).trim() === '') continue;
+    var rowId = String(r[0]).trim();
+    if (!rowId && String(r.join('')).trim() === '') continue;
     list.push({
-      id: String(r[0]).trim(),
+      id: rowId || ('sheet_' + (i + 2)),
       createdAt: fmtTs_(r[1]),
       date: fmt_(r[2]),
       slot: String(r[3] || ''),
@@ -98,6 +91,8 @@ function doPost(e) {
 
 function find_(sh, id) {
   if (!id) return 0;
+  var m = /^sheet_(\d+)$/.exec(id);
+  if (m) return Number(m[1]);
   var last = sh.getLastRow();
   if (last < 2) return 0;
   var ids = sh.getRange(2, 1, last - 1, 1).getValues();
@@ -111,9 +106,10 @@ function up_(sh, b) {
   var id = String(b.id || ('bk_' + Date.now()));
   var now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
   var row = find_(sh, id);
-  var created = row ? fmtTs_(sh.getRange(row, 2).getValue()) : now;
+  var isSheetId = id.indexOf('sheet_') === 0;
+  var created = (row && !isSheetId) ? fmtTs_(sh.getRange(row, 2).getValue()) : (b.createdAt || now);
   var values = [[
-    id, created, b.date || '', b.slot || '', b.hall || '', b.type || '',
+    isSheetId ? ('bk_' + Date.now()) : id, created, b.date || '', b.slot || '', b.hall || '', b.type || '',
     b.customer || '', b.phone || '', Number(b.guests) || 0, b.deco || '',
     b.status || '', b.memo || '', Number(b.estimate) || 0, now
   ]];
