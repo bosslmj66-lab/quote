@@ -89,14 +89,19 @@
         </div>
 
         <h3 class="text-sm font-bold text-slate-900">1. 고객 및 행사 정보</h3>
-        <div class="grid gap-3 sm:grid-cols-3">
+        <div class="grid gap-3 sm:grid-cols-2">
           <div>
             <label for="customerName" class="mb-1 block text-xs font-semibold text-slate-600">고객명 (선택)</label>
             <input id="customerName" type="text" placeholder="예: 김서연" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
           </div>
           <div>
-            <label for="eventDate" class="mb-1 block text-xs font-semibold text-slate-600">희망 날짜</label>
-            <input id="eventDate" type="text" value="2027년 3월 토요일" placeholder="예: 2027년 3월 7일(토)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+            <label for="customerPhone" class="mb-1 block text-xs font-semibold text-slate-600">연락처 (전화번호)</label>
+            <input id="customerPhone" type="tel" inputmode="tel" placeholder="예: 010-1234-5678" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="eventDate" class="mb-1 block text-xs font-semibold text-slate-600">희망 날짜 <span class="font-normal text-slate-400">· 달력에서 선택</span></label>
+            <input id="eventDate" type="date" value="2027-03-06" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+            <p id="eventDateHint" class="mt-1 text-[11px] text-slate-500"></p>
           </div>
           <div>
             <label for="eventType" class="mb-1 block text-xs font-semibold text-slate-600">행사 종류</label>
@@ -105,7 +110,10 @@
               <option value="생신연(칠순·팔순)">생신연(칠순·팔순)</option>
               <option value="소규모 웨딩">소규모 웨딩</option>
               <option value="송년회·기업행사">송년회·기업행사</option>
+              <option value="일반행사">일반행사</option>
+              <option value="__custom__">직접 입력</option>
             </select>
+            <input id="eventTypeCustom" type="text" value="" placeholder="행사 종류 직접 입력 (예: 동창회·단체모임)" class="mt-1.5 hidden w-full rounded-xl border border-amber-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
           </div>
         </div>
         <div>
@@ -289,6 +297,13 @@
       <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
         <h3 class="text-sm font-bold text-slate-900">4. 적용할 할인 혜택</h3>
         <div class="space-y-2 text-sm">
+          <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 hover:bg-slate-50">
+            <span class="flex items-center gap-2.5">
+              <input id="discNone" type="checkbox" class="h-4 w-4 accent-slate-700" />
+              <span class="font-medium text-slate-800">해당없음 <span class="text-xs font-normal text-slate-500">(0원)</span></span>
+            </span>
+            <span class="text-xs font-semibold text-slate-500">할인 없음</span>
+          </label>
           <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 hover:bg-slate-50">
             <span class="flex items-center gap-2.5">
               <input id="discReview" type="checkbox" checked class="h-4 w-4 accent-amber-600" />
@@ -416,6 +431,7 @@
               <select id="bkHall" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 <option value="골드엔젤홀">골드엔젤홀</option>
                 <option value="그린로즈홀">그린로즈홀</option>
+                <option value="골드+그린 통합홀">골드+그린 통합홀 (120~200명)</option>
                 <option value="바이올렛홀">바이올렛홀</option>
                 <option value="아리아홀">아리아홀</option>
               </select>
@@ -427,7 +443,10 @@
                 <option value="생신연(칠순·팔순)">생신연(칠순·팔순)</option>
                 <option value="소규모 웨딩">소규모 웨딩</option>
                 <option value="송년회·기업행사">송년회·기업행사</option>
+                <option value="일반행사">일반행사</option>
+                <option value="__custom__">직접 입력</option>
               </select>
+              <input id="bkTypeCustom" type="text" value="" placeholder="행사 종류 직접 입력" class="mt-1.5 hidden w-full rounded-xl border border-amber-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
             </div>
           </div>
 
@@ -502,6 +521,7 @@
               <option value="all">전체 홀</option>
               <option value="골드엔젤홀">골드엔젤홀</option>
               <option value="그린로즈홀">그린로즈홀</option>
+              <option value="골드+그린 통합홀">골드+그린 통합홀</option>
               <option value="바이올렛홀">바이올렛홀</option>
               <option value="아리아홀">아리아홀</option>
             </select>
@@ -576,6 +596,7 @@
           <select id="ctHall" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none">
             <option value="골드엔젤홀">골드엔젤홀</option>
             <option value="그린로즈홀">그린로즈홀</option>
+            <option value="골드+그린 통합홀">골드+그린 통합홀 (120~200명)</option>
             <option value="바이올렛홀">바이올렛홀</option>
             <option value="아리아홀">아리아홀</option>
           </select>
@@ -603,7 +624,10 @@
             <option value="생신연(칠순·팔순)">생신연(칠순·팔순)</option>
             <option value="소규모 웨딩">소규모 웨딩</option>
             <option value="송년회·기업행사">송년회·기업행사</option>
+            <option value="일반행사">일반행사</option>
+            <option value="__custom__">직접 입력</option>
           </select>
+          <input id="ctTypeCustom" type="text" value="" placeholder="행사 종류 직접 입력" class="mt-1.5 hidden w-full rounded-xl border border-amber-300 px-2 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
         <div>
           <label for="ctGuests" class="mb-1 block text-xs font-semibold text-slate-600">보증인원</label>
@@ -849,6 +873,7 @@
             <select id="ddayHall" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
               <option value="골드엔젤홀">골드엔젤홀</option>
               <option value="그린로즈홀">그린로즈홀</option>
+              <option value="골드+그린 통합홀">골드+그린 통합홀</option>
               <option value="바이올렛홀">바이올렛홀</option>
               <option value="아리아홀">아리아홀</option>
             </select>
@@ -901,9 +926,55 @@
     const HALLS = [
       { id: 'gold', name: '골드엔젤홀', capacity: '70~125석', desc: '고급 골드 인테리어', recMin: 70 },
       { id: 'green', name: '그린로즈홀', capacity: '50~100석', desc: '단정한 블루 계열', recMin: 50 },
+      { id: 'goldgreen', name: '골드+그린 통합홀', capacity: '120~200명', desc: '골드·그린 동시 사용 · 기본 대관료 적용', recMin: 120, rentDefault: 250000 },
       { id: 'violet', name: '바이올렛홀', capacity: '최대 100석', desc: '심플하고 단아한 연출', recMin: 50 },
       { id: 'aria', name: '아리아홀', capacity: '30~80석', desc: '고풍스러운 목재 마감', recMin: 30 }
     ];
+
+    // 행사 종류: 기본 목록 + '일반행사' + '직접 입력'
+    const CUSTOM_TYPE = '__custom__';
+
+    function getEventTypeValue(selectId, customId) {
+      const sel = document.getElementById(selectId);
+      const custom = document.getElementById(customId);
+      if (!sel) return '';
+      if (sel.value !== CUSTOM_TYPE) return sel.value;
+      return custom ? custom.value.trim() : '';
+    }
+
+    function setEventTypeValue(selectId, customId, type) {
+      const sel = document.getElementById(selectId);
+      const custom = document.getElementById(customId);
+      if (!sel) return;
+      const t = String(type === undefined || type === null ? '' : type).trim();
+      const isPreset = t && t !== CUSTOM_TYPE && Array.prototype.some.call(sel.options, o => o.value === t);
+      if (isPreset) {
+        sel.value = t;
+        if (custom) custom.value = '';
+      } else if (!t) {
+        sel.value = sel.options[0].value;
+        if (custom) custom.value = '';
+      } else {
+        sel.value = CUSTOM_TYPE;
+        if (custom) custom.value = t;
+      }
+      if (custom) custom.classList.toggle('hidden', sel.value !== CUSTOM_TYPE);
+    }
+
+    function toggleTypeInput(selectId, customId) {
+      const sel = document.getElementById(selectId);
+      const custom = document.getElementById(customId);
+      if (!sel || !custom) return;
+      const on = sel.value === CUSTOM_TYPE;
+      custom.classList.toggle('hidden', !on);
+      if (on) setTimeout(() => custom.focus(), 0);
+    }
+
+    // 달력 뱃지·표에서 쓰는 짧은 홀 이름
+    function shortHallName(name) {
+      if (name === '골드+그린 통합홀') return '골드+그린';
+      return String(name || '').replace('엔젤홀', '').replace('로즈홀', '').replace('홀', '');
+    }
 
     const BOOKING_STORAGE_KEY = 'haneul_bookings_v1';
 
@@ -1097,7 +1168,7 @@
       grid.innerHTML = HALLS.map(h => {
         const active = h.id === selectedHallId;
         return `
-          <button type="button" data-hall="${h.id}" class="hall-card rounded-xl border p-3 text-left transition ${
+          <button type="button" data-hall="${h.id}" class="hall-card rounded-xl border p-3 text-left transition ${h.id === 'goldgreen' ? 'col-span-2 ' : ''}${
             active ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-500' : 'border-slate-200 bg-white hover:bg-slate-50'
           }">
             <div class="flex items-center justify-between">
@@ -1185,14 +1256,18 @@
       const otherOptions = readOtherOptions();
       const otherOptionsTotal = otherOptions.reduce((sum, o) => sum + o.fee, 0);
       const slot = getSlotValue('eventSlot', 'eventSlotCustom');
+      const eventDateISO = document.getElementById('eventDate').value || '';
+      const eventDateText = eventDateISO ? dateLabel(eventDateISO, '') : '';
       const mealTotal = adultCount * adultPrice + childCount * childPrice;
       const subtotal = mealTotal + rentalFee + decoFee + drinkFee + otherFee + otherOptionsTotal;
 
       let discount = 0;
       const discountNotes = [];
-      const discountReview = document.getElementById('discReview').checked;
-      const discountSameDay = document.getElementById('discSameDay').checked;
-      const discountOffPeak = document.getElementById('discOffPeak').checked;
+      const discountNone = document.getElementById('discNone').checked;
+      const discountReview = !discountNone && document.getElementById('discReview').checked;
+      const discountSameDay = !discountNone && document.getElementById('discSameDay').checked;
+      const discountOffPeak = !discountNone && document.getElementById('discOffPeak').checked;
+      if (discountNone) discountNotes.push('해당없음 (할인 미적용)');
       if (discountReview) {
         discount += 100000;
         discountNotes.push('후기 약속 할인 (-100,000원)');
@@ -1215,9 +1290,11 @@
         otherOptions, otherOptionsTotal,
         adultCount, childCount, adultPrice, childPrice, rentalFee, mealTotal,
         customerName: document.getElementById('customerName').value.trim(),
-        eventDateText: document.getElementById('eventDate').value.trim(),
-        eventType: document.getElementById('eventType').value,
-        discountReview, discountSameDay, discountOffPeak,
+        customerPhone: document.getElementById('customerPhone').value.trim(),
+        eventDateISO,
+        eventDateText,
+        eventType: getEventTypeValue('eventType', 'eventTypeCustom'),
+        discountNone, discountReview, discountSameDay, discountOffPeak,
         subtotal, discount, discountNotes,
         finalTotal: Math.max(0, subtotal - discount)
       };
@@ -1267,6 +1344,8 @@
       document.getElementById('discountTotal').textContent = `-${discount.toLocaleString()}원`;
 
       const greeting = customerName ? `${customerName}님, 안녕하세요!` : '안녕하세요, 고객님!';
+      const hintEl = document.getElementById('eventDateHint');
+      if (hintEl) hintEl.textContent = eventDateText ? eventDateText + ' 행사' : '날짜를 고르면 요일이 자동으로 표시됩니다.';
       const discountBlock = discountNotes.length
         ? discountNotes.map(n => `  · ${n}`).join('\n')
         : '  · 적용된 추가 할인 없음';
@@ -1707,6 +1786,7 @@ ${discountBlock}
     const HALL_BADGE = {
       '골드엔젤홀': 'bg-amber-100 text-amber-900 border-amber-200',
       '그린로즈홀': 'bg-emerald-100 text-emerald-900 border-emerald-200',
+      '골드+그린 통합홀': 'bg-orange-100 text-orange-900 border-orange-200',
       '바이올렛홀': 'bg-violet-100 text-violet-900 border-violet-200',
       '아리아홀': 'bg-sky-100 text-sky-900 border-sky-200'
     };
@@ -1808,7 +1888,7 @@ ${discountBlock}
     }
 
     // 계약서 입력칸 ↔ 값
-    const CT_FIELDS = ['ctDate', 'ctSlot', 'ctSlotCustom', 'ctCustomer', 'ctPhone', 'ctCounselor', 'ctHall', 'ctType', 'ctGuests', 'ctExpected', 'ctUnit', 'ctTotal', 'ctDeposit', 'ctService', 'ctNote'];
+    const CT_FIELDS = ['ctDate', 'ctSlot', 'ctSlotCustom', 'ctCustomer', 'ctPhone', 'ctCounselor', 'ctHall', 'ctType', 'ctTypeCustom', 'ctGuests', 'ctExpected', 'ctUnit', 'ctTotal', 'ctDeposit', 'ctService', 'ctNote'];
 
     function setContractValues(v) {
       if (v.date !== undefined) document.getElementById('ctDate').value = v.date || '';
@@ -1817,7 +1897,7 @@ ${discountBlock}
       if (v.phone !== undefined) document.getElementById('ctPhone').value = v.phone || '';
       if (v.counselor !== undefined) document.getElementById('ctCounselor').value = v.counselor || '';
       if (v.hall) document.getElementById('ctHall').value = v.hall;
-      if (v.type) document.getElementById('ctType').value = v.type;
+      if (v.type) setEventTypeValue('ctType', 'ctTypeCustom', v.type);
       if (v.guests !== undefined && v.guests !== null && v.guests !== '') document.getElementById('ctGuests').value = v.guests;
       if (v.expected !== undefined) document.getElementById('ctExpected').value = v.expected || '';
       if (v.unit !== undefined && v.unit !== null && v.unit !== '') document.getElementById('ctUnit').value = v.unit;
@@ -1845,9 +1925,10 @@ ${discountBlock}
       rows.push(['할인 합계', q.discountNotes.join(', ') || '없음', '-' + money(q.discount) + '원']);
       contractBreakdown = rows;
       setContractValues({
-        date: parseISO(q.eventDateText) || document.getElementById('ctDate').value,
+        date: q.eventDateISO || parseISO(q.eventDateText) || document.getElementById('ctDate').value,
         slot: q.slot || getSlotValue('ctSlot', 'ctSlotCustom'),
         customer: q.customerName,
+        phone: q.customerPhone,
         hall: q.hall.name,
         type: q.eventType,
         guests: q.adultCount + q.childCount,
@@ -1886,7 +1967,7 @@ ${discountBlock}
       const phone = document.getElementById('ctPhone').value.trim() || '-';
       const counselor = document.getElementById('ctCounselor').value.trim() || '-';
       const hall = document.getElementById('ctHall').value;
-      const type = document.getElementById('ctType').value;
+      const type = getEventTypeValue('ctType', 'ctTypeCustom');
       const guests = Number(document.getElementById('ctGuests').value) || 0;
       const expected = Number(document.getElementById('ctExpected').value) || 0;
       const unit = Number(document.getElementById('ctUnit').value) || 0;
@@ -1901,7 +1982,7 @@ ${discountBlock}
       document.getElementById('ctValCustomer').textContent = customer;
       document.getElementById('ctValPhone').textContent = phone;
       document.getElementById('ctValCounselor').textContent = counselor;
-      document.getElementById('ctValHall').textContent = type + ' / ' + hall;
+      document.getElementById('ctValHall').textContent = (type || '행사 종류 미정') + ' / ' + hall;
       document.getElementById('ctValGuests').textContent = guests ? guests + '명' : '-';
       document.getElementById('ctValUnit').textContent = unit ? money(unit) + '원 (성인 기준)' : '-';
       document.getElementById('ctValExpected').textContent = expected ? expected + '명' : '-';
@@ -1998,7 +2079,9 @@ ${discountBlock}
         hallId: q.hallId, hallName: q.hallName,
         slot: q.slot,
         customerName: q.customerName,
+        customerPhone: q.customerPhone,
         eventDateText: q.eventDateText,
+        eventDateISO: q.eventDateISO,
         eventType: q.eventType,
         adultCount: q.adultCount, childCount: q.childCount,
         adultPrice: q.adultPrice, childPrice: q.childPrice,
@@ -2009,6 +2092,7 @@ ${discountBlock}
         drinkFee: q.drinkFee, otherLabel: q.otherLabel, otherFee: q.otherFee,
         otherOptions: q.otherOptions, otherOptionsTotal: q.otherOptionsTotal,
         discountReview: q.discountReview, discountSameDay: q.discountSameDay, discountOffPeak: q.discountOffPeak,
+        discountNone: q.discountNone,
         subtotal: q.subtotal, discount: q.discount, finalTotal: q.finalTotal,
         preview: document.getElementById('quotePreview').value
       };
@@ -2022,10 +2106,9 @@ ${discountBlock}
       const hall = HALLS.find(h => h.id === item.hallId) || HALLS.find(h => h.name === item.hallName) || HALLS[0];
       selectedHallId = hall.id;
       document.getElementById('customerName').value = item.customerName || '';
-      document.getElementById('eventDate').value = item.eventDateText || '';
-      const typeSel = document.getElementById('eventType');
-      const typeVal = item.eventType || typeSel.options[0].value;
-      typeSel.value = Array.prototype.some.call(typeSel.options, o => o.value === typeVal) ? typeVal : typeSel.options[0].value;
+      document.getElementById('customerPhone').value = item.customerPhone || '';
+      document.getElementById('eventDate').value = item.eventDateISO || parseISO(item.eventDateText) || '';
+      setEventTypeValue('eventType', 'eventTypeCustom', item.eventType);
       const put = (id, val, fallback) => { document.getElementById(id).value = (val === undefined || val === null) ? fallback : val; };
       put('adultCount', item.adultCount, 60);
       put('childCount', item.childCount, 5);
@@ -2058,9 +2141,10 @@ ${discountBlock}
       });
       highlightOptionRows();
       document.getElementById('otherLabel').value = item.otherLabel && item.otherLabel !== '기타(Other)' ? item.otherLabel : '';
-      document.getElementById('discReview').checked = item.discountReview !== false;
-      document.getElementById('discSameDay').checked = !!item.discountSameDay;
-      document.getElementById('discOffPeak').checked = !!item.discountOffPeak;
+      document.getElementById('discNone').checked = !!item.discountNone;
+      document.getElementById('discReview').checked = !item.discountNone && item.discountReview !== false;
+      document.getElementById('discSameDay').checked = !item.discountNone && !!item.discountSameDay;
+      document.getElementById('discOffPeak').checked = !item.discountNone && !!item.discountOffPeak;
       setSlotValue('eventSlot', 'eventSlotCustom', item.slot);
       renderHalls();
       calculateAndRender();
@@ -2081,7 +2165,7 @@ ${discountBlock}
     function renderQuoteArchive() {
       const q = (document.getElementById('qtSearchInput').value || '').trim().toLowerCase();
       const filtered = savedQuotes.filter(c =>
-        !q || [c.customerName, c.eventDateText, c.hallName, c.eventType, c.savedAt].some(v => String(v || '').toLowerCase().indexOf(q) >= 0)
+        !q || [c.customerName, c.customerPhone, c.eventDateText, c.hallName, c.eventType, c.savedAt].some(v => String(v || '').toLowerCase().indexOf(q) >= 0)
       );
       document.getElementById('qtArchiveCount').textContent = savedQuotes.length;
       const listEl = document.getElementById('qtArchiveList');
@@ -2093,7 +2177,7 @@ ${discountBlock}
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
           <div class="min-w-0">
             <div class="text-sm font-bold text-slate-900">${esc(c.customerName || '이름 없음')} <span class="ml-1 text-xs font-medium text-amber-700">${esc(c.hallName)} · ${esc(c.eventType)}</span></div>
-            <div class="text-xs text-slate-500">저장 ${esc(c.savedAt)} · 행사 ${esc(c.eventDateText || '일정 미정')} ${esc(c.slot)} · 성인 ${c.adultCount}명 · 총액 <b class="text-slate-700">${money(c.finalTotal)}원</b></div>
+            <div class="text-xs text-slate-500">저장 ${esc(c.savedAt)} · 행사 ${esc(c.eventDateText || '일정 미정')} ${esc(c.slot)} · 성인 ${c.adultCount}명 · 총액 <b class="text-slate-700">${money(c.finalTotal)}원</b>${c.customerPhone ? ' · 연락처 ' + esc(c.customerPhone) : ''}</div>
             <div class="text-xs text-slate-400">${c.beverageQty > 0 ? '음료 ' + c.beverageQty + '병 ' + money(c.beverageTotal) + '원 · ' : ''}${c.alcoholQty > 0 ? '주류 ' + c.alcoholQty + '병 ' + money(c.alcoholTotal) + '원' : ''}${(c.beverageQty > 0 || c.alcoholQty > 0) ? '' : '음주류 현장 정산'}${c.otherOptionsTotal > 0 ? ' · 아더 ' + money(c.otherOptionsTotal) + '원' : ''} ${c.decoLabel ? '· 상차림 ' + esc(c.decoLabel) : ''}</div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
@@ -2123,7 +2207,7 @@ ${discountBlock}
           const c = HALL_BADGE[b.hall] || 'bg-slate-100 text-slate-700 border-slate-200';
           const time = slotTimeText(b.slot);
           return '<div class="mt-0.5 truncate rounded border px-1 py-0.5 text-[10px] font-semibold ' + c + '" title="' + esc(b.hall + ' ' + b.slot + ' ' + b.customer) + '">'
-            + esc(b.hall.replace('엔젤홀', '').replace('로즈홀', '').replace('홀', '')) + '·' + esc(b.customer) + (time ? ' ' + esc(time) : '') + '</div>';
+            + esc(shortHallName(b.hall)) + '·' + esc(b.customer) + (time ? ' ' + esc(time) : '') + '</div>';
         }).join('');
         cells.push('<button type="button" data-cal-date="' + dateStr + '" class="min-h-16 p-1.5 text-left align-top hover:bg-amber-50/60 sm:min-h-24 ' + (isToday ? 'bg-amber-50/40' : '') + '">'
           + '<div class="text-xs font-semibold ' + (isToday ? 'text-amber-700' : 'text-slate-700') + '">' + day + '</div>' + badges + '</button>');
@@ -2185,7 +2269,7 @@ ${discountBlock}
       tbody.innerHTML = rows.map((b, idx) => {
         const dt = new Date(b.date + 'T00:00:00');
         const shortDate = (dt.getMonth() + 1) + '/' + dt.getDate() + '(' + yoil[dt.getDay()] + ')';
-        const shortHall = b.hall.replace('엔젤홀', '').replace('로즈홀', '').replace('홀', '');
+        const shortHall = shortHallName(b.hall);
         const timeOnly = slotTimeText(b.slot);
         const service = [b.service, b.deco, b.status === '계약확정' ? '계약' : '가예약'].filter(Boolean).join(' · ');
         return `<tr>
@@ -2222,7 +2306,7 @@ ${discountBlock}
       document.getElementById('bkDate').value = b.date;
       setSlotValue('bkSlot', 'bkSlotCustom', b.slot);
       document.getElementById('bkHall').value = b.hall;
-      document.getElementById('bkType').value = b.type;
+      setEventTypeValue('bkType', 'bkTypeCustom', b.type);
       document.getElementById('bkCustomer').value = b.customer;
       document.getElementById('bkPhone').value = b.phone || '';
       document.getElementById('bkGuests').value = b.guests || 50;
@@ -2252,6 +2336,7 @@ ${discountBlock}
       document.getElementById('bkService').value = '';
       document.getElementById('bkDate').value = '2026-12-20';
       setSlotValue('bkSlot', 'bkSlotCustom', SLOTS[0]);
+      setEventTypeValue('bkType', 'bkTypeCustom', '돌잔치');
       setEditMode(false);
     }
 
@@ -2309,16 +2394,42 @@ ${discountBlock}
     document.getElementById('hallGrid').addEventListener('click', e => {
       const btn = e.target.closest('button[data-hall]');
       if (!btn) return;
+      const hall = HALLS.find(h => h.id === btn.dataset.hall);
       selectedHallId = btn.dataset.hall;
+      // 통합홀은 기본 대관료로 적용 (금액은 아래 칸에서 직접 수정 가능)
+      if (hall && hall.rentDefault) document.getElementById('rentalFee').value = hall.rentDefault;
       renderHalls();
       calculateAndRender();
     });
 
-    ['customerName', 'eventDate', 'eventType', 'adultCount', 'childCount', 'adultPrice', 'childPrice', 'rentalFee', 'decoFee', 'decoFeeCustom', 'beverageQty', 'beverageUnit', 'alcoholQty', 'alcoholUnit', 'otherLabel', 'otherFee', 'discReview', 'discSameDay', 'discOffPeak']
+    ['customerName', 'customerPhone', 'eventDate', 'eventType', 'adultCount', 'childCount', 'adultPrice', 'childPrice', 'rentalFee', 'decoFee', 'decoFeeCustom', 'beverageQty', 'beverageUnit', 'alcoholQty', 'alcoholUnit', 'otherLabel', 'otherFee', 'discReview', 'discSameDay', 'discOffPeak']
       .forEach(id => {
         document.getElementById(id).addEventListener('input', calculateAndRender);
         document.getElementById(id).addEventListener('change', calculateAndRender);
       });
+
+    // 행사 종류 직접 입력
+    document.getElementById('eventType').addEventListener('change', () => {
+      toggleTypeInput('eventType', 'eventTypeCustom');
+      calculateAndRender();
+    });
+    document.getElementById('eventTypeCustom').addEventListener('input', calculateAndRender);
+    document.getElementById('bkType').addEventListener('change', () => toggleTypeInput('bkType', 'bkTypeCustom'));
+    document.getElementById('ctType').addEventListener('change', () => toggleTypeInput('ctType', 'ctTypeCustom'));
+
+    // 할인혜택: '해당없음'과 나머지는 서로 배타적
+    ['discReview', 'discSameDay', 'discOffPeak'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        if (document.getElementById(id).checked) document.getElementById('discNone').checked = false;
+        calculateAndRender();
+      });
+    });
+    document.getElementById('discNone').addEventListener('change', () => {
+      if (document.getElementById('discNone').checked) {
+        ['discReview', 'discSameDay', 'discOffPeak'].forEach(id => { document.getElementById(id).checked = false; });
+      }
+      calculateAndRender();
+    });
 
     ['optChk1', 'optChk2', 'optChk3', 'optChk4', 'optChk5', 'optFee1', 'optFee2', 'optFee3', 'optFee4', 'optFee5', 'optName4', 'optName5']
       .forEach(id => {
@@ -2360,9 +2471,9 @@ ${discountBlock}
       }
     });
     document.getElementById('exportQuotesCsvBtn').addEventListener('click', () => {
-      const header = ['저장일', '행사날짜', '시간', '고객명', '행사종류', '홀', '성인', '소인', '성인단가', '소인단가', '대관료', '상차림', '음료수량', '음료단가', '음료합계', '주류수량', '주류단가', '주류합계', '기타항목', '기타금액', '아더항목', '아더합계', '정상가', '할인', '최종금액'];
+      const header = ['저장일', '행사날짜', '시간', '고객명', '연락처', '행사종류', '홀', '성인', '소인', '성인단가', '소인단가', '대관료', '상차림', '음료수량', '음료단가', '음료합계', '주류수량', '주류단가', '주류합계', '기타항목', '기타금액', '아더항목', '아더합계', '정상가', '할인', '최종금액'];
       const otherText = c => (Array.isArray(c.otherOptions) ? c.otherOptions : []).filter(o => o && o.fee > 0).map(o => o.name + ' ' + o.fee).join(' / ');
-      const rows = savedQuotes.map(c => [c.savedAt, c.eventDateText, c.slot, c.customerName, c.eventType, c.hallName, c.adultCount, c.childCount, c.adultPrice, c.childPrice, c.rentalFee, c.decoLabel, c.beverageQty, c.beverageUnit, c.beverageTotal, c.alcoholQty, c.alcoholUnit, c.alcoholTotal, c.otherLabel, c.otherFee, otherText(c), c.otherOptionsTotal || 0, c.subtotal, c.discount, c.finalTotal]);
+      const rows = savedQuotes.map(c => [c.savedAt, c.eventDateText, c.slot, c.customerName, c.customerPhone || '', c.eventType, c.hallName, c.adultCount, c.childCount, c.adultPrice, c.childPrice, c.rentalFee, c.decoLabel, c.beverageQty, c.beverageUnit, c.beverageTotal, c.alcoholQty, c.alcoholUnit, c.alcoholTotal, c.otherLabel, c.otherFee, otherText(c), c.otherOptionsTotal || 0, c.subtotal, c.discount, c.finalTotal]);
       const csv = '\uFEFF' + [header].concat(rows).map(r => r.map(v => '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -2384,8 +2495,10 @@ ${discountBlock}
       const hall = HALLS.find(h => h.id === selectedHallId) || HALLS[0];
       const q = readQuoteState();
       document.getElementById('bkCustomer').value = document.getElementById('customerName').value.trim();
+      document.getElementById('bkPhone').value = document.getElementById('customerPhone').value.trim();
       document.getElementById('bkHall').value = hall.name;
-      document.getElementById('bkType').value = document.getElementById('eventType').value;
+      setEventTypeValue('bkType', 'bkTypeCustom', q.eventType);
+      if (q.eventDateISO) document.getElementById('bkDate').value = q.eventDateISO;
       setSlotValue('bkSlot', 'bkSlotCustom', q.slot);
       const totalGuests = (Number(document.getElementById('adultCount').value) || 0) + (Number(document.getElementById('childCount').value) || 0);
       document.getElementById('bkGuests').value = totalGuests;
@@ -2407,8 +2520,9 @@ ${discountBlock}
     document.getElementById('resetBtn').addEventListener('click', () => {
       selectedHallId = 'gold';
       document.getElementById('customerName').value = '';
-      document.getElementById('eventDate').value = '2027년 3월 토요일';
-      document.getElementById('eventType').value = '돌잔치';
+      document.getElementById('customerPhone').value = '';
+      document.getElementById('eventDate').value = '2027-03-06';
+      setEventTypeValue('eventType', 'eventTypeCustom', '돌잔치');
       document.getElementById('adultCount').value = 60;
       document.getElementById('childCount').value = 5;
       document.getElementById('adultPrice').value = 49000;
@@ -2430,6 +2544,7 @@ ${discountBlock}
         if (def.custom) document.getElementById('optName' + def.key).value = '';
       });
       highlightOptionRows();
+      document.getElementById('discNone').checked = false;
       document.getElementById('discReview').checked = true;
       document.getElementById('discSameDay').checked = false;
       document.getElementById('discOffPeak').checked = false;
@@ -2463,7 +2578,7 @@ ${discountBlock}
         date,
         slot,
         hall,
-        type: document.getElementById('bkType').value,
+        type: getEventTypeValue('bkType', 'bkTypeCustom'),
         customer: document.getElementById('bkCustomer').value.trim(),
         phone: document.getElementById('bkPhone').value.trim(),
         guests: Number(document.getElementById('bkGuests').value) || 50,
@@ -2495,6 +2610,7 @@ ${discountBlock}
       document.getElementById('bkService').value = '';
       document.getElementById('bkDate').value = '2026-12-20';
       setSlotValue('bkSlot', 'bkSlotCustom', SLOTS[0]);
+      setEventTypeValue('bkType', 'bkTypeCustom', '돌잔치');
       setEditMode(false);
       pushBooking(saved);
     });
