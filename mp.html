@@ -15,12 +15,25 @@
   const f = document.getElementById('frame');
   f.addEventListener('load', () => {
     try {
-      const d = f.contentWindow.document;
+      const w = f.contentWindow;
+      const d = w.document;
       const tab = d.querySelector('[data-tab="brief"]');
       if (tab) tab.click();
       setTimeout(() => {
-        f.contentWindow.scrollTo(0, Number(q.get('y') || 0));
-        document.title = 'ok y=' + q.get('y');
+        w.scrollTo(0, Number(q.get('y') || 0));
+        if (q.get('diag')) {
+          const limit = 392;
+          const bad = Array.from(d.querySelectorAll('*'))
+            .filter(el => {
+              const r = el.getBoundingClientRect();
+              return r.width > 0 && (r.right > limit || el.scrollWidth > limit);
+            })
+            .slice(0, 8)
+            .map(el => el.tagName.toLowerCase() + '.' + String(el.className || '').split(' ').slice(0, 3).join('.') + '[' + Math.round(el.getBoundingClientRect().right) + '/' + el.scrollWidth + ']');
+          document.title = 'sw=' + d.documentElement.scrollWidth + ' cw=' + d.documentElement.clientWidth + ' :: ' + bad.join(' | ');
+        } else {
+          document.title = 'ok y=' + q.get('y');
+        }
       }, 1500);
     } catch (e) {
       document.title = 'err ' + e.message;
