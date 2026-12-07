@@ -4,8 +4,8 @@ https://bosslmj66-lab.github.io/quote/
 
 ## 구성
 
-- `index.html` — 견적서 · 홀 예약 장부 · D-day 카톡 생성기 (GitHub Pages)
-- `Code.gs` — 예약 장부를 Google 시트에 저장하는 Apps Script 웹앱 코드 (Apps Script 프로젝트 `하늘정원더파티 예약장부 연동`에 들어 있는 코드와 같은 내용)
+- `index.html` — 견적서 · 홀 예약 장부 · D-day 카톡 생성기 · 📊 리뷰·브리핑 (GitHub Pages)
+- `Code.gs` — 예약 장부를 Google 시트에 저장하고 브리핑 JSON 을 읽고 쓰는 Apps Script 웹앱 코드 (Apps Script 프로젝트 `하늘정원더파티 예약장부 연동`에 들어 있는 코드와 같은 내용)
 
 ## 예약 장부 연동 (Google 시트)
 
@@ -28,3 +28,20 @@ https://bosslmj66-lab.github.io/quote/
 1. 스프레드시트 → 확장 프로그램 → Apps Script 에서 `Code.gs` 내용을 붙여넣고 저장
 2. 배포 → 배포 관리 → 수정 → 버전 `새 버전` → 배포
 3. 웹앱 URL은 그대로 유지됩니다.
+
+## 📊 리뷰·브리핑 탭 연동
+
+예약실 데스크탑에서도 리뷰·경쟁사·행사 브리핑을 한 화면으로 보기 위한 탭입니다. 데이터는 위와 같은 Apps Script 웹앱을 거쳐 같은 스프레드시트에 저장됩니다(새 인증·토큰 없음).
+
+| 항목 | 값 |
+| --- | --- |
+| 저장 위치 | 같은 스프레드시트의 `브리핑` 시트 (섹션별 JSON 한 줄: `calendar`, `daily`) |
+| 읽기 | `GET {웹앱 URL}?action=briefing` |
+| 쓰기 | `POST {웹앱 URL}` `{"action":"saveBriefing","section":"calendar\|daily","data":{...}}` |
+| 생성·발행 | 비공개 저장소 `bosslmj66-lab/_-_` 의 `scripts/publish_briefing.py` |
+| 자동 갱신 | `main.yml`(매일 09:00 KST) → `--sections daily` / `calendar_brief.yml`(09:05) → `--sections calendar` |
+
+- `daily` 섹션: 우리 매장 리뷰(최근 14일)와 2톤(격식형·친근형) 답글 초안, 경쟁사 3곳 반응·공략 문구, 블로그·뉴스 언급 레이더, 주간 리뷰 키워드 TOP 3.
+- `calendar` 섹션: 구글 캘린더 `GCAL_ICS_URL` 의 오늘~D+7 행사와 D-7 인원 확정 연락 대상.
+- 섹션을 나눠 저장하므로 두 워크플로가 서로의 내용을 덮어쓰지 않습니다.
+- 수동 발행: `python scripts/publish_briefing.py --sections all --out output/briefing.json`(저장까지) / `--dry-run`(저장 없이 확인)
