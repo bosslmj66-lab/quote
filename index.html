@@ -23,6 +23,10 @@
       #printableWeekly td, #printableWeekly th { padding: 3px 4px !important; line-height: 1.25; }
       #printableContract table { font-size: 10pt; }
     }
+    @media screen {
+      /* 폰에서 10칸 표가 찌그러지지 않도록 가로 스크롤 (인쇄에는 영향 없음) */
+      #printableWeekly table { min-width: 880px; }
+    }
   </style>
   <style id="pageRule">@page { size: A4 portrait; margin: 10mm; }</style>
 </head>
