@@ -39,14 +39,14 @@
         <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-600 text-base font-bold text-white">H</div>
         <div>
           <h1 class="text-base font-bold text-slate-900 sm:text-lg">하늘정원더파티 예약실</h1>
-          <p class="text-xs text-slate-500">견적 · 계약서 · 예약장부 · 달력 · 주간표</p>
+          <p class="text-xs text-slate-500">계약서 · 견적 · 예약장부 · 달력 · 주간표</p>
         </div>
       </div>
 
       <nav class="order-3 grid w-full grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1 sm:order-none sm:flex sm:w-auto sm:flex-wrap sm:items-center" aria-label="메인 탭">
-        <button id="tabBtnQuote" type="button" data-tab="quote" class="tab-btn truncate rounded-lg bg-white px-1.5 py-1.5 text-[11px] font-semibold text-slate-900 shadow-sm sm:px-2.5 sm:text-xs"><span class="sm:hidden">견적서</span><span class="hidden sm:inline">10초 견적서</span></button>
+        <button id="tabBtnContract" type="button" data-tab="contract" class="tab-btn truncate rounded-lg bg-white px-1.5 py-1.5 text-[11px] font-semibold text-slate-900 shadow-sm sm:px-2.5 sm:text-xs"><span class="sm:hidden">계약서</span><span class="hidden sm:inline">계약서 작성</span></button>
+        <button id="tabBtnQuote" type="button" data-tab="quote" class="tab-btn truncate rounded-lg px-1.5 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">견적서</span><span class="hidden sm:inline">10초 견적서</span></button>
         <button id="tabBtnBookings" type="button" data-tab="bookings" class="tab-btn truncate rounded-lg px-1.5 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">장부</span><span class="hidden sm:inline">홀 예약 장부</span></button>
-        <button id="tabBtnContract" type="button" data-tab="contract" class="tab-btn truncate rounded-lg px-1.5 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">계약서</span><span class="hidden sm:inline">계약서 작성</span></button>
         <button id="tabBtnCalendar" type="button" data-tab="calendar" class="tab-btn truncate rounded-lg px-1.5 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">달력</span><span class="hidden sm:inline">월별 일정표</span></button>
         <button id="tabBtnWeekly" type="button" data-tab="weekly" class="tab-btn truncate rounded-lg px-1.5 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">주간표</span><span class="hidden sm:inline">주간 행사표</span></button>
         <button id="tabBtnDday" type="button" data-tab="dday" class="tab-btn truncate rounded-lg px-1.5 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">D-day</span><span class="hidden sm:inline">D-day 카톡</span></button>
@@ -57,8 +57,8 @@
     </div>
   </header>
 
-  <!-- TAB 1: QUOTE -->
-  <main id="tabQuote" class="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12">
+  <!-- TAB: QUOTE (계약서 다음) -->
+  <main id="tabQuote" class="mx-auto hidden grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12">
     <div id="printableQuote" class="hidden print:block lg:col-span-12 rounded-2xl bg-white p-6 space-y-5">
       <div class="flex items-center justify-between border-b-2 border-slate-800 pb-4">
         <div class="flex items-center gap-3">
@@ -412,10 +412,10 @@
 
 
   <!-- TAB: CONTRACT -->
-  <section id="tabContract" class="mx-auto hidden max-w-4xl space-y-5 px-4 py-6 sm:px-6">
+  <section id="tabContract" class="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
     <div class="no-print flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4">
       <div class="min-w-0">
-        <h2 class="text-base font-bold text-slate-900">📄 연회 행사 계약서</h2>
+        <h2 class="text-base font-bold text-slate-900">📄 하늘정원더파티 연회계약서</h2>
         <p id="ctSourceLabel" class="mt-0.5 text-xs text-slate-500">견적서 · 예약 장부에서 불러와 계약서를 만들 수 있습니다.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -514,7 +514,7 @@
           <img src="data:image/webp;base64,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" alt="로고" class="h-12 w-12 object-contain" />
           <div>
             <p class="text-[11px] font-semibold tracking-widest text-amber-700">SKY GARDEN THE PARTY</p>
-            <h2 class="text-2xl font-bold text-slate-900">하늘정원더파티 행사 예약 계약서</h2>
+            <h2 class="text-2xl font-bold text-slate-900">하늘정원더파티 연회계약서</h2>
           </div>
         </div>
         <div class="text-right text-xs text-slate-600">
@@ -780,7 +780,7 @@
     const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwMUgoEqKv0dVJNqXoBdA59Nn16CC3oPcFsLCOTNGJZGN9Y68w_VjmO-_RTI8K1aAdyQw/exec';
 
     let selectedHallId = 'gold';
-    let activeTab = 'quote';
+    let activeTab = 'contract';
     let selectedDdayStage = 'D7';
     let bookings = loadLocalBookings();
     let lastPullAt = 0;
@@ -908,6 +908,8 @@
         lastPullAt = Date.now();
         renderBookings();
         renderDdaySelect();
+        renderCalendar();
+        renderWeeklySheet();
         setSyncState('ok');
         if (!quiet) showToast(`구글 시트에서 예약 ${bookings.length}건을 불러왔습니다.`);
       } catch (err) {
@@ -2238,9 +2240,7 @@ ${discountBlock}
 
     // Init
     const initialTab = (location.hash || '').replace('#', '');
-    if (['quote', 'contract', 'bookings', 'calendar', 'weekly', 'dday', 'brief'].indexOf(initialTab) >= 0) {
-      switchTab(initialTab);
-    }
+    switchTab(['quote', 'contract', 'bookings', 'calendar', 'weekly', 'dday', 'brief'].indexOf(initialTab) >= 0 ? initialTab : 'contract');
     weeklyStart = localISO(mondayOf(new Date()));
     document.getElementById('bkDate').value = '2026-12-20';
     renderHalls();
