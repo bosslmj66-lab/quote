@@ -27,10 +27,11 @@
         </div>
       </div>
 
-      <nav class="flex items-center gap-1 rounded-xl bg-slate-100 p-1" aria-label="메인 탭">
-        <button id="tabBtnQuote" type="button" data-tab="quote" class="tab-btn rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm sm:text-sm">10초 견적서</button>
-        <button id="tabBtnBookings" type="button" data-tab="bookings" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 sm:text-sm">홀 예약 장부</button>
-        <button id="tabBtnDday" type="button" data-tab="dday" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 sm:text-sm">D-day 카톡</button>
+      <nav class="order-3 -mx-1 flex w-full items-center gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 sm:order-none sm:mx-0 sm:w-auto" aria-label="메인 탭">
+        <button id="tabBtnQuote" type="button" data-tab="quote" class="tab-btn shrink-0 whitespace-nowrap rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm sm:text-sm">10초 견적서</button>
+        <button id="tabBtnBookings" type="button" data-tab="bookings" class="tab-btn shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 sm:text-sm">홀 예약 장부</button>
+        <button id="tabBtnDday" type="button" data-tab="dday" class="tab-btn shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 sm:text-sm">D-day 카톡</button>
+        <button id="tabBtnBrief" type="button" data-tab="brief" class="tab-btn shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 sm:text-sm">📊 리뷰·브리핑</button>
       </nav>
 
       <span id="syncChip" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500">구글 시트 연결 중…</span>
@@ -416,6 +417,24 @@
     </div>
   </section>
 
+  <!-- TAB 4: REVIEW · BRIEFING -->
+  <section id="tabBrief" class="mx-auto hidden max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <div class="min-w-0">
+        <h2 class="text-base font-bold text-slate-900">📊 리뷰 · 브리핑</h2>
+        <p id="briefUpdated" class="mt-0.5 text-xs text-slate-500">브리핑을 불러오는 중…</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="briefChip" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500">확인 중…</span>
+        <button id="briefRefreshBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">새로고침</button>
+      </div>
+    </div>
+
+    <div id="briefBody" class="grid gap-5 lg:grid-cols-2"></div>
+
+    <p class="text-center text-[11px] text-slate-400">매일 09:00 · 09:05 KST 자동 갱신 (리뷰·경쟁사·언급 = 09:00 / 행사 캘린더 = 09:05)</p>
+  </section>
+
   <script>
     const HALLS = [
       { id: 'gold', name: '골드엔젤홀', capacity: '70~125석', desc: '고급 골드 인테리어', recMin: 70 },
@@ -434,6 +453,17 @@
     let selectedDdayStage = 'D7';
     let bookings = loadLocalBookings();
     let lastPullAt = 0;
+
+    // ── 📊 리뷰·브리핑 탭 ─────────────────────────────────────────
+    const BRIEF_STORAGE_KEY = 'haneul_briefing_v1';
+    let briefing = (() => {
+      try {
+        const raw = localStorage.getItem(BRIEF_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    })();
+    let lastBriefPullAt = 0;
+    let briefingError = '';
 
     function loadLocalBookings() {
       try {
@@ -823,17 +853,256 @@ ${discountBlock}
       document.getElementById('ddayPreview').value = msg;
     }
 
+    // ── 📊 리뷰·브리핑 렌더링 ─────────────────────────────────────
+    function esc(v) {
+      return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function briefTimeText(value) {
+      if (!value) return '시각 정보 없음';
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return String(value);
+      return d.toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function briefCard(title, subtitle, bodyHtml, extraClass) {
+      return `
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 ${extraClass || ''}">
+          <div class="flex flex-wrap items-baseline justify-between gap-1 border-b border-slate-100 pb-3">
+            <h3 class="text-sm font-bold text-slate-900">${title}</h3>
+            <span class="text-[11px] text-slate-400">${subtitle || ''}</span>
+          </div>
+          <div class="mt-3 space-y-3 text-sm text-slate-700">${bodyHtml}</div>
+        </div>`;
+    }
+
+    function briefEmpty(text) {
+      return `<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center text-xs text-slate-500">${esc(text)}</div>`;
+    }
+
+    function calendarCardHtml(cal) {
+      if (!cal || !cal.days) {
+        return briefCard('📅 오늘·이번 주 행사 브리핑', '', briefEmpty('아직 행사 브리핑이 없습니다. 매일 09:05 에 자동 갱신됩니다.'), 'lg:col-span-2');
+      }
+      const dayHtml = (cal.days || []).map(day => `
+        <div class="rounded-xl border ${day.isToday ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200 bg-white'} px-3.5 py-2.5">
+          <p class="text-xs font-bold ${day.isToday ? 'text-amber-800' : 'text-slate-700'}">${esc(day.label)}${day.isToday ? ' <span class="ml-1 rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-semibold text-white">오늘</span>' : ''}</p>
+          <ul class="mt-1.5 space-y-1">
+            ${(day.items || []).map(item => `<li class="text-xs text-slate-700"><span class="font-semibold text-slate-900">${esc(item.time || '종일')}</span> ${esc(item.title)}${item.location && item.location !== item.title ? `<span class="text-slate-400"> · ${esc(item.location)}</span>` : ''}</li>`).join('')}
+          </ul>
+        </div>`).join('');
+      const d7 = cal.d7 || {};
+      const d7Html = `
+        <div class="rounded-xl bg-slate-900 px-3.5 py-2.5 text-white">
+          <p class="text-xs font-bold">📞 D-7 인원 확정 연락 대상 — ${esc(d7.label || '-')}</p>
+          ${(d7.items || []).length
+            ? `<ul class="mt-1 space-y-1">${d7.items.map(item => `<li class="text-xs text-slate-100">• ${esc(item.time || '종일')} ${esc(item.title)}</li>`).join('')}</ul>`
+            : '<p class="mt-1 text-xs text-slate-300">• 해당 날짜에 등록된 행사가 없습니다.</p>'}
+        </div>`;
+      const body = `
+        <p class="text-xs font-semibold text-slate-500">${esc(cal.rangeLabel || '')} · 행사 <span class="text-amber-700">${cal.totalCount || 0}건</span></p>
+        ${(cal.days || []).length ? `<div class="space-y-2">${dayHtml}</div>` : briefEmpty('이번 주에 등록된 행사가 없습니다.')}
+        ${d7Html}
+        <p class="text-[11px] text-slate-400">${esc(cal.note || '')}</p>`;
+      return briefCard('📅 오늘·이번 주 행사 브리핑', '업데이트 ' + briefTimeText(cal.updatedAt), body, 'lg:col-span-2');
+    }
+
+    function reviewsCardHtml(rev) {
+      if (!rev) {
+        return briefCard('💬 우리 매장 리뷰 & AI 2톤 답글 초안', '', briefEmpty('아직 리뷰 브리핑이 없습니다. 매일 09:00 에 자동 갱신됩니다.'), 'lg:col-span-2');
+      }
+      const items = rev.items || [];
+      const listHtml = items.length ? items.map((item, idx) => {
+        const badge = item.level === 'urgent'
+          ? 'bg-rose-100 text-rose-700'
+          : item.level === 'complaint' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700';
+        const draftBlock = item.formal || item.friendly ? `
+          <div class="mt-2 grid gap-2 sm:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-600">🎩 격식형 · 매니저 톤</span>
+                <button type="button" data-brief-copy="review:${idx}:formal" class="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-50">복사</button>
+              </div>
+              <p class="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-slate-700">${esc(item.formal || '-')}</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-600">😊 친근형 · 사장님 톤</span>
+                <button type="button" data-brief-copy="review:${idx}:friendly" class="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-50">복사</button>
+              </div>
+              <p class="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-slate-700">${esc(item.friendly || '-')}</p>
+            </div>
+          </div>` : '<p class="mt-2 rounded-xl bg-rose-50 p-3 text-xs font-semibold text-rose-700">긴급 리뷰 — 자동 초안 보류, 담당자 확인 후 발송</p>';
+        return `
+          <div class="rounded-xl border border-slate-200 p-3.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${badge}">${esc(item.levelLabel || '리뷰')}</span>
+              <span class="text-xs font-semibold text-slate-900">${esc(item.author || '익명')}</span>
+              <span class="text-[11px] text-slate-400">${esc(item.date || '날짜 없음')}${item.rating ? ' · ★' + esc(item.rating) : ''}</span>
+              ${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noopener" class="ml-auto text-[11px] font-semibold text-slate-500 underline">원문 보기</a>` : ''}
+            </div>
+            <p class="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-slate-700">${esc(item.content || '(본문 없이 키워드만 남긴 리뷰)')}</p>
+            ${draftBlock}
+          </div>`;
+      }).join('') : briefEmpty(rev.statusText || `최근 ${rev.windowDays || 14}일 신규 리뷰 0건 — 답글 쓸 리뷰가 없습니다.`);
+      const body = `
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">최근 ${rev.windowDays || 14}일</span>
+          <span class="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">신규 ${rev.count || 0}건</span>
+          <span class="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">수집 ${rev.totalCollected || 0}건</span>
+        </div>
+        <div class="space-y-2.5">${listHtml}</div>`;
+      return briefCard('💬 우리 매장 리뷰 & AI 2톤 답글 초안', '업데이트 ' + briefTimeText(rev.updatedAt), body, 'lg:col-span-2');
+    }
+
+    function competitorsCardHtml(comp) {
+      if (!comp || !(comp.items || []).length) {
+        return briefCard('🏢 경쟁사 3곳 반응 & 공략 문구', '', briefEmpty('아직 경쟁사 브리핑이 없습니다. 매일 09:00 에 자동 갱신됩니다.'));
+      }
+      const listHtml = comp.items.map(entry => `
+        <div class="rounded-xl border border-slate-200 p-3.5">
+          <p class="text-xs font-bold text-slate-900">🏢 ${esc(entry.name)}</p>
+          <p class="mt-1.5 text-[11px] font-semibold text-slate-500">📢 주요 소식·이벤트</p>
+          ${(entry.events || []).length
+            ? `<ul class="mt-0.5 space-y-0.5">${entry.events.map(ev => `<li class="text-xs text-slate-700">• ${esc(ev)}</li>`).join('')}</ul>`
+            : '<p class="text-xs text-slate-400">• 오늘 새로 포착된 소식 없음</p>'}
+          <p class="mt-2 text-[11px] font-semibold text-slate-500">💬 최근 고객 반응</p>
+          ${(entry.reactions || []).length
+            ? `<ul class="mt-0.5 space-y-0.5">${entry.reactions.map(r => `<li class="text-xs text-slate-700">- ${esc(r)}</li>`).join('')}</ul>`
+            : '<p class="text-xs text-slate-400">- 수집된 신규 반응 없음</p>'}
+        </div>`).join('');
+      const counter = comp.counterCopy ? `
+        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-amber-800">💡 우리 매장 공략 포인트</span>
+            <button type="button" data-brief-copy="counter" class="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-50">복사</button>
+          </div>
+          <p class="mt-1.5 text-xs leading-relaxed text-amber-900">${esc(comp.counterCopy)}</p>
+        </div>` : '';
+      return briefCard('🏢 경쟁사 3곳 반응 & 공략 문구', '업데이트 ' + briefTimeText(comp.updatedAt), listHtml + counter);
+    }
+
+    function keywordChipsHtml(keywords) {
+      if (!(keywords || []).length) return '';
+      return `<div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-semibold text-slate-500">주간 키워드 TOP 3</span>
+        ${keywords.map((kw, i) => `<span class="rounded-full ${kw.tone === 'complaint' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'} px-2.5 py-1 text-[11px] font-semibold">${i + 1}. ${esc(kw.word)} ${kw.count}건</span>`).join('')}
+      </div>`;
+    }
+
+    function mentionsCardHtml(men, weekly) {
+      const items = (men && men.items) || [];
+      if (!men && !weekly) {
+        return briefCard('📰 블로그·뉴스 언급 레이더 & 주간 키워드', '', briefEmpty('아직 언급 레이더가 없습니다. 매일 09:00 에 자동 갱신됩니다.'));
+      }
+      const listHtml = items.length ? items.map(item => `
+        <div class="rounded-xl border border-slate-200 p-3">
+          <p class="text-xs font-semibold text-slate-900">${item.kind === '뉴스' ? '📰' : '✍️'} ${esc(item.title)}</p>
+          <p class="mt-0.5 text-[11px] text-slate-500">${esc(item.keyword || '')} · ${esc(item.source || '')} · ${esc(item.date || '날짜 미상')}</p>
+          <a href="${esc(item.url)}" target="_blank" rel="noopener" class="mt-0.5 block truncate text-[11px] text-slate-400 underline">${esc(item.url)}</a>
+        </div>`).join('') : briefEmpty('최근 30일 신규 블로그·뉴스 언급이 없습니다.');
+      const summaryLines = weekly && weekly.summary
+        ? `<div class="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-700 whitespace-pre-line">${esc(weekly.summary)}</div>` : '';
+      const body = `
+        ${keywordChipsHtml((weekly && weekly.keywords) || (men && men.keywords) || [])}
+        <p class="text-xs font-semibold text-slate-500">신규 언급 <span class="text-amber-700">${(men && men.count) || 0}건</span></p>
+        <div class="space-y-2">${listHtml}</div>
+        ${summaryLines}`;
+      return briefCard('📰 블로그·뉴스 언급 레이더 & 주간 키워드', correspondingUpdated(men, weekly), body);
+    }
+
+    function correspondingUpdated(men, weekly) {
+      const a = (men && men.updatedAt) || '';
+      const b = (weekly && weekly.updatedAt) || '';
+      const latest = a > b ? a : b;
+      return latest ? '업데이트 ' + briefTimeText(latest) : '';
+    }
+
+    function renderBriefing() {
+      const body = document.getElementById('briefBody');
+      const chip = document.getElementById('briefChip');
+      const updated = document.getElementById('briefUpdated');
+      if (!body) return;
+      const b = briefing || {};
+      body.innerHTML = [
+        calendarCardHtml(b.calendar),
+        reviewsCardHtml(b.reviews),
+        competitorsCardHtml(b.competitors),
+        mentionsCardHtml(b.mentions, b.weekly)
+      ].join('');
+
+      const savedAt = b.__savedAt || '';
+      if (updated) {
+        updated.textContent = briefingError
+          ? briefingError + ' · 마지막으로 받은 내용을 보여줍니다'
+          : (savedAt ? `마지막 업데이트 ${briefTimeText(savedAt)} (시트 저장 시각)` : '아직 저장된 브리핑이 없습니다');
+      }
+      if (chip) {
+        if (briefingError) {
+          chip.textContent = '연결 실패';
+          chip.className = 'rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-600';
+        } else if (savedAt) {
+          chip.textContent = '자동 동기화 중';
+          chip.className = 'rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-700';
+        } else {
+          chip.textContent = '데이터 없음';
+          chip.className = 'rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500';
+        }
+      }
+    }
+
+    async function pullBriefing(quiet) {
+      const chip = document.getElementById('briefChip');
+      if (chip) {
+        chip.textContent = '불러오는 중…';
+        chip.className = 'rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700';
+      }
+      try {
+        const res = await fetch(SHEET_API_URL + '?action=briefing&t=' + Date.now(), { redirect: 'follow', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '브리핑 응답 오류');
+        briefing = data.briefing || {};
+        briefing.__savedAt = data.savedAt || '';
+        briefingError = '';
+        try { localStorage.setItem(BRIEF_STORAGE_KEY, JSON.stringify(briefing)); } catch (e) {}
+        lastBriefPullAt = Date.now();
+        renderBriefing();
+        if (!quiet) showToast('브리핑을 새로 불러왔습니다.');
+      } catch (err) {
+        briefingError = '브리핑을 불러오지 못했습니다 · 구글 시트 연결을 확인하세요';
+        renderBriefing();
+      }
+    }
+
+    function copyBriefItem(key) {
+      const b = briefing || {};
+      if (key === 'counter') {
+        copyText((b.competitors && b.competitors.counterCopy) || '', '공략 포인트를 복사했습니다!');
+        return;
+      }
+      const parts = key.split(':');
+      const item = ((b.reviews && b.reviews.items) || [])[Number(parts[1])];
+      if (!item) return;
+      const text = item[parts[2]] || '';
+      if (!text) return;
+      copyText(text, parts[2] === 'formal' ? '격식형 답글 초안을 복사했습니다!' : '친근형 답글 초안을 복사했습니다!');
+    }
+
     function switchTab(tabName) {
       activeTab = tabName;
       document.getElementById('tabQuote').classList.toggle('hidden', tabName !== 'quote');
       document.getElementById('tabBookings').classList.toggle('hidden', tabName !== 'bookings');
       document.getElementById('tabDday').classList.toggle('hidden', tabName !== 'dday');
+      document.getElementById('tabBrief').classList.toggle('hidden', tabName !== 'brief');
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
-          ? 'tab-btn rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm sm:text-sm'
-          : 'tab-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 sm:text-sm';
+          ? 'tab-btn shrink-0 whitespace-nowrap rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm sm:text-sm'
+          : 'tab-btn shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 sm:text-sm';
       });
 
       if (tabName === 'bookings') {
@@ -843,6 +1112,10 @@ ${discountBlock}
       if (tabName === 'dday') {
         renderDdaySelect();
         renderDdayMessage();
+      }
+      if (tabName === 'brief') {
+        renderBriefing();
+        if (Date.now() - lastBriefPullAt > 60000) pullBriefing(true);
       }
     }
 
@@ -1024,6 +1297,14 @@ ${discountBlock}
     });
 
     document.getElementById('refreshBtn').addEventListener('click', () => pullFromSheet(false));
+
+    document.getElementById('briefRefreshBtn').addEventListener('click', () => pullBriefing(false));
+
+    document.getElementById('briefBody').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-brief-copy]');
+      if (!btn) return;
+      copyBriefItem(btn.dataset.briefCopy);
+    });
 
     // Init
     document.getElementById('bkDate').value = '2026-12-20';
