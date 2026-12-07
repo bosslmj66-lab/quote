@@ -1582,7 +1582,8 @@ ${discountBlock}
         unit: q.adultPrice,
         total: q.finalTotal
       });
-      document.getElementById('ctSourceLabel').textContent = '10초 견적서 내용을 그대로 채웠습니다 (' + q.hall.name + ' · ' + q.eventType + ').';
+      const dateHint = document.getElementById('ctDate').value ? '' : ' · 행사 날짜를 골라 주세요(장부 기록에 필요)';
+      document.getElementById('ctSourceLabel').textContent = '10초 견적서 내용을 그대로 채웠습니다 (' + q.hall.name + ' · ' + q.eventType + ')' + dateHint;
       if (!quiet) showToast('견적서 내용을 계약서에 채웠습니다.');
     }
 
@@ -2232,6 +2233,10 @@ ${discountBlock}
     document.getElementById('weekNextPageBtn').addEventListener('click', () => shiftWeek(7));
 
     // Init
+    const initialTab = (location.hash || '').replace('#', '');
+    if (['quote', 'contract', 'bookings', 'calendar', 'weekly', 'dday', 'brief'].indexOf(initialTab) >= 0) {
+      switchTab(initialTab);
+    }
     weeklyStart = localISO(mondayOf(new Date()));
     document.getElementById('bkDate').value = '2026-12-20';
     renderHalls();
