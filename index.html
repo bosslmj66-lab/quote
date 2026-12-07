@@ -172,7 +172,10 @@
             <select id="decoFee" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
               <option value="350000" selected>기본 상차림 (350,000원)</option>
               <option value="550000">풀 패키지 상차림 (550,000원)</option>
+              <option value="0">없음 (0원)</option>
+              <option value="__custom__">직접 입력</option>
             </select>
+            <input id="decoFeeCustom" type="number" step="10000" min="0" value="" placeholder="상차림 금액 직접 입력 (원)" class="mt-1.5 hidden w-full rounded-xl border border-amber-300 px-3 py-2 text-sm font-semibold focus:border-amber-500 focus:outline-none" />
           </div>
         </div>
 
@@ -215,6 +218,70 @@
           <div>
             <label for="otherFee" class="mb-1 block text-xs font-semibold text-slate-600">기타(Other) 금액 (원)</label>
             <input id="otherFee" type="number" step="10000" min="0" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-bold text-slate-900">＋ 아더 (추가 선택 옵션)</h4>
+              <p class="text-[11px] text-slate-500">체크한 항목의 금액만 자동으로 합계에 더해집니다.</p>
+            </div>
+            <span class="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-amber-800 shadow-sm">아더 합계 <span id="otherOptionsTotal">0원</span></span>
+          </div>
+          <div id="otherOptionsList" class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2 rounded-lg border border-amber-100 bg-white px-3 py-2" data-opt-row="1">
+              <label class="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
+                <input id="optChk1" type="checkbox" class="h-4 w-4 accent-amber-600" />
+                <span>한복</span>
+              </label>
+              <div class="ml-auto flex items-center gap-1.5">
+                <input id="optFee1" type="number" step="10000" min="0" value="0" class="w-28 rounded-lg border border-slate-200 px-2.5 py-1 text-right text-xs font-semibold focus:border-amber-500 focus:outline-none" />
+                <span class="text-xs text-slate-500">원</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 rounded-lg border border-amber-100 bg-white px-3 py-2" data-opt-row="2">
+              <label class="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
+                <input id="optChk2" type="checkbox" class="h-4 w-4 accent-amber-600" />
+                <span>스냅</span>
+              </label>
+              <div class="ml-auto flex items-center gap-1.5">
+                <input id="optFee2" type="number" step="10000" min="0" value="0" class="w-28 rounded-lg border border-slate-200 px-2.5 py-1 text-right text-xs font-semibold focus:border-amber-500 focus:outline-none" />
+                <span class="text-xs text-slate-500">원</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 rounded-lg border border-amber-100 bg-white px-3 py-2" data-opt-row="3">
+              <label class="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
+                <input id="optChk3" type="checkbox" class="h-4 w-4 accent-amber-600" />
+                <span>밴드</span>
+              </label>
+              <div class="ml-auto flex items-center gap-1.5">
+                <input id="optFee3" type="number" step="10000" min="0" value="0" class="w-28 rounded-lg border border-slate-200 px-2.5 py-1 text-right text-xs font-semibold focus:border-amber-500 focus:outline-none" />
+                <span class="text-xs text-slate-500">원</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 rounded-lg border border-amber-100 bg-white px-3 py-2" data-opt-row="4">
+              <label class="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
+                <input id="optChk4" type="checkbox" class="h-4 w-4 accent-amber-600" />
+                <span>직접입력 1</span>
+              </label>
+              <input id="optName4" type="text" value="" placeholder="항목명 (예: 답례품)" class="min-w-0 flex-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs focus:border-amber-500 focus:outline-none" />
+              <div class="flex items-center gap-1.5">
+                <input id="optFee4" type="number" step="10000" min="0" value="0" class="w-24 rounded-lg border border-slate-200 px-2.5 py-1 text-right text-xs font-semibold focus:border-amber-500 focus:outline-none" />
+                <span class="text-xs text-slate-500">원</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 rounded-lg border border-amber-100 bg-white px-3 py-2" data-opt-row="5">
+              <label class="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
+                <input id="optChk5" type="checkbox" class="h-4 w-4 accent-amber-600" />
+                <span>직접입력 2</span>
+              </label>
+              <input id="optName5" type="text" value="" placeholder="항목명 (예: 노래연습장)" class="min-w-0 flex-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs focus:border-amber-500 focus:outline-none" />
+              <div class="flex items-center gap-1.5">
+                <input id="optFee5" type="number" step="10000" min="0" value="0" class="w-24 rounded-lg border border-slate-200 px-2.5 py-1 text-right text-xs font-semibold focus:border-amber-500 focus:outline-none" />
+                <span class="text-xs text-slate-500">원</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -260,6 +327,10 @@
             <div>
               <span class="text-slate-500">총 할인 금액</span>
               <p id="discountTotal" class="font-semibold text-emerald-700">-0원</p>
+            </div>
+            <div>
+              <span class="text-slate-500">아더 합계</span>
+              <p id="otherOptionsSummary" class="font-semibold text-slate-700">0원</p>
             </div>
           </div>
         </div>
@@ -381,6 +452,8 @@
               <select id="bkDeco" class="w-full rounded-xl border border-slate-200 px-2 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 <option value="기본 상차림">기본</option>
                 <option value="풀 패키지">풀</option>
+                <option value="없음">없음</option>
+                <option value="직접 입력">직접</option>
               </select>
             </div>
             <div>
@@ -1037,6 +1110,51 @@
       }).join('');
     }
 
+    // 아더(추가 선택 옵션) 5개 항목 정의 — 체크한 항목만 합계·문구·계약서에 반영
+    const OTHER_OPTION_ITEMS = [
+      { key: '1', name: '한복', custom: false },
+      { key: '2', name: '스냅', custom: false },
+      { key: '3', name: '밴드', custom: false },
+      { key: '4', name: '직접입력 1', custom: true },
+      { key: '5', name: '직접입력 2', custom: true }
+    ];
+
+    function readOtherOptions() {
+      const out = [];
+      OTHER_OPTION_ITEMS.forEach(def => {
+        const chk = document.getElementById('optChk' + def.key);
+        if (!chk || !chk.checked) return;
+        const fee = Number(document.getElementById('optFee' + def.key).value) || 0;
+        let name = def.name;
+        if (def.custom) {
+          const typed = document.getElementById('optName' + def.key).value.trim();
+          if (typed) name = typed;
+        }
+        out.push({ key: def.key, name, fee });
+      });
+      return out;
+    }
+
+    function highlightOptionRows() {
+      OTHER_OPTION_ITEMS.forEach(def => {
+        const row = document.querySelector('[data-opt-row="' + def.key + '"]');
+        const chk = document.getElementById('optChk' + def.key);
+        if (!row || !chk) return;
+        row.classList.toggle('border-amber-400', chk.checked);
+        row.classList.toggle('bg-amber-50', chk.checked);
+      });
+    }
+
+    // 상차림 직접 입력칸 보이기/숨기기
+    function toggleDecoCustom() {
+      const sel = document.getElementById('decoFee');
+      const input = document.getElementById('decoFeeCustom');
+      if (!sel || !input) return;
+      const on = sel.value === '__custom__';
+      input.classList.toggle('hidden', !on);
+      if (on) setTimeout(() => input.focus(), 0);
+    }
+
     // 견적 입력칸 전체를 한 번에 읽는다 (총액·카톡문구·계약서·보관 폴더가 모두 같은 값을 쓰도록)
     function readQuoteState() {
       const hall = HALLS.find(h => h.id === selectedHallId) || HALLS[0];
@@ -1046,8 +1164,15 @@
       const adultPrice = num('adultPrice');
       const childPrice = num('childPrice');
       const rentalFee = num('rentalFee');
-      const decoFee = num('decoFee');
-      const decoLabel = document.getElementById('decoFee').selectedOptions[0].text;
+      const decoSel = document.getElementById('decoFee');
+      const decoCustomEl = document.getElementById('decoFeeCustom');
+      const decoIsCustom = decoSel.value === '__custom__';
+      const decoCustomFee = decoCustomEl ? (Number(decoCustomEl.value) || 0) : 0;
+      const decoFee = decoIsCustom ? decoCustomFee : (Number(decoSel.value) || 0);
+      const decoSelectedLabel = decoSel.selectedOptions[0] ? decoSel.selectedOptions[0].text : '';
+      const decoLabel = decoIsCustom
+        ? '직접 입력' + (decoFee > 0 ? ' (' + money(decoFee) + '원)' : ' (금액 미입력)')
+        : decoSelectedLabel;
       const beverageUnit = num('beverageUnit');
       const beverageQty = num('beverageQty');
       const alcoholUnit = num('alcoholUnit');
@@ -1057,9 +1182,11 @@
       const drinkFee = beverageTotal + alcoholTotal;
       const otherLabel = document.getElementById('otherLabel').value.trim() || '기타(Other)';
       const otherFee = num('otherFee');
+      const otherOptions = readOtherOptions();
+      const otherOptionsTotal = otherOptions.reduce((sum, o) => sum + o.fee, 0);
       const slot = getSlotValue('eventSlot', 'eventSlotCustom');
       const mealTotal = adultCount * adultPrice + childCount * childPrice;
-      const subtotal = mealTotal + rentalFee + decoFee + drinkFee + otherFee;
+      const subtotal = mealTotal + rentalFee + decoFee + drinkFee + otherFee + otherOptionsTotal;
 
       let discount = 0;
       const discountNotes = [];
@@ -1082,8 +1209,10 @@
 
       return {
         hallId: hall.id, hallName: hall.name, hall,
-        slot, decoLabel, decoFee, beverageUnit, beverageQty, beverageTotal,
+        slot, decoLabel, decoFee, decoIsCustom, decoCustomFee,
+        beverageUnit, beverageQty, beverageTotal,
         alcoholUnit, alcoholQty, alcoholTotal, drinkFee, otherLabel, otherFee,
+        otherOptions, otherOptionsTotal,
         adultCount, childCount, adultPrice, childPrice, rentalFee, mealTotal,
         customerName: document.getElementById('customerName').value.trim(),
         eventDateText: document.getElementById('eventDate').value.trim(),
@@ -1099,6 +1228,8 @@
       if (q.beverageQty > 0) parts.push('음료 ' + q.beverageQty + '병 × ' + money(q.beverageUnit) + '원');
       if (q.alcoholQty > 0) parts.push('주류 ' + q.alcoholQty + '병 × ' + money(q.alcoholUnit) + '원');
       if (q.otherFee > 0) parts.push(q.otherLabel + ' ' + money(q.otherFee) + '원');
+      const optParts = (q.otherOptions || []).filter(o => o.fee > 0);
+      if (optParts.length) parts.push('아더 ' + optParts.map(o => o.name + ' ' + money(o.fee) + '원').join(', '));
       if (!parts.length) parts.push('음주류 현장 실비 정산');
       return parts.join(' · ');
     }
@@ -1124,7 +1255,13 @@
       if (q.alcoholQty > 0) drinkLines.push(`· 주류: ${q.alcoholQty}병 × ${money(q.alcoholUnit)}원 = ${money(q.alcoholTotal)}원`);
       if (!drinkLines.length) drinkLines.push('· 음주류: 별도 (현장 실비 정산)');
       if (otherFee > 0) drinkLines.push(`· ${otherLabel}: ${money(otherFee)}원`);
+      const optionLines = q.otherOptions.filter(o => o.fee > 0);
+      if (optionLines.length) {
+        drinkLines.push(`· 아더: ${optionLines.map(o => `${o.name} ${money(o.fee)}원`).join(' · ')}`);
+      }
 
+      document.getElementById('otherOptionsTotal').textContent = `${q.otherOptionsTotal.toLocaleString()}원`;
+      document.getElementById('otherOptionsSummary').textContent = `${q.otherOptionsTotal.toLocaleString()}원`;
       document.getElementById('totalPrice').textContent = `${finalTotal.toLocaleString()}원`;
       document.getElementById('subtotalPrice').textContent = `${subtotal.toLocaleString()}원`;
       document.getElementById('discountTotal').textContent = `-${discount.toLocaleString()}원`;
@@ -1703,6 +1840,7 @@ ${discountBlock}
       if (q.beverageQty > 0) rows.push(['음료', q.beverageQty + '병 × ' + money(q.beverageUnit) + '원', money(q.beverageTotal) + '원']);
       if (q.alcoholQty > 0) rows.push(['주류', q.alcoholQty + '병 × ' + money(q.alcoholUnit) + '원', money(q.alcoholTotal) + '원']);
       if (q.otherFee > 0) rows.push([q.otherLabel, '기타 항목', money(q.otherFee) + '원']);
+      (q.otherOptions || []).filter(o => o.fee > 0).forEach(o => rows.push([o.name, '아더 추가 옵션', money(o.fee) + '원']));
       if (q.beverageQty === 0 && q.alcoholQty === 0) rows.push(['음주류', '별도 (현장 실비 정산)', '0원']);
       rows.push(['할인 합계', q.discountNotes.join(', ') || '없음', '-' + money(q.discount) + '원']);
       contractBreakdown = rows;
@@ -1865,9 +2003,11 @@ ${discountBlock}
         adultCount: q.adultCount, childCount: q.childCount,
         adultPrice: q.adultPrice, childPrice: q.childPrice,
         rentalFee: q.rentalFee, decoFee: q.decoFee, decoLabel: q.decoLabel,
+        decoIsCustom: q.decoIsCustom, decoCustomFee: q.decoCustomFee,
         beverageUnit: q.beverageUnit, beverageQty: q.beverageQty, beverageTotal: q.beverageTotal,
         alcoholUnit: q.alcoholUnit, alcoholQty: q.alcoholQty, alcoholTotal: q.alcoholTotal,
         drinkFee: q.drinkFee, otherLabel: q.otherLabel, otherFee: q.otherFee,
+        otherOptions: q.otherOptions, otherOptionsTotal: q.otherOptionsTotal,
         discountReview: q.discountReview, discountSameDay: q.discountSameDay, discountOffPeak: q.discountOffPeak,
         subtotal: q.subtotal, discount: q.discount, finalTotal: q.finalTotal,
         preview: document.getElementById('quotePreview').value
@@ -1898,8 +2038,25 @@ ${discountBlock}
       put('alcoholQty', item.alcoholQty, 0);
       put('otherFee', item.otherFee, 0);
       const decoSel = document.getElementById('decoFee');
-      decoSel.value = String(item.decoFee === undefined || item.decoFee === null ? 350000 : item.decoFee);
-      if (!decoSel.value) decoSel.selectedIndex = 0;
+      const decoCustomEl = document.getElementById('decoFeeCustom');
+      const savedDecoFee = (item.decoFee === undefined || item.decoFee === null) ? 350000 : Number(item.decoFee) || 0;
+      if (item.decoIsCustom) {
+        decoSel.value = '__custom__';
+        decoCustomEl.value = savedDecoFee || '';
+      } else {
+        const matched = Array.prototype.find.call(decoSel.options, o => o.value === String(savedDecoFee));
+        decoSel.value = matched ? matched.value : '350000';
+        decoCustomEl.value = '';
+      }
+      decoCustomEl.classList.toggle('hidden', decoSel.value !== '__custom__');
+      const savedOpts = Array.isArray(item.otherOptions) ? item.otherOptions : [];
+      OTHER_OPTION_ITEMS.forEach(def => {
+        const found = savedOpts.find(o => o && o.key === def.key);
+        document.getElementById('optChk' + def.key).checked = !!found;
+        document.getElementById('optFee' + def.key).value = found ? (Number(found.fee) || 0) : 0;
+        if (def.custom) document.getElementById('optName' + def.key).value = found && found.name && found.name !== def.name ? found.name : '';
+      });
+      highlightOptionRows();
       document.getElementById('otherLabel').value = item.otherLabel && item.otherLabel !== '기타(Other)' ? item.otherLabel : '';
       document.getElementById('discReview').checked = item.discountReview !== false;
       document.getElementById('discSameDay').checked = !!item.discountSameDay;
@@ -1937,7 +2094,7 @@ ${discountBlock}
           <div class="min-w-0">
             <div class="text-sm font-bold text-slate-900">${esc(c.customerName || '이름 없음')} <span class="ml-1 text-xs font-medium text-amber-700">${esc(c.hallName)} · ${esc(c.eventType)}</span></div>
             <div class="text-xs text-slate-500">저장 ${esc(c.savedAt)} · 행사 ${esc(c.eventDateText || '일정 미정')} ${esc(c.slot)} · 성인 ${c.adultCount}명 · 총액 <b class="text-slate-700">${money(c.finalTotal)}원</b></div>
-            <div class="text-xs text-slate-400">${c.beverageQty > 0 ? '음료 ' + c.beverageQty + '병 ' + money(c.beverageTotal) + '원 · ' : ''}${c.alcoholQty > 0 ? '주류 ' + c.alcoholQty + '병 ' + money(c.alcoholTotal) + '원' : ''}${(c.beverageQty > 0 || c.alcoholQty > 0) ? '' : '음주류 현장 정산'}</div>
+            <div class="text-xs text-slate-400">${c.beverageQty > 0 ? '음료 ' + c.beverageQty + '병 ' + money(c.beverageTotal) + '원 · ' : ''}${c.alcoholQty > 0 ? '주류 ' + c.alcoholQty + '병 ' + money(c.alcoholTotal) + '원' : ''}${(c.beverageQty > 0 || c.alcoholQty > 0) ? '' : '음주류 현장 정산'}${c.otherOptionsTotal > 0 ? ' · 아더 ' + money(c.otherOptionsTotal) + '원' : ''} ${c.decoLabel ? '· 상차림 ' + esc(c.decoLabel) : ''}</div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-qt-contract="${c.id}" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">📄 계약서로 가져오기</button>
@@ -2070,7 +2227,13 @@ ${discountBlock}
       document.getElementById('bkPhone').value = b.phone || '';
       document.getElementById('bkGuests').value = b.guests || 50;
       document.getElementById('bkExpected').value = b.expectedGuests || '';
-      document.getElementById('bkDeco').value = b.deco === '풀 패키지' ? '풀 패키지' : '기본 상차림';
+      document.getElementById('bkDeco').value = b.deco === '풀 패키지'
+        ? '풀 패키지'
+        : b.deco === '없음'
+          ? '없음'
+          : b.deco === '직접 입력'
+            ? '직접 입력'
+            : '기본 상차림';
       document.getElementById('bkStatus').value = (b.status === '계약확정' || b.status === '가예약') ? b.status : '가예약';
       document.getElementById('bkMemo').value = b.memo || '';
       document.getElementById('bkService').value = b.service || '';
@@ -2151,11 +2314,20 @@ ${discountBlock}
       calculateAndRender();
     });
 
-    ['customerName', 'eventDate', 'eventType', 'adultCount', 'childCount', 'adultPrice', 'childPrice', 'rentalFee', 'decoFee', 'beverageQty', 'beverageUnit', 'alcoholQty', 'alcoholUnit', 'otherLabel', 'otherFee', 'discReview', 'discSameDay', 'discOffPeak']
+    ['customerName', 'eventDate', 'eventType', 'adultCount', 'childCount', 'adultPrice', 'childPrice', 'rentalFee', 'decoFee', 'decoFeeCustom', 'beverageQty', 'beverageUnit', 'alcoholQty', 'alcoholUnit', 'otherLabel', 'otherFee', 'discReview', 'discSameDay', 'discOffPeak']
       .forEach(id => {
         document.getElementById(id).addEventListener('input', calculateAndRender);
         document.getElementById(id).addEventListener('change', calculateAndRender);
       });
+
+    ['optChk1', 'optChk2', 'optChk3', 'optChk4', 'optChk5', 'optFee1', 'optFee2', 'optFee3', 'optFee4', 'optFee5', 'optName4', 'optName5']
+      .forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => { highlightOptionRows(); calculateAndRender(); });
+        el.addEventListener('change', () => { highlightOptionRows(); calculateAndRender(); });
+      });
+
+    document.getElementById('decoFee').addEventListener('change', toggleDecoCustom);
 
     document.getElementById('eventSlot').addEventListener('change', () => {
       toggleSlotInput('eventSlot', 'eventSlotCustom');
@@ -2188,8 +2360,9 @@ ${discountBlock}
       }
     });
     document.getElementById('exportQuotesCsvBtn').addEventListener('click', () => {
-      const header = ['저장일', '행사날짜', '시간', '고객명', '행사종류', '홀', '성인', '소인', '성인단가', '소인단가', '대관료', '상차림', '음료수량', '음료단가', '음료합계', '주류수량', '주류단가', '주류합계', '기타항목', '기타금액', '정상가', '할인', '최종금액'];
-      const rows = savedQuotes.map(c => [c.savedAt, c.eventDateText, c.slot, c.customerName, c.eventType, c.hallName, c.adultCount, c.childCount, c.adultPrice, c.childPrice, c.rentalFee, c.decoLabel, c.beverageQty, c.beverageUnit, c.beverageTotal, c.alcoholQty, c.alcoholUnit, c.alcoholTotal, c.otherLabel, c.otherFee, c.subtotal, c.discount, c.finalTotal]);
+      const header = ['저장일', '행사날짜', '시간', '고객명', '행사종류', '홀', '성인', '소인', '성인단가', '소인단가', '대관료', '상차림', '음료수량', '음료단가', '음료합계', '주류수량', '주류단가', '주류합계', '기타항목', '기타금액', '아더항목', '아더합계', '정상가', '할인', '최종금액'];
+      const otherText = c => (Array.isArray(c.otherOptions) ? c.otherOptions : []).filter(o => o && o.fee > 0).map(o => o.name + ' ' + o.fee).join(' / ');
+      const rows = savedQuotes.map(c => [c.savedAt, c.eventDateText, c.slot, c.customerName, c.eventType, c.hallName, c.adultCount, c.childCount, c.adultPrice, c.childPrice, c.rentalFee, c.decoLabel, c.beverageQty, c.beverageUnit, c.beverageTotal, c.alcoholQty, c.alcoholUnit, c.alcoholTotal, c.otherLabel, c.otherFee, otherText(c), c.otherOptionsTotal || 0, c.subtotal, c.discount, c.finalTotal]);
       const csv = '\uFEFF' + [header].concat(rows).map(r => r.map(v => '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -2216,7 +2389,13 @@ ${discountBlock}
       setSlotValue('bkSlot', 'bkSlotCustom', q.slot);
       const totalGuests = (Number(document.getElementById('adultCount').value) || 0) + (Number(document.getElementById('childCount').value) || 0);
       document.getElementById('bkGuests').value = totalGuests;
-      document.getElementById('bkDeco').value = document.getElementById('decoFee').value === '550000' ? '풀 패키지' : '기본 상차림';
+      document.getElementById('bkDeco').value = document.getElementById('decoFee').value === '550000'
+        ? '풀 패키지'
+        : document.getElementById('decoFee').value === '0'
+          ? '없음'
+          : document.getElementById('decoFee').value === '__custom__'
+            ? '직접 입력'
+            : '기본 상차림';
       document.getElementById('bkStatus').value = '가예약';
       if (!document.getElementById('bkService').value) document.getElementById('bkService').value = drinkSummaryText(q);
       const estimateNow = Number(String(document.getElementById('totalPrice').textContent).replace(/[^0-9]/g, '')) || 0;
@@ -2236,6 +2415,8 @@ ${discountBlock}
       document.getElementById('childPrice').value = 20000;
       document.getElementById('rentalFee').value = 250000;
       document.getElementById('decoFee').value = '350000';
+      document.getElementById('decoFeeCustom').value = '';
+      document.getElementById('decoFeeCustom').classList.add('hidden');
       document.getElementById('beverageUnit').value = 2000;
       document.getElementById('beverageQty').value = 0;
       document.getElementById('alcoholUnit').value = 5000;
@@ -2243,6 +2424,12 @@ ${discountBlock}
       setSlotValue('eventSlot', 'eventSlotCustom', SLOTS[0]);
       document.getElementById('otherLabel').value = '';
       document.getElementById('otherFee').value = 0;
+      OTHER_OPTION_ITEMS.forEach(def => {
+        document.getElementById('optChk' + def.key).checked = false;
+        document.getElementById('optFee' + def.key).value = 0;
+        if (def.custom) document.getElementById('optName' + def.key).value = '';
+      });
+      highlightOptionRows();
       document.getElementById('discReview').checked = true;
       document.getElementById('discSameDay').checked = false;
       document.getElementById('discOffPeak').checked = false;
