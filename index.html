@@ -95,8 +95,8 @@
             <input id="customerName" type="text" placeholder="예: 김서연" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
           </div>
           <div>
-            <label for="eventDate" class="mb-1 block text-xs font-semibold text-slate-600">희망 날짜/시간</label>
-            <input id="eventDate" type="text" value="2027년 3월 토요일 1부(11:30)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+            <label for="eventDate" class="mb-1 block text-xs font-semibold text-slate-600">희망 날짜</label>
+            <input id="eventDate" type="text" value="2027년 3월 토요일" placeholder="예: 2027년 3월 7일(토)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
           </div>
           <div>
             <label for="eventType" class="mb-1 block text-xs font-semibold text-slate-600">행사 종류</label>
@@ -106,6 +106,18 @@
               <option value="소규모 웨딩">소규모 웨딩</option>
               <option value="송년회·기업행사">송년회·기업행사</option>
             </select>
+          </div>
+        </div>
+        <div>
+          <label for="eventSlot" class="mb-1 block text-xs font-semibold text-slate-600">행사 시간 <span class="font-normal text-slate-400">· 부 선택 또는 직접 입력</span></label>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <select id="eventSlot" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none sm:w-56">
+              <option value="1부 (11:30)">1부 (11:30)</option>
+              <option value="2부 (15:00)">2부 (15:00)</option>
+              <option value="3부 (18:30)">3부 (18:30)</option>
+              <option value="__custom__">직접 입력 (단독행사 등)</option>
+            </select>
+            <input id="eventSlotCustom" type="text" value="" placeholder="예: 17:00~19:30 또는 12:00" class="hidden w-full rounded-xl border border-amber-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
           </div>
         </div>
       </div>
@@ -133,7 +145,7 @@
             <input id="adultCount" type="range" min="20" max="130" step="5" value="60" class="w-full accent-amber-600" />
             <div class="flex items-center justify-between gap-2 pt-1">
               <label for="adultPrice" class="text-xs text-slate-500">1인 식대(원)</label>
-              <input id="adultPrice" type="number" step="1000" min="0" value="35000" class="w-28 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-right text-xs font-semibold" />
+              <input id="adultPrice" type="number" step="1000" min="0" value="49000" class="w-28 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-right text-xs font-semibold" />
             </div>
           </div>
 
@@ -164,11 +176,38 @@
           </div>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-3">
-          <div>
-            <label for="drinkFee" class="mb-1 block text-xs font-semibold text-slate-600">음주류 (원)</label>
-            <input id="drinkFee" type="number" step="10000" min="0" value="0" placeholder="0 (현장 정산)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold focus:border-amber-500 focus:outline-none" />
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="rounded-xl bg-slate-50 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700">음료 (생수·음료수)</span>
+              <span id="beverageSubtotal" class="text-sm font-bold text-amber-700">0원</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-between gap-1.5 text-xs text-slate-500">수량(병/캔)
+                <input id="beverageQty" type="number" step="1" min="0" value="0" placeholder="0 (현장 정산)" class="w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-right text-xs font-semibold" />
+              </label>
+              <label class="flex items-center justify-between gap-1.5 text-xs text-slate-500">단가(원)
+                <input id="beverageUnit" type="number" step="100" min="0" value="2000" class="w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-right text-xs font-semibold" />
+              </label>
+            </div>
           </div>
+          <div class="rounded-xl bg-slate-50 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700">주류 (소주·맥주 등)</span>
+              <span id="alcoholSubtotal" class="text-sm font-bold text-amber-700">0원</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-between gap-1.5 text-xs text-slate-500">수량(병)
+                <input id="alcoholQty" type="number" step="1" min="0" value="0" placeholder="0 (현장 정산)" class="w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-right text-xs font-semibold" />
+              </label>
+              <label class="flex items-center justify-between gap-1.5 text-xs text-slate-500">단가(원)
+                <input id="alcoholUnit" type="number" step="500" min="0" value="5000" class="w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-right text-xs font-semibold" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
           <div>
             <label for="otherLabel" class="mb-1 block text-xs font-semibold text-slate-600">기타(Other) 항목명</label>
             <input id="otherLabel" type="text" value="" placeholder="예: 스냅·답례품" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
@@ -229,6 +268,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900">카톡 전송용 안내문</h3>
             <div class="flex flex-wrap items-center gap-2">
+              <button id="saveQuoteBtn" type="button" class="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700">💾 견적서 저장</button>
               <button id="sendToContractBtn" type="button" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">계약서 작성 →</button>
               <button id="sendToBookingBtn" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100">예약 장부로 →</button>
               <button id="printQuoteBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">인쇄/PDF</button>
@@ -238,6 +278,20 @@
           <textarea id="quotePreview" rows="15" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-800 focus:border-amber-500 focus:bg-white focus:outline-none"></textarea>
         </div>
       </div>
+    </section>
+
+    <section class="no-print space-y-3 rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-12">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">📁 견적서 보관 폴더 (<span id="qtArchiveCount">0</span>건)</h3>
+          <p class="text-xs text-slate-500">보관한 견적서를 다시 열거나, 행사가 확정되면 [📄 계약서로 가져오기]로 계약서를 한 번에 채울 수 있습니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="qtSearchInput" type="text" placeholder="고객명·날짜·홀 검색" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none" />
+          <button id="exportQuotesCsvBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">폴더 내역 CSV</button>
+        </div>
+      </div>
+      <div id="qtArchiveList" class="space-y-2.5"></div>
     </section>
   </main>
 
@@ -274,12 +328,14 @@
               <input id="bkDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
             </div>
             <div>
-              <label for="bkSlot" class="mb-1 block text-xs font-semibold text-slate-600">시간(부)</label>
+              <label for="bkSlot" class="mb-1 block text-xs font-semibold text-slate-600">시간(부 또는 직접 입력)</label>
               <select id="bkSlot" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 <option value="1부 (11:30)">1부 (11:30)</option>
                 <option value="2부 (15:00)">2부 (15:00)</option>
                 <option value="3부 (18:30)">3부 (18:30)</option>
+                <option value="__custom__">직접 입력</option>
               </select>
+              <input id="bkSlotCustom" type="text" value="" placeholder="예: 17:00~19:30 / 12:00" class="mt-1.5 hidden w-full rounded-xl border border-amber-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
             </div>
           </div>
 
@@ -433,12 +489,14 @@
           <input id="ctDate" type="date" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
         <div>
-          <label for="ctSlot" class="mb-1 block text-xs font-semibold text-slate-600">시간(부)</label>
+          <label for="ctSlot" class="mb-1 block text-xs font-semibold text-slate-600">시간(부 또는 직접 입력)</label>
           <select id="ctSlot" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none">
             <option value="1부 (11:30)">1부 (11:30)</option>
             <option value="2부 (15:00)">2부 (15:00)</option>
             <option value="3부 (18:30)">3부 (18:30)</option>
+            <option value="__custom__">직접 입력 (단독행사 등)</option>
           </select>
+          <input id="ctSlotCustom" type="text" value="" placeholder="예: 17:00~19:30" class="mt-1.5 hidden w-full rounded-xl border border-amber-300 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
         <div>
           <label for="ctHall" class="mb-1 block text-xs font-semibold text-slate-600">홀</label>
@@ -484,7 +542,7 @@
         </div>
         <div>
           <label for="ctUnit" class="mb-1 block text-xs font-semibold text-slate-600">1인 단가(원)</label>
-          <input id="ctUnit" type="number" step="1000" min="0" value="35000" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
+          <input id="ctUnit" type="number" step="1000" min="0" value="49000" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
       </div>
       <div class="grid gap-2.5 sm:grid-cols-3">
@@ -979,46 +1037,93 @@
       }).join('');
     }
 
-    function calculateAndRender() {
+    // 견적 입력칸 전체를 한 번에 읽는다 (총액·카톡문구·계약서·보관 폴더가 모두 같은 값을 쓰도록)
+    function readQuoteState() {
       const hall = HALLS.find(h => h.id === selectedHallId) || HALLS[0];
-      const customerName = document.getElementById('customerName').value.trim();
-      const eventDate = document.getElementById('eventDate').value.trim() || '희망 일정';
-      const eventType = document.getElementById('eventType').value;
-
-      const adultCount = Number(document.getElementById('adultCount').value) || 0;
-      const childCount = Number(document.getElementById('childCount').value) || 0;
-      const adultPrice = Number(document.getElementById('adultPrice').value) || 0;
-      const childPrice = Number(document.getElementById('childPrice').value) || 0;
-      const rentalFee = Number(document.getElementById('rentalFee').value) || 0;
-      const decoFee = Number(document.getElementById('decoFee').value) || 0;
+      const num = id => Number(document.getElementById(id).value) || 0;
+      const adultCount = num('adultCount');
+      const childCount = num('childCount');
+      const adultPrice = num('adultPrice');
+      const childPrice = num('childPrice');
+      const rentalFee = num('rentalFee');
+      const decoFee = num('decoFee');
       const decoLabel = document.getElementById('decoFee').selectedOptions[0].text;
-      const drinkFee = Number(document.getElementById('drinkFee').value) || 0;
+      const beverageUnit = num('beverageUnit');
+      const beverageQty = num('beverageQty');
+      const alcoholUnit = num('alcoholUnit');
+      const alcoholQty = num('alcoholQty');
+      const beverageTotal = beverageUnit * beverageQty;
+      const alcoholTotal = alcoholUnit * alcoholQty;
+      const drinkFee = beverageTotal + alcoholTotal;
       const otherLabel = document.getElementById('otherLabel').value.trim() || '기타(Other)';
-      const otherFee = Number(document.getElementById('otherFee').value) || 0;
-
-      document.getElementById('adultCountVal').textContent = `${adultCount}명`;
-      document.getElementById('childCountVal').textContent = `${childCount}명`;
-
+      const otherFee = num('otherFee');
+      const slot = getSlotValue('eventSlot', 'eventSlotCustom');
       const mealTotal = adultCount * adultPrice + childCount * childPrice;
       const subtotal = mealTotal + rentalFee + decoFee + drinkFee + otherFee;
 
       let discount = 0;
       const discountNotes = [];
-      if (document.getElementById('discReview').checked) {
+      const discountReview = document.getElementById('discReview').checked;
+      const discountSameDay = document.getElementById('discSameDay').checked;
+      const discountOffPeak = document.getElementById('discOffPeak').checked;
+      if (discountReview) {
         discount += 100000;
         discountNotes.push('후기 약속 할인 (-100,000원)');
       }
-      if (document.getElementById('discSameDay').checked) {
+      if (discountSameDay) {
         discount += 100000;
         discountNotes.push('당일 예약 특별 할인 (-100,000원)');
       }
-      if (document.getElementById('discOffPeak').checked) {
+      if (discountOffPeak) {
         const offPeakCut = Math.round(mealTotal * 0.05);
         discount += offPeakCut;
         discountNotes.push(`비수기/2부 식대 5% 우대 (-${offPeakCut.toLocaleString()}원)`);
       }
 
-      const finalTotal = Math.max(0, subtotal - discount);
+      return {
+        hallId: hall.id, hallName: hall.name, hall,
+        slot, decoLabel, decoFee, beverageUnit, beverageQty, beverageTotal,
+        alcoholUnit, alcoholQty, alcoholTotal, drinkFee, otherLabel, otherFee,
+        adultCount, childCount, adultPrice, childPrice, rentalFee, mealTotal,
+        customerName: document.getElementById('customerName').value.trim(),
+        eventDateText: document.getElementById('eventDate').value.trim(),
+        eventType: document.getElementById('eventType').value,
+        discountReview, discountSameDay, discountOffPeak,
+        subtotal, discount, discountNotes,
+        finalTotal: Math.max(0, subtotal - discount)
+      };
+    }
+
+    function drinkSummaryText(q) {
+      const parts = [];
+      if (q.beverageQty > 0) parts.push('음료 ' + q.beverageQty + '병 × ' + money(q.beverageUnit) + '원');
+      if (q.alcoholQty > 0) parts.push('주류 ' + q.alcoholQty + '병 × ' + money(q.alcoholUnit) + '원');
+      if (q.otherFee > 0) parts.push(q.otherLabel + ' ' + money(q.otherFee) + '원');
+      if (!parts.length) parts.push('음주류 현장 실비 정산');
+      return parts.join(' · ');
+    }
+
+    function calculateAndRender() {
+      const q = readQuoteState();
+      const { hall, adultCount, childCount, adultPrice, childPrice, rentalFee, decoFee, decoLabel,
+        otherLabel, otherFee, drinkFee, discountNotes } = q;
+      const customerName = q.customerName;
+      const eventDate = q.eventDateText || '희망 일정';
+      const eventType = q.eventType;
+      const subtotal = q.subtotal;
+      const discount = q.discount;
+      const finalTotal = q.finalTotal;
+
+      document.getElementById('adultCountVal').textContent = `${adultCount}명`;
+      document.getElementById('childCountVal').textContent = `${childCount}명`;
+      document.getElementById('beverageSubtotal').textContent = `${q.beverageTotal.toLocaleString()}원`;
+      document.getElementById('alcoholSubtotal').textContent = `${q.alcoholTotal.toLocaleString()}원`;
+
+      const drinkLines = [];
+      if (q.beverageQty > 0) drinkLines.push(`· 음료: ${q.beverageQty}병 × ${money(q.beverageUnit)}원 = ${money(q.beverageTotal)}원`);
+      if (q.alcoholQty > 0) drinkLines.push(`· 주류: ${q.alcoholQty}병 × ${money(q.alcoholUnit)}원 = ${money(q.alcoholTotal)}원`);
+      if (!drinkLines.length) drinkLines.push('· 음주류: 별도 (현장 실비 정산)');
+      if (otherFee > 0) drinkLines.push(`· ${otherLabel}: ${money(otherFee)}원`);
 
       document.getElementById('totalPrice').textContent = `${finalTotal.toLocaleString()}원`;
       document.getElementById('subtotalPrice').textContent = `${subtotal.toLocaleString()}원`;
@@ -1034,7 +1139,7 @@
 문의주신 [${eventType}] 예상 견적 안내드립니다.
 
 ■ 행사 및 홀 안내
-· 희망 일정: ${eventDate} (2시간 30분 단독 이용)
+· 희망 일정: ${eventDate}${q.slot ? ' ' + q.slot : ''} (2시간 30분 단독 이용)
 · 추천 홀: ${hall.name} (${hall.capacity}, ${hall.desc})
 · 식사 구성: 130여 가지 한·중·일·양식 프리미엄 뷔페
 
@@ -1043,7 +1148,7 @@
 · 소인 ${childCount}명 × ${childPrice.toLocaleString()}원 = ${(childCount * childPrice).toLocaleString()}원
 · 단독홀 대관료: ${rentalFee.toLocaleString()}원
 · 상차림: ${decoLabel}
-· 음주류: ${drinkFee > 0 ? drinkFee.toLocaleString() + '원' : '별도 (현장 실비 정산)'}${otherFee > 0 ? `\n· ${otherLabel}: ${otherFee.toLocaleString()}원` : ''}
+${drinkLines.join('\n')}
 · 적용 할인:
 ${discountBlock}
 
@@ -1061,6 +1166,11 @@ ${discountBlock}
 홀 투어 및 시식 상담 원하시면 편하신 날짜 말씀해 주세요!`;
 
       document.getElementById('quotePreview').value = text;
+      // 인쇄/PDF용 견적서 본문도 같은 내용으로 채운다
+      const pqDateEl = document.getElementById('pqDate');
+      if (pqDateEl) pqDateEl.textContent = '발행일: ' + localISO();
+      const pqBodyEl = document.getElementById('pqBody');
+      if (pqBodyEl) pqBodyEl.textContent = text;
     }
 
     function diffDaysFromToday(dateStr) {
@@ -1506,46 +1616,66 @@ ${discountBlock}
     }
     function addDays(d, n) { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
 
-    function quoteSnapshot() {
-      const hall = HALLS.find(h => h.id === selectedHallId) || HALLS[0];
-      const adultCount = Number(document.getElementById('adultCount').value) || 0;
-      const childCount = Number(document.getElementById('childCount').value) || 0;
-      const adultPrice = Number(document.getElementById('adultPrice').value) || 0;
-      const childPrice = Number(document.getElementById('childPrice').value) || 0;
-      const rentalFee = Number(document.getElementById('rentalFee').value) || 0;
-      const decoFee = Number(document.getElementById('decoFee').value) || 0;
-      const decoLabel = document.getElementById('decoFee').selectedOptions[0].text;
-      const drinkFee = Number(document.getElementById('drinkFee').value) || 0;
-      const otherLabel = document.getElementById('otherLabel').value.trim() || '기타(Other)';
-      const otherFee = Number(document.getElementById('otherFee').value) || 0;
-      const mealTotal = adultCount * adultPrice + childCount * childPrice;
-      const subtotal = mealTotal + rentalFee + decoFee + drinkFee + otherFee;
-      let discount = 0;
-      const discountNotes = [];
-      if (document.getElementById('discReview').checked) { discount += 100000; discountNotes.push('후기 약속 할인 (-100,000원)'); }
-      if (document.getElementById('discSameDay').checked) { discount += 100000; discountNotes.push('당일 예약 특별 할인 (-100,000원)'); }
-      if (document.getElementById('discOffPeak').checked) {
-        const cut = Math.round(mealTotal * 0.05);
-        discount += cut;
-        discountNotes.push('비수기·2부 식대 5% 우대 (-' + cut.toLocaleString() + '원)');
+    // ── 행사 시간: 프리셋(1·2·3부) 또는 직접 입력 ─────────────────
+    const CUSTOM_SLOT = '__custom__';
+
+    function slotTimeText(slot) {
+      const s = String(slot || '').trim();
+      const m = s.match(/\d{1,2}:\d{2}(?:\s*[~\-–]\s*\d{1,2}:\d{2})?/);
+      return m ? m[0].replace(/\s*([~\-–])\s*/, '$1') : s;
+    }
+
+    function slotSortKey(slot) {
+      const t = slotTimeText(slot);
+      return t || String(slot || '');
+    }
+
+    function getSlotValue(selectId, customId) {
+      const sel = document.getElementById(selectId);
+      const custom = document.getElementById(customId);
+      if (!sel) return '';
+      if (sel.value !== CUSTOM_SLOT) return sel.value;
+      return custom ? custom.value.trim() : '';
+    }
+
+    function setSlotValue(selectId, customId, slot) {
+      const sel = document.getElementById(selectId);
+      const custom = document.getElementById(customId);
+      if (!sel) return;
+      const s = String(slot || '').trim();
+      if (SLOTS.indexOf(s) >= 0) {
+        sel.value = s;
+        if (custom) custom.value = '';
+      } else if (!s) {
+        sel.value = SLOTS[0];
+        if (custom) custom.value = '';
+      } else {
+        sel.value = CUSTOM_SLOT;
+        if (custom) custom.value = s;
       }
-      return {
-        hall, decoLabel, decoFee, drinkFee, otherLabel, otherFee,
-        adultCount, childCount, adultPrice, childPrice, rentalFee,
-        customerName: document.getElementById('customerName').value.trim(),
-        eventDateText: document.getElementById('eventDate').value.trim(),
-        eventType: document.getElementById('eventType').value,
-        subtotal, discount, discountNotes,
-        finalTotal: Math.max(0, subtotal - discount)
-      };
+      if (custom) custom.classList.toggle('hidden', sel.value !== CUSTOM_SLOT);
+    }
+
+    function toggleSlotInput(selectId, customId) {
+      const sel = document.getElementById(selectId);
+      const custom = document.getElementById(customId);
+      if (!sel || !custom) return;
+      const on = sel.value === CUSTOM_SLOT;
+      custom.classList.toggle('hidden', !on);
+      if (on) setTimeout(() => custom.focus(), 0);
+    }
+
+    function quoteSnapshot() {
+      // 견적 입력칸을 단일 상태로 읽어 계약서·보관이 같은 금액을 쓰도록 한다
+      return readQuoteState();
     }
 
     // 계약서 입력칸 ↔ 값
-    const CT_FIELDS = ['ctDate', 'ctSlot', 'ctCustomer', 'ctPhone', 'ctCounselor', 'ctHall', 'ctType', 'ctGuests', 'ctExpected', 'ctUnit', 'ctTotal', 'ctDeposit', 'ctService', 'ctNote'];
+    const CT_FIELDS = ['ctDate', 'ctSlot', 'ctSlotCustom', 'ctCustomer', 'ctPhone', 'ctCounselor', 'ctHall', 'ctType', 'ctGuests', 'ctExpected', 'ctUnit', 'ctTotal', 'ctDeposit', 'ctService', 'ctNote'];
 
     function setContractValues(v) {
       if (v.date !== undefined) document.getElementById('ctDate').value = v.date || '';
-      if (v.slot) document.getElementById('ctSlot').value = v.slot;
+      if (v.slot) setSlotValue('ctSlot', 'ctSlotCustom', v.slot);
       if (v.customer !== undefined) document.getElementById('ctCustomer').value = v.customer || '';
       if (v.phone !== undefined) document.getElementById('ctPhone').value = v.phone || '';
       if (v.counselor !== undefined) document.getElementById('ctCounselor').value = v.counselor || '';
@@ -1564,29 +1694,29 @@ ${discountBlock}
     function fillContractFromQuote(quiet) {
       contractBookingId = null;
       const q = quoteSnapshot();
-      const slotText = q.eventDateText;
-      let slot = document.getElementById('ctSlot').value;
-      if (/3부|18:30/.test(slotText)) slot = SLOTS[2];
-      else if (/2부|15:00/.test(slotText)) slot = SLOTS[1];
-      else if (/1부|11:30/.test(slotText)) slot = SLOTS[0];
-      contractBreakdown = [
+      const rows = [
         ['성인 식대', q.adultCount + '명 × ' + money(q.adultPrice) + '원', money(q.adultCount * q.adultPrice) + '원'],
         ['소인 식대', q.childCount + '명 × ' + money(q.childPrice) + '원', money(q.childCount * q.childPrice) + '원'],
         ['단독홀 대관료', '기본 2시간 30분', money(q.rentalFee) + '원'],
-        ['상차림·포토존', q.decoLabel, money(q.decoFee) + '원'],
-        ['음주류 · 기타', q.otherFee > 0 ? q.otherLabel : '음주류 별도(현장 실비)', money(q.drinkFee + q.otherFee) + '원'],
-        ['할인 합계', q.discountNotes.join(', ') || '없음', '-' + money(q.discount) + '원']
+        ['상차림·포토존', q.decoLabel, money(q.decoFee) + '원']
       ];
+      if (q.beverageQty > 0) rows.push(['음료', q.beverageQty + '병 × ' + money(q.beverageUnit) + '원', money(q.beverageTotal) + '원']);
+      if (q.alcoholQty > 0) rows.push(['주류', q.alcoholQty + '병 × ' + money(q.alcoholUnit) + '원', money(q.alcoholTotal) + '원']);
+      if (q.otherFee > 0) rows.push([q.otherLabel, '기타 항목', money(q.otherFee) + '원']);
+      if (q.beverageQty === 0 && q.alcoholQty === 0) rows.push(['음주류', '별도 (현장 실비 정산)', '0원']);
+      rows.push(['할인 합계', q.discountNotes.join(', ') || '없음', '-' + money(q.discount) + '원']);
+      contractBreakdown = rows;
       setContractValues({
         date: parseISO(q.eventDateText) || document.getElementById('ctDate').value,
-        slot: slot,
+        slot: q.slot || getSlotValue('ctSlot', 'ctSlotCustom'),
         customer: q.customerName,
         hall: q.hall.name,
         type: q.eventType,
         guests: q.adultCount + q.childCount,
         expected: q.adultCount + q.childCount,
         unit: q.adultPrice,
-        total: q.finalTotal
+        total: q.finalTotal,
+        service: drinkSummaryText(q)
       });
       const dateHint = document.getElementById('ctDate').value ? '' : ' · 행사 날짜를 골라 주세요(장부 기록에 필요)';
       document.getElementById('ctSourceLabel').textContent = '10초 견적서 내용을 그대로 채웠습니다 (' + q.hall.name + ' · ' + q.eventType + ')' + dateHint;
@@ -1613,7 +1743,7 @@ ${discountBlock}
 
     function renderContract() {
       const dateVal = document.getElementById('ctDate').value;
-      const slot = document.getElementById('ctSlot').value;
+      const slot = getSlotValue('ctSlot', 'ctSlotCustom') || document.getElementById('ctSlot').value;
       const customer = document.getElementById('ctCustomer').value.trim() || '고객님';
       const phone = document.getElementById('ctPhone').value.trim() || '-';
       const counselor = document.getElementById('ctCounselor').value.trim() || '-';
@@ -1702,6 +1832,121 @@ ${discountBlock}
         </div>`).join('');
     }
 
+    // ── 📁 견적서 보관 폴더 ────────────────────────────────────
+    const QUOTE_STORAGE_KEY = 'haneul_quotes_v1';
+    let savedQuotes = loadQuotes();
+
+    function loadQuotes() {
+      try {
+        const raw = localStorage.getItem(QUOTE_STORAGE_KEY);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+      } catch (e) {}
+      return [];
+    }
+    function saveQuotes() {
+      try { localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify(savedQuotes)); } catch (e) {}
+    }
+
+    function saveQuoteToArchive() {
+      const q = readQuoteState();
+      if (!q.slot) {
+        showToast('행사 시간을 먼저 정해 주세요. (1·2·3부 또는 직접 입력)');
+        toggleSlotInput('eventSlot', 'eventSlotCustom');
+        return;
+      }
+      const item = {
+        id: 'qt_' + Date.now(),
+        savedAt: localISO(),
+        hallId: q.hallId, hallName: q.hallName,
+        slot: q.slot,
+        customerName: q.customerName,
+        eventDateText: q.eventDateText,
+        eventType: q.eventType,
+        adultCount: q.adultCount, childCount: q.childCount,
+        adultPrice: q.adultPrice, childPrice: q.childPrice,
+        rentalFee: q.rentalFee, decoFee: q.decoFee, decoLabel: q.decoLabel,
+        beverageUnit: q.beverageUnit, beverageQty: q.beverageQty, beverageTotal: q.beverageTotal,
+        alcoholUnit: q.alcoholUnit, alcoholQty: q.alcoholQty, alcoholTotal: q.alcoholTotal,
+        drinkFee: q.drinkFee, otherLabel: q.otherLabel, otherFee: q.otherFee,
+        discountReview: q.discountReview, discountSameDay: q.discountSameDay, discountOffPeak: q.discountOffPeak,
+        subtotal: q.subtotal, discount: q.discount, finalTotal: q.finalTotal,
+        preview: document.getElementById('quotePreview').value
+      };
+      savedQuotes.unshift(item);
+      saveQuotes();
+      renderQuoteArchive();
+      showToast(q.customerName ? `'${q.customerName}'님 견적서를 보관 폴더에 저장했습니다.` : '견적서를 보관 폴더에 저장했습니다.');
+    }
+
+    function applyQuoteToForm(item) {
+      const hall = HALLS.find(h => h.id === item.hallId) || HALLS.find(h => h.name === item.hallName) || HALLS[0];
+      selectedHallId = hall.id;
+      document.getElementById('customerName').value = item.customerName || '';
+      document.getElementById('eventDate').value = item.eventDateText || '';
+      const typeSel = document.getElementById('eventType');
+      const typeVal = item.eventType || typeSel.options[0].value;
+      typeSel.value = Array.prototype.some.call(typeSel.options, o => o.value === typeVal) ? typeVal : typeSel.options[0].value;
+      const put = (id, val, fallback) => { document.getElementById(id).value = (val === undefined || val === null) ? fallback : val; };
+      put('adultCount', item.adultCount, 60);
+      put('childCount', item.childCount, 5);
+      put('adultPrice', item.adultPrice, 49000);
+      put('childPrice', item.childPrice, 20000);
+      put('rentalFee', item.rentalFee, 250000);
+      put('beverageUnit', item.beverageUnit, 2000);
+      put('beverageQty', item.beverageQty, 0);
+      put('alcoholUnit', item.alcoholUnit, 5000);
+      put('alcoholQty', item.alcoholQty, 0);
+      put('otherFee', item.otherFee, 0);
+      const decoSel = document.getElementById('decoFee');
+      decoSel.value = String(item.decoFee === undefined || item.decoFee === null ? 350000 : item.decoFee);
+      if (!decoSel.value) decoSel.selectedIndex = 0;
+      document.getElementById('otherLabel').value = item.otherLabel && item.otherLabel !== '기타(Other)' ? item.otherLabel : '';
+      document.getElementById('discReview').checked = item.discountReview !== false;
+      document.getElementById('discSameDay').checked = !!item.discountSameDay;
+      document.getElementById('discOffPeak').checked = !!item.discountOffPeak;
+      setSlotValue('eventSlot', 'eventSlotCustom', item.slot);
+      renderHalls();
+      calculateAndRender();
+    }
+
+    function openContractFromSavedQuote(id) {
+      const item = savedQuotes.find(x => x.id === id);
+      if (!item) return;
+      applyQuoteToForm(item);
+      contractBreakdown = null;
+      contractBookingId = null;
+      switchTab('contract');
+      fillContractFromQuote(true);
+      document.getElementById('ctSourceLabel').textContent = '보관된 견적서(' + item.savedAt + ')에서 계약서를 채웠습니다 (' + item.hallName + ' · ' + item.eventType + ') · 행사 날짜·전화번호·상담자를 확인해 주세요.';
+      showToast('보관된 견적서로 계약서를 채웠습니다. 날짜·연락처만 확인하세요.');
+    }
+
+    function renderQuoteArchive() {
+      const q = (document.getElementById('qtSearchInput').value || '').trim().toLowerCase();
+      const filtered = savedQuotes.filter(c =>
+        !q || [c.customerName, c.eventDateText, c.hallName, c.eventType, c.savedAt].some(v => String(v || '').toLowerCase().indexOf(q) >= 0)
+      );
+      document.getElementById('qtArchiveCount').textContent = savedQuotes.length;
+      const listEl = document.getElementById('qtArchiveList');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">보관된 견적서가 없습니다. 위 [💾 견적서 저장] 버튼을 눌러 저장해 보세요.</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map(c => `
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900">${esc(c.customerName || '이름 없음')} <span class="ml-1 text-xs font-medium text-amber-700">${esc(c.hallName)} · ${esc(c.eventType)}</span></div>
+            <div class="text-xs text-slate-500">저장 ${esc(c.savedAt)} · 행사 ${esc(c.eventDateText || '일정 미정')} ${esc(c.slot)} · 성인 ${c.adultCount}명 · 총액 <b class="text-slate-700">${money(c.finalTotal)}원</b></div>
+            <div class="text-xs text-slate-400">${c.beverageQty > 0 ? '음료 ' + c.beverageQty + '병 ' + money(c.beverageTotal) + '원 · ' : ''}${c.alcoholQty > 0 ? '주류 ' + c.alcoholQty + '병 ' + money(c.alcoholTotal) + '원' : ''}${(c.beverageQty > 0 || c.alcoholQty > 0) ? '' : '음주류 현장 정산'}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-qt-contract="${c.id}" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">📄 계약서로 가져오기</button>
+            <button type="button" data-qt-load="${c.id}" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">불러오기</button>
+            <button type="button" data-qt-del="${c.id}" class="rounded-lg px-2.5 py-1.5 text-xs text-slate-400 hover:bg-rose-50 hover:text-rose-600">삭제</button>
+          </div>
+        </div>`).join('');
+    }
+
     // ── 🗓️ 월별 달력 ────────────────────────────────────────────
     function renderCalendar() {
       document.getElementById('calMonthTitle').textContent = calYear + '년 ' + (calMonth + 1) + '월';
@@ -1719,9 +1964,9 @@ ${discountBlock}
         const isToday = dateStr === localISO();
         const badges = dayBookings.map(b => {
           const c = HALL_BADGE[b.hall] || 'bg-slate-100 text-slate-700 border-slate-200';
-          const time = (b.slot.match(/\d{1,2}:\d{2}/) || [''])[0];
+          const time = slotTimeText(b.slot);
           return '<div class="mt-0.5 truncate rounded border px-1 py-0.5 text-[10px] font-semibold ' + c + '" title="' + esc(b.hall + ' ' + b.slot + ' ' + b.customer) + '">'
-            + esc(b.hall.replace('엔젤홀', '').replace('로즈홀', '').replace('홀', '')) + '·' + esc(b.customer) + (time ? ' ' + time : '') + '</div>';
+            + esc(b.hall.replace('엔젤홀', '').replace('로즈홀', '').replace('홀', '')) + '·' + esc(b.customer) + (time ? ' ' + esc(time) : '') + '</div>';
         }).join('');
         cells.push('<button type="button" data-cal-date="' + dateStr + '" class="min-h-16 p-1.5 text-left align-top hover:bg-amber-50/60 sm:min-h-24 ' + (isToday ? 'bg-amber-50/40' : '') + '">'
           + '<div class="text-xs font-semibold ' + (isToday ? 'text-amber-700' : 'text-slate-700') + '">' + day + '</div>' + badges + '</button>');
@@ -1743,7 +1988,7 @@ ${discountBlock}
         body.innerHTML = '<p class="text-xs text-slate-400">등록된 행사가 없습니다. [+ 이 날 예약 등록]으로 바로 추가할 수 있습니다.</p>';
         return;
       }
-      body.innerHTML = items.sort((a, b) => a.slot.localeCompare(b.slot)).map(b => `
+      body.innerHTML = items.sort((a, b) => slotSortKey(a.slot).localeCompare(slotSortKey(b.slot))).map(b => `
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3">
           <div class="min-w-0">
             <div class="text-sm font-bold text-slate-900">${esc(b.slot)} · ${esc(b.hall)} <span class="ml-1 text-xs font-semibold ${b.status === '계약확정' ? 'text-emerald-600' : 'text-amber-600'}">${esc(b.status)}</span></div>
@@ -1769,7 +2014,7 @@ ${discountBlock}
 
       const rows = bookings
         .filter(b => b.status !== '취소' && b.date >= startStr && b.date <= endStr)
-        .sort((a, b) => a.date.localeCompare(b.date) || a.slot.localeCompare(b.slot));
+        .sort((a, b) => a.date.localeCompare(b.date) || slotSortKey(a.slot).localeCompare(slotSortKey(b.slot)));
 
       const totalGuests = rows.reduce((acc, b) => acc + (Number(b.guests) || 0), 0);
       document.getElementById('weeklyTotalSummary').textContent = '총 ' + rows.length + '건 / 보증 ' + totalGuests + '명';
@@ -1784,7 +2029,7 @@ ${discountBlock}
         const dt = new Date(b.date + 'T00:00:00');
         const shortDate = (dt.getMonth() + 1) + '/' + dt.getDate() + '(' + yoil[dt.getDay()] + ')';
         const shortHall = b.hall.replace('엔젤홀', '').replace('로즈홀', '').replace('홀', '');
-        const timeOnly = (b.slot.match(/\d{1,2}:\d{2}/) || [b.slot])[0];
+        const timeOnly = slotTimeText(b.slot);
         const service = [b.service, b.deco, b.status === '계약확정' ? '계약' : '가예약'].filter(Boolean).join(' · ');
         return `<tr>
           <td class="border border-slate-400 px-1.5 py-2 text-center font-semibold whitespace-nowrap">${shortDate}</td>
@@ -1818,7 +2063,7 @@ ${discountBlock}
       if (!b) return;
       editingBookingId = id;
       document.getElementById('bkDate').value = b.date;
-      document.getElementById('bkSlot').value = b.slot;
+      setSlotValue('bkSlot', 'bkSlotCustom', b.slot);
       document.getElementById('bkHall').value = b.hall;
       document.getElementById('bkType').value = b.type;
       document.getElementById('bkCustomer').value = b.customer;
@@ -1843,6 +2088,7 @@ ${discountBlock}
       document.getElementById('bkExpected').value = '';
       document.getElementById('bkService').value = '';
       document.getElementById('bkDate').value = '2026-12-20';
+      setSlotValue('bkSlot', 'bkSlotCustom', SLOTS[0]);
       setEditMode(false);
     }
 
@@ -1874,6 +2120,7 @@ ${discountBlock}
         btn.classList.toggle('font-medium', !active);
       });
 
+      if (tabName === 'quote') renderQuoteArchive();
       if (tabName === 'bookings') {
         renderBookings();
         if (Date.now() - lastPullAt > 30000) pullFromSheet(true);
@@ -1904,11 +2151,57 @@ ${discountBlock}
       calculateAndRender();
     });
 
-    ['customerName', 'eventDate', 'eventType', 'adultCount', 'childCount', 'adultPrice', 'childPrice', 'rentalFee', 'decoFee', 'drinkFee', 'otherLabel', 'otherFee', 'discReview', 'discSameDay', 'discOffPeak']
+    ['customerName', 'eventDate', 'eventType', 'adultCount', 'childCount', 'adultPrice', 'childPrice', 'rentalFee', 'decoFee', 'beverageQty', 'beverageUnit', 'alcoholQty', 'alcoholUnit', 'otherLabel', 'otherFee', 'discReview', 'discSameDay', 'discOffPeak']
       .forEach(id => {
         document.getElementById(id).addEventListener('input', calculateAndRender);
         document.getElementById(id).addEventListener('change', calculateAndRender);
       });
+
+    document.getElementById('eventSlot').addEventListener('change', () => {
+      toggleSlotInput('eventSlot', 'eventSlotCustom');
+      calculateAndRender();
+    });
+    document.getElementById('eventSlotCustom').addEventListener('input', calculateAndRender);
+    document.getElementById('ctSlot').addEventListener('change', () => toggleSlotInput('ctSlot', 'ctSlotCustom'));
+    document.getElementById('bkSlot').addEventListener('change', () => toggleSlotInput('bkSlot', 'bkSlotCustom'));
+
+    document.getElementById('saveQuoteBtn').addEventListener('click', saveQuoteToArchive);
+    document.getElementById('qtSearchInput').addEventListener('input', renderQuoteArchive);
+    document.getElementById('qtArchiveList').addEventListener('click', e => {
+      const contractBtn = e.target.closest('button[data-qt-contract]');
+      if (contractBtn) { openContractFromSavedQuote(contractBtn.dataset.qtContract); return; }
+      const loadBtn = e.target.closest('button[data-qt-load]');
+      if (loadBtn) {
+        const item = savedQuotes.find(x => x.id === loadBtn.dataset.qtLoad);
+        if (!item) return;
+        applyQuoteToForm(item);
+        showToast('보관된 견적서를 불러왔습니다. 수정 후 다시 저장하거나 계약서로 넘기세요.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const delBtn = e.target.closest('button[data-qt-del]');
+      if (delBtn) {
+        savedQuotes = savedQuotes.filter(x => x.id !== delBtn.dataset.qtDel);
+        saveQuotes();
+        renderQuoteArchive();
+        showToast('보관된 견적서를 삭제했습니다.');
+      }
+    });
+    document.getElementById('exportQuotesCsvBtn').addEventListener('click', () => {
+      const header = ['저장일', '행사날짜', '시간', '고객명', '행사종류', '홀', '성인', '소인', '성인단가', '소인단가', '대관료', '상차림', '음료수량', '음료단가', '음료합계', '주류수량', '주류단가', '주류합계', '기타항목', '기타금액', '정상가', '할인', '최종금액'];
+      const rows = savedQuotes.map(c => [c.savedAt, c.eventDateText, c.slot, c.customerName, c.eventType, c.hallName, c.adultCount, c.childCount, c.adultPrice, c.childPrice, c.rentalFee, c.decoLabel, c.beverageQty, c.beverageUnit, c.beverageTotal, c.alcoholQty, c.alcoholUnit, c.alcoholTotal, c.otherLabel, c.otherFee, c.subtotal, c.discount, c.finalTotal]);
+      const csv = '\uFEFF' + [header].concat(rows).map(r => r.map(v => '"' + String(v === undefined || v === null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '하늘정원더파티_견적서폴더.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('견적서 폴더 CSV 파일이 다운로드되었습니다.');
+    });
 
     document.getElementById('copyQuoteBtn').addEventListener('click', () => {
       copyText(document.getElementById('quotePreview').value, '카톡 견적서가 복사되었습니다!');
@@ -1916,13 +2209,16 @@ ${discountBlock}
 
     document.getElementById('sendToBookingBtn').addEventListener('click', () => {
       const hall = HALLS.find(h => h.id === selectedHallId) || HALLS[0];
+      const q = readQuoteState();
       document.getElementById('bkCustomer').value = document.getElementById('customerName').value.trim();
       document.getElementById('bkHall').value = hall.name;
       document.getElementById('bkType').value = document.getElementById('eventType').value;
+      setSlotValue('bkSlot', 'bkSlotCustom', q.slot);
       const totalGuests = (Number(document.getElementById('adultCount').value) || 0) + (Number(document.getElementById('childCount').value) || 0);
       document.getElementById('bkGuests').value = totalGuests;
       document.getElementById('bkDeco').value = document.getElementById('decoFee').value === '550000' ? '풀 패키지' : '기본 상차림';
       document.getElementById('bkStatus').value = '가예약';
+      if (!document.getElementById('bkService').value) document.getElementById('bkService').value = drinkSummaryText(q);
       const estimateNow = Number(String(document.getElementById('totalPrice').textContent).replace(/[^0-9]/g, '')) || 0;
       document.getElementById('bkEstimate').value = estimateNow;
       switchTab('bookings');
@@ -1932,15 +2228,19 @@ ${discountBlock}
     document.getElementById('resetBtn').addEventListener('click', () => {
       selectedHallId = 'gold';
       document.getElementById('customerName').value = '';
-      document.getElementById('eventDate').value = '2027년 3월 토요일 1부(11:30)';
+      document.getElementById('eventDate').value = '2027년 3월 토요일';
       document.getElementById('eventType').value = '돌잔치';
       document.getElementById('adultCount').value = 60;
       document.getElementById('childCount').value = 5;
-      document.getElementById('adultPrice').value = 35000;
+      document.getElementById('adultPrice').value = 49000;
       document.getElementById('childPrice').value = 20000;
       document.getElementById('rentalFee').value = 250000;
       document.getElementById('decoFee').value = '350000';
-      document.getElementById('drinkFee').value = 0;
+      document.getElementById('beverageUnit').value = 2000;
+      document.getElementById('beverageQty').value = 0;
+      document.getElementById('alcoholUnit').value = 5000;
+      document.getElementById('alcoholQty').value = 0;
+      setSlotValue('eventSlot', 'eventSlotCustom', SLOTS[0]);
       document.getElementById('otherLabel').value = '';
       document.getElementById('otherFee').value = 0;
       document.getElementById('discReview').checked = true;
@@ -1954,7 +2254,12 @@ ${discountBlock}
     document.getElementById('bookingForm').addEventListener('submit', e => {
       e.preventDefault();
       const date = document.getElementById('bkDate').value;
-      const slot = document.getElementById('bkSlot').value;
+      const slot = getSlotValue('bkSlot', 'bkSlotCustom');
+      if (!slot) {
+        showToast('시간(부)을 고르거나 직접 입력해 주세요. 예: 17:00~19:30');
+        toggleSlotInput('bkSlot', 'bkSlotCustom');
+        return;
+      }
       const hall = document.getElementById('bkHall').value;
       const status = document.getElementById('bkStatus').value;
       const dupEl = document.getElementById('dupWarning');
@@ -2002,6 +2307,7 @@ ${discountBlock}
       document.getElementById('bkExpected').value = '';
       document.getElementById('bkService').value = '';
       document.getElementById('bkDate').value = '2026-12-20';
+      setSlotValue('bkSlot', 'bkSlotCustom', SLOTS[0]);
       setEditMode(false);
       pushBooking(saved);
     });
@@ -2245,6 +2551,7 @@ ${discountBlock}
     document.getElementById('bkDate').value = '2026-12-20';
     renderHalls();
     calculateAndRender();
+    renderQuoteArchive();
     renderBookings();
     setSyncState('connecting');
     pullFromSheet(true);
