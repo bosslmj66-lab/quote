@@ -951,7 +951,7 @@ ${discountBlock}
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span class="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">최근 ${rev.windowDays || 14}일</span>
           <span class="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">신규 ${rev.count || 0}건</span>
-          <span class="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">수집 ${rev.totalCollected || 0}건</span>
+          <span class="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">확인 ${rev.totalCollected || 0}건</span>
         </div>
         <div class="space-y-2.5">${listHtml}</div>`;
       return briefCard('💬 우리 매장 리뷰 & AI 2톤 답글 초안', '업데이트 ' + briefTimeText(rev.updatedAt), body, 'lg:col-span-2');
