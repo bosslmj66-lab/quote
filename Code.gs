@@ -3,13 +3,16 @@
  * 사용법: 배포 -> 새 배포 -> 웹 앱 / 실행: 나 / 액세스: 모든 사용자
  * 배포 주소(/exec)를 index.html 의 SHEET_API_URL 에 넣으면 공유 장부가 됩니다.
  *
+ * 2026-12-08 추가: 계약서·주간 행사표용 '예상인원' · '서비스·추가사항' 열(15·16번째) 추가
+ *   - 기존 14열 데이터는 그대로 두고 머리글만 넓혀 쓰므로 안전하다
+ *
  * 2026-12-07 추가: 📊 리뷰·브리핑 탭용 브리핑 저장/읽기
  *   - 시트 `브리핑` 에 섹션별 JSON 을 저장한다(workflows 가 매일 09:00/09:05 에 POST)
  *   - GET  ?action=briefing  → 저장된 브리핑 전체
  *   - POST {action:'saveBriefing', section:'calendar'|'daily', data:{...}}
  */
 var SHEET_NAME = '예약장부';
-var HEADERS = ['관리ID', '등록일시', '행사날짜', '시간(부)', '단독홀', '행사종류', '고객명', '연락처', '보증인원', '상차림', '상태', '메모', '최종견적(원)', '수정일시'];
+var HEADERS = ['관리ID', '등록일시', '행사날짜', '시간(부)', '단독홀', '행사종류', '고객명', '연락처', '보증인원', '상차림', '상태', '메모', '최종견적(원)', '수정일시', '예상인원', '서비스·추가사항'];
 
 var BRIEFING_SHEET = '브리핑';
 var BRIEFING_HEADERS = ['섹션', '내용', '수정일시'];
@@ -21,7 +24,12 @@ function sheet_() {
     if (ss.getSpreadsheetTimeZone() !== 'Asia/Seoul') ss.setSpreadsheetTimeZone('Asia/Seoul');
   } catch (e) {}
   var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-  if (String(sh.getRange(1, 1).getValue()) !== HEADERS[0]) {
+  var cur = sh.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+  var same = true;
+  for (var i = 0; i < HEADERS.length; i++) {
+    if (String(cur[i]).trim() !== HEADERS[i]) { same = false; break; }
+  }
+  if (!same) {
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
     sh.setFrozenRows(1);
   }
@@ -79,7 +87,9 @@ function rows_(sh) {
       status: String(r[10] || ''),
       memo: String(r[11] || ''),
       estimate: Number(r[12]) || 0,
-      updatedAt: fmtTs_(r[13])
+      updatedAt: fmtTs_(r[13]),
+      expectedGuests: Number(r[14]) || 0,
+      service: String(r[15] || '')
     });
   }
   return list;
@@ -197,7 +207,8 @@ function up_(sh, b) {
   var values = [[
     isSheetId ? ('bk_' + Date.now()) : id, created, b.date || '', b.slot || '', b.hall || '', b.type || '',
     b.customer || '', b.phone || '', Number(b.guests) || 0, b.deco || '',
-    b.status || '', b.memo || '', Number(b.estimate) || 0, now
+    b.status || '', b.memo || '', Number(b.estimate) || 0, now,
+    Number(b.expectedGuests) || 0, b.service || ''
   ]];
   if (row) sh.getRange(row, 1, 1, HEADERS.length).setValues(values);
   else sh.getRange(sh.getLastRow() + 1, 1, 1, HEADERS.length).setValues(values);
@@ -216,7 +227,8 @@ function sync_(sh, list) {
     rows.push([
       String(b.id || ''), b.createdAt || now, b.date || '', b.slot || '', b.hall || '',
       b.type || '', b.customer || '', b.phone || '', Number(b.guests) || 0, b.deco || '',
-      b.status || '', b.memo || '', Number(b.estimate) || 0, b.updatedAt || now
+      b.status || '', b.memo || '', Number(b.estimate) || 0, b.updatedAt || now,
+      Number(b.expectedGuests) || 0, b.service || ''
     ]);
   }
   var last = sh.getLastRow();
