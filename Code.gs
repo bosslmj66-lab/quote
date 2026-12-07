@@ -1,0 +1,143 @@
+/**
+ * 하늘정원더파티 예약장부 — 견적서 웹앱 연동용 Google Apps Script
+ *
+ * 사용법
+ * 1) 스프레드시트 '하늘정원더파티 예약장부' → 확장 프로그램 → Apps Script
+ * 2) 이 파일 내용을 Code.gs 에 붙여넣고 저장
+ * 3) 배포 → 새 배포 → 유형 '웹 앱'
+ *    - 다음 사용자 권한으로 실행: 나
+ *    - 액세스 권한이 있는 사용자: 모든 사용자
+ * 4) 배포 후 나오는 https://script.google.com/macros/s/.../exec 주소를
+ *    index.html 의 SHEET_API_URL 에 넣으면 폰·PC·직원 기기에서 예약 장부가 함께 보입니다.
+ */
+
+var SHEET_NAME = '예약장부';
+var HEADERS = ['관리ID', '등록일시', '행사날짜', '시간(부)', '단독홀', '행사종류', '고객명', '연락처', '보증인원', '상차림', '상태', '메모', '최종견적(원)', '수정일시'];
+
+function sheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  try {
+    if (ss.getSpreadsheetTimeZone() !== 'Asia/Seoul') ss.setSpreadsheetTimeZone('Asia/Seoul');
+  } catch (e) {}
+  var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  if (String(sh.getRange(1, 1).getValue()) !== HEADERS[0]) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function fmt_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd');
+  return v === null || v === undefined ? '' : String(v);
+}
+
+function fmtTs_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+  return v === null || v === undefined ? '' : String(v);
+}
+
+function rows_(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var data = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  var list = [];
+  for (var i = 0; i < data.length; i++) {
+    var r = data[i];
+    if (String(r[0]).trim() === '') continue;
+    list.push({
+      id: String(r[0]).trim(),
+      createdAt: fmtTs_(r[1]),
+      date: fmt_(r[2]),
+      slot: String(r[3] || ''),
+      hall: String(r[4] || ''),
+      type: String(r[5] || ''),
+      customer: String(r[6] || ''),
+      phone: String(r[7] || ''),
+      guests: Number(r[8]) || 0,
+      deco: String(r[9] || ''),
+      status: String(r[10] || ''),
+      memo: String(r[11] || ''),
+      estimate: Number(r[12]) || 0,
+      updatedAt: fmtTs_(r[13])
+    });
+  }
+  return list;
+}
+
+function doGet(e) {
+  try {
+    return out_({ ok: true, bookings: rows_(sheet_()), serverTime: new Date().toISOString() });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  }
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var action = String(body.action || '');
+    var sh = sheet_();
+    if (action === 'delete') del_(sh, String(body.id || ''));
+    else if (action === 'sync') sync_(sh, body.bookings || []);
+    else if (action === 'upsert' && body.booking) up_(sh, body.booking);
+    else return out_({ ok: false, error: 'unknown action: ' + action });
+    return out_({ ok: true, bookings: rows_(sh), serverTime: new Date().toISOString() });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function find_(sh, id) {
+  if (!id) return 0;
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]).trim() === id) return i + 2;
+  }
+  return 0;
+}
+
+function up_(sh, b) {
+  var id = String(b.id || ('bk_' + Date.now()));
+  var now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  var row = find_(sh, id);
+  var created = row ? fmtTs_(sh.getRange(row, 2).getValue()) : now;
+  var values = [[
+    id, created, b.date || '', b.slot || '', b.hall || '', b.type || '',
+    b.customer || '', b.phone || '', Number(b.guests) || 0, b.deco || '',
+    b.status || '', b.memo || '', Number(b.estimate) || 0, now
+  ]];
+  if (row) sh.getRange(row, 1, 1, HEADERS.length).setValues(values);
+  else sh.getRange(sh.getLastRow() + 1, 1, 1, HEADERS.length).setValues(values);
+}
+
+function del_(sh, id) {
+  var row = find_(sh, id);
+  if (row) sh.deleteRow(row);
+}
+
+function sync_(sh, list) {
+  var now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  var rows = [];
+  for (var i = 0; i < list.length; i++) {
+    var b = list[i];
+    rows.push([
+      String(b.id || ''), b.createdAt || now, b.date || '', b.slot || '', b.hall || '',
+      b.type || '', b.customer || '', b.phone || '', Number(b.guests) || 0, b.deco || '',
+      b.status || '', b.memo || '', Number(b.estimate) || 0, b.updatedAt || now
+    ]);
+  }
+  var last = sh.getLastRow();
+  if (last > 1) sh.getRange(2, 1, last - 1, HEADERS.length).clearContent();
+  if (rows.length) sh.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+}

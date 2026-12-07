@@ -32,6 +32,8 @@
         <button id="tabBtnBookings" type="button" data-tab="bookings" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 sm:text-sm">홀 예약 장부</button>
         <button id="tabBtnDday" type="button" data-tab="dday" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 sm:text-sm">D-day 카톡</button>
       </nav>
+
+      <span id="syncChip" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500">구글 시트 연결 중…</span>
     </div>
   </header>
 
@@ -296,9 +298,15 @@
             </div>
           </div>
 
-          <div>
-            <label for="bkMemo" class="mb-1 block text-xs font-semibold text-slate-600">특이사항 메모</label>
-            <input id="bkMemo" type="text" placeholder="예: 성장동영상 확인, 유아의자 3개" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div>
+              <label for="bkEstimate" class="mb-1 block text-xs font-semibold text-slate-600">최종 견적(원)</label>
+              <input id="bkEstimate" type="number" step="10000" min="0" value="0" placeholder="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold focus:border-amber-500 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="bkMemo" class="mb-1 block text-xs font-semibold text-slate-600">특이사항 메모</label>
+              <input id="bkMemo" type="text" placeholder="예: 성장동영상 확인, 유아의자 3개" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+            </div>
           </div>
 
           <button type="submit" class="w-full rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700">예약 장부에 등록</button>
@@ -323,7 +331,11 @@
               <option value="취소">취소</option>
             </select>
           </div>
-          <button id="exportCsvBtn" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">엑셀(CSV) 내보내기</button>
+          <div class="flex items-center gap-2">
+            <span id="syncInfo" class="text-[11px] text-slate-400"></span>
+            <button id="refreshBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">시트 새로고침</button>
+            <button id="exportCsvBtn" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">엑셀(CSV) 내보내기</button>
+          </div>
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -413,17 +425,17 @@
     ];
 
     const BOOKING_STORAGE_KEY = 'haneul_bookings_v1';
-    const DEFAULT_BOOKINGS = [
-      { id: 'b1', date: '2026-12-13', slot: '1부 (11:30)', hall: '골드엔젤홀', type: '돌잔치', customer: '김서연', phone: '010-1234-5678', guests: 80, deco: '풀 패키지', status: '계약확정', memo: '성장동영상 사전 테스트' },
-      { id: 'b2', date: '2026-12-19', slot: '2부 (15:00)', hall: '아리아홀', type: '생신연(칠순·팔순)', customer: '박준호', phone: '010-2345-6789', guests: 45, deco: '기본 상차림', status: '가예약', memo: '어르신 휠체어 동선 확인' }
-    ];
+
+    // 구글 시트 예약 장부 웹앱 (Apps Script) 주소
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwMUgoEqKv0dVJNqXoBdA59Nn16CC3oPcFsLCOTNGJZGN9Y68w_VjmO-_RTI8K1aAdyQw/exec';
 
     let selectedHallId = 'gold';
     let activeTab = 'quote';
     let selectedDdayStage = 'D7';
-    let bookings = loadBookings();
+    let bookings = loadLocalBookings();
+    let lastPullAt = 0;
 
-    function loadBookings() {
+    function loadLocalBookings() {
       try {
         const raw = localStorage.getItem(BOOKING_STORAGE_KEY);
         if (raw) {
@@ -431,13 +443,17 @@
           if (Array.isArray(parsed)) return parsed;
         }
       } catch (e) {}
-      return DEFAULT_BOOKINGS.map(b => ({ ...b }));
+      return [];
     }
 
-    function saveBookings() {
+    function saveLocalBookings() {
       try {
         localStorage.setItem(BOOKING_STORAGE_KEY, JSON.stringify(bookings));
       } catch (e) {}
+    }
+
+    function saveBookings() {
+      saveLocalBookings();
     }
 
     function showToast(msg) {
@@ -473,6 +489,97 @@
         showToast('복사에 실패했습니다.');
       }
       document.body.removeChild(ta);
+    }
+
+    // ── 구글 시트 예약 장부 연동 ─────────────────────────────────
+    function setSyncState(status, detail) {
+      const chip = document.getElementById('syncChip');
+      const info = document.getElementById('syncInfo');
+      const map = {
+        connecting: ['구글 시트 연결 중…', 'bg-slate-100 text-slate-500'],
+        syncing: ['시트 동기화 중…', 'bg-amber-100 text-amber-700'],
+        ok: ['구글 시트 공유 중', 'bg-emerald-100 text-emerald-700'],
+        error: ['오프라인 · 이 기기에만 저장', 'bg-rose-100 text-rose-600']
+      };
+      const picked = map[status] || map.connecting;
+      if (chip) {
+        chip.textContent = picked[0];
+        chip.className = 'rounded-full px-2.5 py-1 text-[11px] font-semibold ' + picked[1];
+      }
+      if (info) {
+        info.textContent = detail || (lastPullAt ? '마지막 동기화 ' + new Date(lastPullAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '');
+      }
+    }
+
+    function normalizeBookings(list) {
+      return (list || []).map(b => Object.assign({ estimate: 0 }, b));
+    }
+
+    async function sheetPost(action, payload) {
+      const res = await fetch(SHEET_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+        redirect: 'follow'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }
+
+    async function pullFromSheet(quiet) {
+      if (!SHEET_API_URL) return;
+      setSyncState('syncing');
+      try {
+        const res = await fetch(SHEET_API_URL + '?t=' + Date.now(), { redirect: 'follow', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '시트 응답 오류');
+        bookings = normalizeBookings(data.bookings);
+        saveLocalBookings();
+        lastPullAt = Date.now();
+        renderBookings();
+        renderDdaySelect();
+        setSyncState('ok');
+        if (!quiet) showToast(`구글 시트에서 예약 ${bookings.length}건을 불러왔습니다.`);
+      } catch (err) {
+        setSyncState('error', '시트 연결 실패 · 이 기기에 저장된 내용을 보여줍니다');
+      }
+    }
+
+    async function pushBooking(booking) {
+      saveLocalBookings();
+      setSyncState('syncing');
+      try {
+        const data = await sheetPost('upsert', { booking: booking });
+        if (!data.ok) throw new Error(data.error || '저장 오류');
+        bookings = normalizeBookings(data.bookings);
+        saveLocalBookings();
+        lastPullAt = Date.now();
+        renderBookings();
+        renderDdaySelect();
+        setSyncState('ok');
+      } catch (err) {
+        setSyncState('error', '시트 저장 실패 · 이 기기에만 저장됨');
+        showToast('구글 시트 저장에 실패했습니다. "시트 새로고침" 후 다시 등록해 주세요.');
+      }
+    }
+
+    async function pushDelete(id) {
+      saveLocalBookings();
+      setSyncState('syncing');
+      try {
+        const data = await sheetPost('delete', { id: id });
+        if (!data.ok) throw new Error(data.error || '삭제 오류');
+        bookings = normalizeBookings(data.bookings);
+        saveLocalBookings();
+        lastPullAt = Date.now();
+        renderBookings();
+        renderDdaySelect();
+        setSyncState('ok');
+      } catch (err) {
+        setSyncState('error', '시트 삭제 실패');
+        showToast('구글 시트에서 삭제하지 못했습니다. "시트 새로고침" 후 다시 시도해 주세요.');
+      }
     }
 
     function renderHalls() {
@@ -634,6 +741,7 @@ ${discountBlock}
             <td class="px-3 py-3">
               <div class="font-semibold text-slate-900">${b.customer} (${b.guests}명)</div>
               <div class="text-xs text-slate-500">${b.phone || '-'} ${b.memo ? '· ' + b.memo : ''}</div>
+              ${Number(b.estimate) > 0 ? `<div class="text-xs font-semibold text-amber-700">견적 ${Number(b.estimate).toLocaleString()}원</div>` : ''}
             </td>
             <td class="px-3 py-3">
               <button type="button" data-bk-toggle="${b.id}" class="rounded-full px-2.5 py-1 text-xs font-semibold ${stClass}">${b.status}</button>
@@ -728,7 +836,10 @@ ${discountBlock}
           : 'tab-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 sm:text-sm';
       });
 
-      if (tabName === 'bookings') renderBookings();
+      if (tabName === 'bookings') {
+        renderBookings();
+        if (Date.now() - lastPullAt > 30000) pullFromSheet(true);
+      }
       if (tabName === 'dday') {
         renderDdaySelect();
         renderDdayMessage();
@@ -767,6 +878,8 @@ ${discountBlock}
       document.getElementById('bkGuests').value = totalGuests;
       document.getElementById('bkDeco').value = document.getElementById('decoFee').value === '550000' ? '풀 패키지' : '기본 상차림';
       document.getElementById('bkStatus').value = '가예약';
+      const estimateNow = Number(String(document.getElementById('totalPrice').textContent).replace(/[^0-9]/g, '')) || 0;
+      document.getElementById('bkEstimate').value = estimateNow;
       switchTab('bookings');
       showToast('견적 정보가 예약 등록 칸에 채워졌습니다. 날짜만 고르고 등록하세요!');
     });
@@ -809,7 +922,7 @@ ${discountBlock}
       }
       dupEl.classList.add('hidden');
 
-      bookings.push({
+      const newBooking = {
         id: `bk_${Date.now()}`,
         date,
         slot,
@@ -820,13 +933,16 @@ ${discountBlock}
         guests: Number(document.getElementById('bkGuests').value) || 50,
         deco: document.getElementById('bkDeco').value,
         status,
-        memo: document.getElementById('bkMemo').value.trim()
-      });
+        memo: document.getElementById('bkMemo').value.trim(),
+        estimate: Number(document.getElementById('bkEstimate').value) || 0
+      };
+      bookings.push(newBooking);
       saveBookings();
       renderBookings();
       document.getElementById('bookingForm').reset();
       document.getElementById('bkGuests').value = 65;
-      showToast('예약 장부에 등록되었습니다!');
+      showToast('예약 장부에 등록했습니다. 구글 시트에 저장 중…');
+      pushBooking(newBooking);
     });
 
     document.getElementById('bkFilterHall').addEventListener('change', renderBookings);
@@ -841,6 +957,7 @@ ${discountBlock}
         item.status = order[(order.indexOf(item.status) + 1) % order.length];
         saveBookings();
         renderBookings();
+        pushBooking(item);
         return;
       }
       const ddayBtn = e.target.closest('button[data-bk-dday]');
@@ -859,7 +976,8 @@ ${discountBlock}
         bookings = bookings.filter(b => b.id !== delBtn.dataset.bkDel);
         saveBookings();
         renderBookings();
-        showToast('예약 항목이 삭제되었습니다.');
+        showToast('예약 항목을 삭제했습니다.');
+        pushDelete(delBtn.dataset.bkDel);
       }
     });
 
@@ -905,10 +1023,15 @@ ${discountBlock}
       copyText(document.getElementById('ddayPreview').value, 'D-day 안내 카톡이 복사되었습니다!');
     });
 
+    document.getElementById('refreshBtn').addEventListener('click', () => pullFromSheet(false));
+
     // Init
     document.getElementById('bkDate').value = '2026-12-20';
     renderHalls();
     calculateAndRender();
+    renderBookings();
+    setSyncState('connecting');
+    pullFromSheet(true);
   </script>
 </body>
 </html>
