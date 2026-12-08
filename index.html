@@ -45,6 +45,11 @@
       #printableTasting td { vertical-align: top; }
       #printableTasting input { font-size: 9pt !important; }
       #printableContract img, #printableReceipt img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      input::placeholder, textarea::placeholder { color: transparent !important; }
+      .rc-in, .ts-in { border: 0 !important; border-bottom: 1px solid #cbd5e1 !important; background: transparent !important; -webkit-appearance: none; appearance: none; }
+      .rc-in::-webkit-calendar-picker-indicator { display: none !important; }
+      select.rc-in { background-image: none !important; }
+      #printableReceipt td, #printableReceipt th { padding-top: 2px !important; padding-bottom: 2px !important; }
       .stamp-mark { mix-blend-mode: multiply; }
     }
     @media screen {
@@ -1032,7 +1037,7 @@
 
       <p class="no-print text-[11px] text-slate-500">계약서·예약 장부에서 자동으로 채워집니다. 칸을 눌러 고치면 이 기기에 저장되고 인쇄에도 반영됩니다. (결재방법은 현/온/카 중 선택)</p>
 
-      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div class="no-print overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-left text-[11px] sm:text-xs">
             <thead class="bg-slate-50 text-[11px] font-semibold text-slate-600">
@@ -1053,7 +1058,7 @@
         </div>
       </div>
 
-      <div id="printableDeposit" class="print-only-box rounded-2xl border border-slate-300 bg-white p-4">
+      <div id="printableDeposit" class="print-only-box hidden rounded-2xl border border-slate-300 bg-white p-4 print:block">
         <div class="flex items-end justify-between border-b-2 border-slate-800 pb-2">
           <h2 id="dpPrintTitle" class="text-xl font-bold text-slate-900">(  월 )예약금 입금 내역</h2>
           <div class="text-right text-[10px] text-slate-600">
@@ -1130,8 +1135,8 @@
                 <option value="아리아홀">아리아홀</option>
               </select>
             </td>
-            <th class="w-14 bg-slate-50 px-1.5 py-1 text-left font-semibold">보증인원</th>
-            <td class="px-1 py-1 text-right"><input id="rcGuests" type="number" min="0" class="rc-in w-14 text-right" /> 명</td>
+            <th class="w-16 bg-slate-50 px-1.5 py-1 text-left font-semibold">보증인원</th>
+            <td class="whitespace-nowrap px-1 py-1 text-right"><input id="rcGuests" type="number" min="0" class="rc-in w-12 text-right" /> 명</td>
           </tr>
         </tbody>
       </table>
