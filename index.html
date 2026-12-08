@@ -1293,7 +1293,7 @@
         customerPhone: document.getElementById('customerPhone').value.trim(),
         eventDateISO,
         eventDateText,
-        eventType: getEventTypeValue('eventType', 'eventTypeCustom'),
+        eventType: getEventTypeValue('eventType', 'eventTypeCustom') || '기타 행사',
         discountNone, discountReview, discountSameDay, discountOffPeak,
         subtotal, discount, discountNotes,
         finalTotal: Math.max(0, subtotal - discount)
