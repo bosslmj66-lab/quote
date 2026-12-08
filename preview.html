@@ -605,6 +605,8 @@
         <button id="copyContractBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">카톡 요약 복사</button>
         <button id="printContractBtn" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">계약서 인쇄 / PDF</button>
         <button id="saveContractBtn" type="button" class="rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700">✅ 계약 체결(확정) · 장부 기입</button>
+        <button id="ctToReceiptBtn" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100">영수증 발행 →</button>
+        <button id="ctToMonthBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">월별 예약현황 →</button>
       </div>
     </div>
 
@@ -1908,6 +1910,8 @@ ${discountBlock}
       if (pqDateEl) pqDateEl.textContent = '발행일: ' + localISO();
       const pqBodyEl = document.getElementById('pqBody');
       if (pqBodyEl) pqBodyEl.textContent = text;
+      // 날짜·시간·홀·인원이 바뀔 때마다 룸 잠금 상태를 다시 그린다
+      refreshQuoteAvailability();
     }
 
     function diffDaysFromToday(dateStr) {
@@ -1975,6 +1979,7 @@ ${discountBlock}
             <td class="px-3 py-3 text-right">
               <div class="flex flex-wrap items-center justify-end gap-1">
                 <button type="button" data-bk-contract="${b.id}" class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800">계약서</button>
+                <button type="button" data-bk-receipt="${b.id}" class="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100">영수증</button>
                 <button type="button" data-bk-edit="${b.id}" class="rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">수정</button>
                 <button type="button" data-bk-dday="${b.id}" class="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100">안내문</button>
                 <button type="button" data-bk-del="${b.id}" class="rounded-lg px-2 py-1 text-xs text-slate-400 hover:bg-rose-50 hover:text-rose-600">삭제</button>
@@ -2699,7 +2704,7 @@ ${discountBlock}
       document.getElementById('ctArchiveCount').textContent = savedContracts.length;
       const listEl = document.getElementById('ctArchiveList');
       if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">보관된 계약서가 없습니다. 위 [📁 보관 + 장부 기록] 버튼을 눌러 저장해 보세요.</div>';
+        listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">보관된 계약서가 없습니다. 위 [✅ 계약 체결(확정)] 버튼을 눌러 저장해 보세요.</div>';
         return;
       }
       listEl.innerHTML = filtered.map(c => `
@@ -3773,6 +3778,12 @@ ${discountBlock}
         openContractFromBooking(contractBtn.dataset.bkContract);
         return;
       }
+      const receiptBtn = e.target.closest('button[data-bk-receipt]');
+      if (receiptBtn) {
+        switchTab('receipt');
+        fillReceiptFromBooking(receiptBtn.dataset.bkReceipt);
+        return;
+      }
       const editBtn = e.target.closest('button[data-bk-edit]');
       if (editBtn) {
         startBookingEdit(editBtn.dataset.bkEdit);
@@ -3888,6 +3899,9 @@ ${discountBlock}
       pushBooking(booking);
       showToast(`'${d.customer}'님 계약서를 보관하고 예약장부에 기록했습니다.`);
     });
+
+    document.getElementById('ctToReceiptBtn').addEventListener('click', () => { switchTab('receipt'); fillReceiptFromContract(); });
+    document.getElementById('ctToMonthBtn').addEventListener('click', () => { switchTab('month'); setMonthPane('ledger'); });
 
     document.getElementById('ctSearchInput').addEventListener('input', renderContractArchive);
     document.getElementById('ctArchiveList').addEventListener('click', e => {
@@ -4066,13 +4080,6 @@ ${discountBlock}
     ['bkDate', 'bkHall'].forEach(id => document.getElementById(id).addEventListener('change', previewBookingConflict));
     document.getElementById('bkSlot').addEventListener('change', previewBookingConflict);
     document.getElementById('bkSlotCustom').addEventListener('input', previewBookingConflict);
-
-    // 계산이 끝날 때마다 견적서의 룸 잠금 상태를 새로 그린다
-    const __baseCalculateAndRender = calculateAndRender;
-    calculateAndRender = function () {
-      __baseCalculateAndRender();
-      refreshQuoteAvailability();
-    };
 
     // Init
     buildContractOtherInputs();
