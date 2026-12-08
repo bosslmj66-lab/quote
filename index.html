@@ -1345,7 +1345,7 @@
 
       const greeting = customerName ? `${customerName}님, 안녕하세요!` : '안녕하세요, 고객님!';
       const hintEl = document.getElementById('eventDateHint');
-      if (hintEl) hintEl.textContent = eventDateText ? eventDateText + ' 행사' : '날짜를 고르면 요일이 자동으로 표시됩니다.';
+      if (hintEl) hintEl.textContent = q.eventDateText ? q.eventDateText + ' 행사' : '날짜를 고르면 요일이 자동으로 표시됩니다.';
       const discountBlock = discountNotes.length
         ? discountNotes.map(n => `  · ${n}`).join('\n')
         : '  · 적용된 추가 할인 없음';
