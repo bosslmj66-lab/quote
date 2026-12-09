@@ -39,7 +39,9 @@
       .rc-in { border: 0 !important; border-bottom: 1px dotted #94a3b8 !important; background: transparent !important; padding: 0 2px !important; font-size: 10.5px !important; width: 100%; }
       .rc-in:focus { outline: none; }
       input[type="date"].rc-in { min-width: 8.5rem; }
-      #printableReceipt, #printableTasting, #printableDeposit { page-break-inside: avoid; }
+      #printableReceipt, #printableTasting { page-break-inside: avoid; }
+      #printableDeposit { page-break-inside: auto; }
+      #printableDeposit table thead { display: table-header-group; }
       #printableDeposit table { font-size: 9pt; }
       #printableDeposit td { height: 18px; }
       #printableTasting td { vertical-align: top; }
@@ -3169,10 +3171,12 @@ ${discountBlock}
           manager: c.counselor && c.counselor !== '-' ? c.counselor : ''
         });
         if (c.bookingId) covered[String(c.bookingId)] = 1;
+        covered['k:' + String(c.customer || '') + '|' + String(c.date || '')] = 1;
       });
       bookings.forEach(b => {
         if (!b || b.status === '취소') return;
         if (covered[String(b.id)]) return;
+        if (covered['k:' + String(b.customer || '') + '|' + String(b.date || '')]) return;
         const reg = String(b.createdAt || '').slice(0, 10) || b.date;
         if (String(reg).slice(0, 7) !== ym) return;
         rows.push({
@@ -3493,7 +3497,7 @@ ${discountBlock}
         const satLabel = Number(sat.slice(8, 10)) + '(토)';
         const sunLabel = sun ? Number(sun.slice(8, 10)) + '(일)' : '';
         rows.push(`<tr class="bg-rose-600 text-white">
-          <td class="border border-slate-500 px-1 py-0.5 text-center text-[10px] font-bold">${tsMonth + 1}월</td>
+          <td class="whitespace-nowrap border border-slate-500 px-0.5 py-0.5 text-center text-[9px] font-bold">${tsMonth + 1}월</td>
           <td class="border border-slate-500 px-1 py-0.5 text-center text-[11px] font-bold">${satLabel}</td>
           <td class="border border-slate-500 px-1 py-0.5 text-center text-[11px] font-bold">${sunLabel}</td>
         </tr>`);
@@ -3914,7 +3918,12 @@ ${discountBlock}
       renderBookings();
       renderDdaySelect();
       pushBooking(booking);
-      showToast(`'${d.customer}'님 계약서를 보관하고 예약장부에 기록했습니다.`);
+      // 보관한 계약서에 장부 id를 붙여, 예약금 입금 내역에서 같은 건이 두 줄로 보이지 않게 한다
+      if (savedContracts[0] && String(savedContracts[0].customer) === String(d.customer)) {
+        savedContracts[0].bookingId = booking.id;
+        saveContracts();
+      }
+      showToast(`'${d.customer}'님 계약서를 보관하고 예약장부에 기록했습니다. (월별 예약현황 반영)`);
     });
 
     document.getElementById('ctToReceiptBtn').addEventListener('click', () => { switchTab('receipt'); fillReceiptFromContract(); });
