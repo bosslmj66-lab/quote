@@ -2830,10 +2830,13 @@ ${discountBlock}
       if (!b) return;
       const ct = savedContracts.find(c => c.bookingId === id) || null;
       contractBreakdown = null;
-      openContractFromBooking(id);
-      if (ct) { contractSavedDate = ct.savedDate || null; renderContract(); }
-      setContractEditing(ct ? ct.id : null);
-      if (!ct) {
+      if (ct) {
+        // 연결된 계약서가 있으면 그 계약서 값(인원·단가·주소 등)을 그대로 불러와 고친다
+        loadContractFromArchive(ct.id);
+        document.getElementById('ctSourceLabel').textContent = '예약 장부(' + b.date + ' ' + b.slot + ' ' + b.customer + ')에 연결된 계약서(' + (ct.savedDate || '') + ')를 불러왔습니다. 고친 뒤 [계약 수정 저장]을 누르세요.';
+      } else {
+        openContractFromBooking(id);
+        setContractEditing(null);
         document.getElementById('ctSourceLabel').textContent = '예약 장부의 ' + b.date + ' ' + b.slot + ' ' + b.customer + '님 예약을 계약서로 열었습니다. 고친 뒤 [계약 체결(확정) · 장부 기입]을 누르면 시트의 같은 행이 갱신됩니다.';
       }
       renderContractArchive();
@@ -2897,7 +2900,7 @@ ${discountBlock}
       const item = {
         id: (prev && prev.id) || 'qt_' + Date.now(),
         savedAt: (prev && prev.savedAt) || localISO(),
-        savedTime: nowHM(),
+        savedTime: (prev && prev.savedTime) || nowHM(),
         hallId: q.hallId, hallName: q.hallName,
         slot: q.slot,
         customerName: q.customerName,
@@ -3242,9 +3245,11 @@ ${discountBlock}
       const isMonth = activeTab === 'month';
       const cal = document.getElementById('tabCalendar');
       const led = document.getElementById('tabBookings');
+      const ledWrap = document.getElementById('monthPaneLedger');
       const dep = document.getElementById('monthPaneDeposit');
       if (cal) cal.classList.toggle('hidden', !(isMonth && monthPane === 'calendar'));
       if (led) led.classList.toggle('hidden', !(isMonth && monthPane === 'ledger'));
+      if (ledWrap) ledWrap.classList.toggle('hidden', !(isMonth && monthPane === 'ledger'));
       if (dep) dep.classList.toggle('hidden', !(isMonth && monthPane === 'deposit'));
       document.querySelectorAll('.month-tab-btn').forEach(btn => {
         const active = btn.dataset.mpane === monthPane;
