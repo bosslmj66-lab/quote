@@ -91,6 +91,18 @@
 
   <!-- TAB: QUOTE (계약서 다음) -->
   <main id="tabQuote" class="mx-auto hidden grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12">
+    <div id="quoteEditBar" class="no-print hidden lg:col-span-12">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3">
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-amber-900">✏️ 수정 중인 견적서 <span id="quoteEditWho" class="font-semibold text-amber-800"></span></p>
+          <p id="quoteEditMeta" class="text-xs text-amber-800/80"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="saveQuoteAsNewBtn" type="button" class="rounded-xl border border-amber-400 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">다른 이름으로 새로 저장</button>
+          <button id="newQuoteBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">새 견적서</button>
+        </div>
+      </div>
+    </div>
     <div id="printableQuote" class="hidden print:block lg:col-span-12 rounded-2xl bg-white p-6 space-y-5">
       <div class="flex items-center justify-between border-b-2 border-slate-800 pb-4">
         <div class="flex items-center gap-3">
@@ -420,7 +432,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-slate-900">📁 견적서 보관 폴더 (<span id="qtArchiveCount">0</span>건)</h3>
-          <p class="text-xs text-slate-500">보관한 견적서를 다시 열거나, 행사가 확정되면 [📄 계약서로 가져오기]로 계약서를 한 번에 채울 수 있습니다.</p>
+          <p class="text-xs text-slate-500">[불러오기/수정]으로 보관한 견적서를 폼에 그대로 채워 고칠 수 있고, 고친 뒤 [수정 저장(덮어쓰기)]을 누르면 같은 견적서가 갱신됩니다(중복 저장 없음). 행사가 확정되면 [📄 계약서로 가져오기]로 계약서를 한 번에 채울 수 있습니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="qtSearchInput" type="text" placeholder="고객명·날짜·홀 검색" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none" />
@@ -624,6 +636,32 @@
         <button id="saveContractBtn" type="button" class="rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700">✅ 계약 체결(확정) · 장부 기입</button>
         <button id="ctToReceiptBtn" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100">영수증 발행 →</button>
         <button id="ctToMonthBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">월별 예약현황 →</button>
+      </div>
+    </div>
+
+    <div id="ctEditBar" class="no-print hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-amber-900">✏️ 수정 중인 계약서 <span id="ctEditWho" class="font-semibold text-amber-800"></span></p>
+          <p id="ctEditMeta" class="text-xs text-amber-800/80"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="newContractBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">새 계약서</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="no-print rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-900">📖 예약 장부에서 불러와 수정</h3>
+        <span class="text-[11px] text-slate-400">월별 예약현황(홀 예약 장부)의 예약·계약을 계약서로 엽니다</span>
+      </div>
+      <p class="text-xs text-slate-500">예약을 골라 <b>불러오기/수정</b>을 누르고 고친 뒤 <b>계약 수정 저장</b>을 누르면 구글 시트 예약장부의 같은 행이 갱신됩니다(새 행이 생기지 않습니다).</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="ctBookingSelect" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none">
+          <option value="">-- 예약 장부에서 고르세요 --</option>
+        </select>
+        <button id="ctLoadBookingBtn" type="button" class="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">불러오기/수정</button>
       </div>
     </div>
 
@@ -907,7 +945,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-slate-900">📁 계약서 보관 폴더 (<span id="ctArchiveCount">0</span>건)</h3>
-          <p class="text-xs text-slate-500">보관된 계약서를 눌러 언제든 다시 열어 인쇄/PDF 저장할 수 있습니다.</p>
+          <p class="text-xs text-slate-500">보관된 계약서를 [불러오기/수정]으로 열어 고칠 수 있습니다. 고친 뒤 [계약 수정 저장]을 누르면 보관 폴더와 구글 시트 예약장부의 같은 행이 함께 갱신됩니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="ctSearchInput" type="text" placeholder="고객명·상담자·날짜 검색" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none" />
@@ -1941,6 +1979,7 @@ ${discountBlock}
     }
 
     function renderBookings() {
+      renderCtBookingSelect();
       const hallFilter = document.getElementById('bkFilterHall').value;
       const statusFilter = document.getElementById('bkFilterStatus').value;
 
@@ -2319,6 +2358,8 @@ ${discountBlock}
     let contractDraft = null;
     let contractBreakdown = null;
     let contractBookingId = null;
+    let editingContractId = null;
+    let contractSavedDate = null;   // 보관된 계약서를 불러오면 원래 계약일을 유지한다
     let editingBookingId = null;
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
@@ -2521,7 +2562,7 @@ ${discountBlock}
       const payMethod = val('ctPayMethod') || '현금';
       const m = contractTotals();
 
-      document.getElementById('ctTodayDate').textContent = localISO();
+      document.getElementById('ctTodayDate').textContent = contractSavedDate || localISO();
       document.getElementById('ctValDate').textContent = dateVal ? dateLabel(dateVal, '') : '-';
       document.getElementById('ctValTime').textContent = slot ? slot : '-';
       document.getElementById('ctValEventName').textContent = eventName;
@@ -2587,7 +2628,7 @@ ${discountBlock}
       breakdown.push(['잔금', '행사 당일 정산', money(m.balance) + '원']);
 
       contractDraft = {
-        savedDate: localISO(), date: dateVal, slot, customer, phone, counselor,
+        savedDate: contractSavedDate || localISO(), date: dateVal, slot, customer, phone, counselor,
         hall, type: eventName, eventName, adult: m.adult, child: m.child,
         guests: (m.adult || 0) + (m.child || 0), expected: (m.adult || 0) + (m.child || 0),
         unit: m.unit, unitChild: m.unitChild, address, email,
@@ -2637,6 +2678,7 @@ ${discountBlock}
 
     function fillContractFromQuote(quiet) {
       contractBookingId = null;
+      contractSavedDate = null;
       const q = quoteSnapshot();
       const others = [];
       if (q.rentalFee > 0) others.push({ name: '단독홀 대관료', amount: q.rentalFee });
@@ -2672,6 +2714,7 @@ ${discountBlock}
       const b = bookings.find(x => x.id === id);
       if (!b) return;
       contractBookingId = id;
+      contractSavedDate = null;
       const ct = savedContracts.find(c => c.bookingId === id) || null;
       const guests = Number(b.guests) || 0;
       const estimate = Number(b.estimate) || 0;
@@ -2727,19 +2770,115 @@ ${discountBlock}
       listEl.innerHTML = filtered.map(c => `
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
           <div>
-            <div class="text-sm font-bold text-slate-900">${esc(c.customer)} <span class="ml-1 text-xs font-medium text-amber-700">${esc(c.hall)} · ${esc(c.type)}</span></div>
-            <div class="text-xs text-slate-500">계약일 ${esc(c.savedDate)} · 행사 ${esc(dateLabel(c.date, c.slot))} · 상담자 ${esc(c.counselor)} · 총액 ${money(c.total)}원 (계약금 ${money(c.deposit)}원)</div>
+            <div class="text-sm font-bold text-slate-900">${esc(c.customer)} <span class="ml-1 text-xs font-medium text-amber-700">${esc(c.hall)} · ${esc(c.type || c.eventName)}</span>${c.id === editingContractId ? ' <span class="ml-1 rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-semibold text-white">수정 중</span>' : ''}${c.bookingId ? ' <span class="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600">장부 연동</span>' : ''}</div>
+            <div class="text-xs text-slate-500">계약일 ${esc(c.savedDate)}${c.updatedAt ? ' · <b class="text-amber-700">수정 ' + esc(c.updatedAt) + '</b>' : ''} · 행사 ${esc(dateLabel(c.date, c.slot))} · 상담자 ${esc(c.counselor)} · 총액 ${money(c.total)}원 (계약금 ${money(c.deposit)}원)</div>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" data-ct-load="${c.id}" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">불러오기</button>
+            <button type="button" data-ct-load="${c.id}" class="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-50">✏️ 불러오기/수정</button>
             <button type="button" data-ct-del="${c.id}" class="rounded-lg px-2.5 py-1.5 text-xs text-slate-400 hover:bg-rose-50 hover:text-rose-600">삭제</button>
           </div>
         </div>`).join('');
+      renderCtBookingSelect();
+    }
+
+    // ── 계약서 불러오기 · 수정 저장 ────────────────────────────
+    function setContractEditing(id) {
+      editingContractId = id || null;
+      const item = editingContractId ? savedContracts.find(x => x.id === editingContractId) : null;
+      if (!item) editingContractId = null;
+      const bar = document.getElementById('ctEditBar');
+      if (bar) bar.classList.toggle('hidden', !item);
+      const saveBtn = document.getElementById('saveContractBtn');
+      if (saveBtn) saveBtn.textContent = item ? '💾 계약 수정 저장 (덮어쓰기 · 장부 갱신)' : '✅ 계약 체결(확정) · 장부 기입';
+      if (item) {
+        document.getElementById('ctEditWho').textContent = '— ' + (item.customer || '이름 없음');
+        document.getElementById('ctEditMeta').textContent = [
+          item.hall, item.type || item.eventName, dateLabel(item.date, item.slot),
+          '보관 ' + (item.savedDate || '') + (item.updatedAt ? ' · 수정 ' + item.updatedAt : ''),
+          item.bookingId ? '시트 예약장부 행 ' + item.bookingId + ' 갱신' : '장부 미연동'
+        ].filter(Boolean).join(' · ');
+      }
+      renderContractArchive();
+    }
+
+    function loadContractFromArchive(id) {
+      const c = savedContracts.find(x => x.id === id);
+      if (!c) return;
+      contractBreakdown = c.rows && c.rows.length > 3 ? c.rows.slice(0, c.rows.length - 3) : null;
+      contractBookingId = c.bookingId || null;
+      contractSavedDate = c.savedDate || null;
+      setContractValues({
+        date: c.date, slot: c.slot, customer: c.customer, phone: c.phone,
+        counselor: c.counselor, hall: c.hall, eventName: c.eventName || c.type,
+        adult: c.adult || c.guests, child: c.child || 0,
+        unit: c.unit, unitChild: c.unitChild, deposit: c.deposit, payMethod: c.payMethod,
+        discount: c.discount, address: c.address, email: c.email,
+        others: Array.isArray(c.others) ? c.others : [],
+        alcoholUnit: c.alcoholUnit, alcoholQty: c.alcoholQty,
+        beverageUnit: c.beverageUnit, beverageQty: c.beverageQty, beverageFree: c.beverageFree,
+        service: c.service, note: c.note
+      });
+      document.getElementById('ctSourceLabel').textContent = '보관된 계약서(' + (c.savedDate || '') + ')를 불러왔습니다. 고친 뒤 [계약 수정 저장]을 누르세요.';
+      setContractEditing(c.id);
+      showToast(`'${c.customer || '고객'}'님 계약서를 불러왔습니다. 고친 뒤 [계약 수정 저장]을 누르세요.`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 예약 장부(월별 예약현황)의 예약을 계약서로 열어 수정한다
+    function loadContractFromBookingEdit(id) {
+      const b = bookings.find(x => x.id === id);
+      if (!b) return;
+      const ct = savedContracts.find(c => c.bookingId === id) || null;
+      contractBreakdown = null;
+      openContractFromBooking(id);
+      if (ct) { contractSavedDate = ct.savedDate || null; renderContract(); }
+      setContractEditing(ct ? ct.id : null);
+      if (!ct) {
+        document.getElementById('ctSourceLabel').textContent = '예약 장부의 ' + b.date + ' ' + b.slot + ' ' + b.customer + '님 예약을 계약서로 열었습니다. 고친 뒤 [계약 체결(확정) · 장부 기입]을 누르면 시트의 같은 행이 갱신됩니다.';
+      }
+      renderContractArchive();
+    }
+
+    function renderCtBookingSelect() {
+      const sel = document.getElementById('ctBookingSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = bookings.filter(b => b.status !== '취소')
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slot).localeCompare(String(b.slot)));
+      sel.innerHTML = '<option value="">-- 예약 장부에서 고르세요 --</option>' + list.map(b => {
+        const ct = savedContracts.find(c => c.bookingId === b.id);
+        return `<option value="${esc(b.id)}">${esc(b.date)} ${esc(b.slot)} · ${esc(b.hall)} · ${esc(b.customer)} (${b.guests}명) · ${esc(b.status)}${ct ? ' · 계약서 있음' : ''}</option>`;
+      }).join('');
+      if (prev && list.some(b => String(b.id) === String(prev))) sel.value = prev;
+    }
+
+    function newContractForm(quiet) {
+      editingContractId = null;
+      contractBookingId = null;
+      contractSavedDate = null;
+      contractBreakdown = null;
+      setContractValues({
+        date: localISO(), slot: SLOTS[0], customer: '', phone: '', counselor: '', eventName: '',
+        hall: '골드엔젤홀', address: '', email: '', adult: 60, child: 0, unit: 49000, unitChild: 20000,
+        alcoholUnit: 5000, alcoholQty: 0, beverageUnit: 1000, beverageQty: 0, beverageFree: true,
+        deposit: 300000, payMethod: '현금', discount: 0, service: '', note: ''
+      });
+      writeContractOthers([]);
+      document.getElementById('ctSourceLabel').textContent = '새 계약서입니다. 견적서나 예약 장부에서 불러오거나 직접 입력하세요.';
+      setContractEditing(null);
+      showToast(quiet ? '새 계약서를 시작합니다.' : '계약서를 새로 씁니다.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // ── 📁 견적서 보관 폴더 ────────────────────────────────────
     const QUOTE_STORAGE_KEY = 'haneul_quotes_v1';
     let savedQuotes = loadQuotes();
+    let editingQuoteId = null;
+
+    function nowHM() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
 
     function loadQuotes() {
       try {
@@ -2752,16 +2891,13 @@ ${discountBlock}
       try { localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify(savedQuotes)); } catch (e) {}
     }
 
-    function saveQuoteToArchive() {
+    // 견적서 폼의 모든 입력값을 보관 항목으로 만든다 (prev가 있으면 그 항목의 id·보관일을 유지 = 덮어쓰기)
+    function quoteItemFromForm(prev) {
       const q = readQuoteState();
-      if (!q.slot) {
-        showToast('행사 시간을 먼저 정해 주세요. (1·2·3부 또는 직접 입력)');
-        toggleSlotInput('eventSlot', 'eventSlotCustom');
-        return;
-      }
       const item = {
-        id: 'qt_' + Date.now(),
-        savedAt: localISO(),
+        id: (prev && prev.id) || 'qt_' + Date.now(),
+        savedAt: (prev && prev.savedAt) || localISO(),
+        savedTime: nowHM(),
         hallId: q.hallId, hallName: q.hallName,
         slot: q.slot,
         customerName: q.customerName,
@@ -2782,10 +2918,69 @@ ${discountBlock}
         subtotal: q.subtotal, discount: q.discount, finalTotal: q.finalTotal,
         preview: document.getElementById('quotePreview').value
       };
-      savedQuotes.unshift(item);
-      saveQuotes();
+      if (prev) {
+        item.updatedAt = localISO() + ' ' + nowHM();
+        if (prev.bookingId) item.bookingId = prev.bookingId;
+      }
+      return item;
+    }
+
+    // 수정 중인 견적서 배지·저장 버튼 이름을 갱신한다
+    function setQuoteEditing(id) {
+      editingQuoteId = id || null;
+      const item = editingQuoteId ? savedQuotes.find(x => x.id === editingQuoteId) : null;
+      if (!item) editingQuoteId = null;
+      const bar = document.getElementById('quoteEditBar');
+      if (bar) bar.classList.toggle('hidden', !item);
+      const saveBtn = document.getElementById('saveQuoteBtn');
+      if (saveBtn) saveBtn.textContent = item ? '💾 수정 저장(덮어쓰기)' : '💾 견적서 저장';
+      if (item) {
+        document.getElementById('quoteEditWho').textContent = '— ' + (item.customerName || '이름 없음');
+        document.getElementById('quoteEditMeta').textContent = [
+          item.hallName, item.eventType,
+          item.eventDateText ? '행사 ' + item.eventDateText : '행사 일정 미정',
+          item.slot,
+          '보관 ' + (item.savedAt || '') + (item.updatedAt ? ' · 수정 ' + item.updatedAt : '')
+        ].filter(Boolean).join(' · ');
+      }
       renderQuoteArchive();
-      showToast(q.customerName ? `'${q.customerName}'님 견적서를 보관 폴더에 저장했습니다.` : '견적서를 보관 폴더에 저장했습니다.');
+    }
+
+    function saveQuoteToArchive(asNew) {
+      const q = readQuoteState();
+      if (!q.slot) {
+        showToast('행사 시간을 먼저 정해 주세요. (1·2·3부 또는 직접 입력)');
+        toggleSlotInput('eventSlot', 'eventSlotCustom');
+        return;
+      }
+      const prev = (!asNew && editingQuoteId) ? savedQuotes.find(x => x.id === editingQuoteId) : null;
+      const item = quoteItemFromForm(prev);
+      if (prev) {
+        const idx = savedQuotes.findIndex(x => x.id === prev.id);
+        if (idx >= 0) savedQuotes[idx] = item; else savedQuotes.unshift(item);
+      } else {
+        savedQuotes.unshift(item);
+      }
+      saveQuotes();
+      setQuoteEditing(item.id);
+      if (prev) {
+        showToast(`'${item.customerName || '고객'}'님 견적서를 수정 저장했습니다. (보관 폴더 ${savedQuotes.length}건)`);
+      } else if (asNew) {
+        showToast(`'${item.customerName || '고객'}'님 견적서를 다른 이름으로 새로 저장했습니다. (보관 폴더 ${savedQuotes.length}건)`);
+      } else {
+        showToast(q.customerName ? `'${q.customerName}'님 견적서를 보관 폴더에 저장했습니다. 이어서 고치면 [수정 저장]으로 덮어씁니다.` : '견적서를 보관 폴더에 저장했습니다. 이어서 고치면 [수정 저장]으로 덮어씁니다.');
+      }
+    }
+
+    // 보관된 견적서를 폼으로 불러와 「수정 중」 상태로 만든다
+    function loadQuoteForEdit(id) {
+      const item = savedQuotes.find(x => x.id === id);
+      if (!item) return;
+      applyQuoteToForm(item);
+      setQuoteEditing(item.id);
+      if (typeof switchTab === 'function') switchTab('quote');
+      showToast(`'${item.customerName || '이름 없음'}'님 견적서를 불러왔습니다. 고친 뒤 [수정 저장(덮어쓰기)]을 누르세요.`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function applyQuoteToForm(item) {
@@ -2863,13 +3058,13 @@ ${discountBlock}
       listEl.innerHTML = filtered.map(c => `
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
           <div class="min-w-0">
-            <div class="text-sm font-bold text-slate-900">${esc(c.customerName || '이름 없음')} <span class="ml-1 text-xs font-medium text-amber-700">${esc(c.hallName)} · ${esc(c.eventType)}</span></div>
-            <div class="text-xs text-slate-500">저장 ${esc(c.savedAt)} · 행사 ${esc(c.eventDateText || '일정 미정')} ${esc(c.slot)} · 성인 ${c.adultCount}명 · 총액 <b class="text-slate-700">${money(c.finalTotal)}원</b>${c.customerPhone ? ' · 연락처 ' + esc(c.customerPhone) : ''}</div>
+            <div class="text-sm font-bold text-slate-900">${esc(c.customerName || '이름 없음')} <span class="ml-1 text-xs font-medium text-amber-700">${esc(c.hallName)} · ${esc(c.eventType)}</span>${c.id === editingQuoteId ? ' <span class="ml-1 rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-semibold text-white">수정 중</span>' : ''}</div>
+            <div class="text-xs text-slate-500">저장 ${esc(c.savedAt)}${c.savedTime ? ' ' + esc(c.savedTime) : ''}${c.updatedAt ? ' · <b class="text-amber-700">수정 ' + esc(c.updatedAt) + '</b>' : ''} · 행사 ${esc(c.eventDateText || '일정 미정')} ${esc(c.slot)} · 성인 ${c.adultCount}명 · 총액 <b class="text-slate-700">${money(c.finalTotal)}원</b>${c.customerPhone ? ' · 연락처 ' + esc(c.customerPhone) : ''}</div>
             <div class="text-xs text-slate-400">${c.beverageQty > 0 ? '음료 ' + c.beverageQty + '병 ' + money(c.beverageTotal) + '원 · ' : ''}${c.alcoholQty > 0 ? '주류 ' + c.alcoholQty + '병 ' + money(c.alcoholTotal) + '원' : ''}${(c.beverageQty > 0 || c.alcoholQty > 0) ? '' : '음주류 현장 정산'}${c.otherOptionsTotal > 0 ? ' · 아더 ' + money(c.otherOptionsTotal) + '원' : ''} ${c.decoLabel ? '· 상차림 ' + esc(c.decoLabel) : ''}</div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-qt-contract="${c.id}" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">📄 계약서로 가져오기</button>
-            <button type="button" data-qt-load="${c.id}" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">불러오기</button>
+            <button type="button" data-qt-load="${c.id}" class="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-50">✏️ 불러오기/수정</button>
             <button type="button" data-qt-del="${c.id}" class="rounded-lg px-2.5 py-1.5 text-xs text-slate-400 hover:bg-rose-50 hover:text-rose-600">삭제</button>
           </div>
         </div>`).join('');
@@ -3595,24 +3790,21 @@ ${discountBlock}
     document.getElementById('ctSlot').addEventListener('change', () => toggleSlotInput('ctSlot', 'ctSlotCustom'));
     document.getElementById('bkSlot').addEventListener('change', () => toggleSlotInput('bkSlot', 'bkSlotCustom'));
 
-    document.getElementById('saveQuoteBtn').addEventListener('click', saveQuoteToArchive);
+    document.getElementById('saveQuoteBtn').addEventListener('click', () => saveQuoteToArchive(false));
+    document.getElementById('saveQuoteAsNewBtn').addEventListener('click', () => saveQuoteToArchive(true));
+    document.getElementById('newQuoteBtn').addEventListener('click', () => resetQuoteForm(true));
     document.getElementById('qtSearchInput').addEventListener('input', renderQuoteArchive);
     document.getElementById('qtArchiveList').addEventListener('click', e => {
       const contractBtn = e.target.closest('button[data-qt-contract]');
       if (contractBtn) { openContractFromSavedQuote(contractBtn.dataset.qtContract); return; }
       const loadBtn = e.target.closest('button[data-qt-load]');
-      if (loadBtn) {
-        const item = savedQuotes.find(x => x.id === loadBtn.dataset.qtLoad);
-        if (!item) return;
-        applyQuoteToForm(item);
-        showToast('보관된 견적서를 불러왔습니다. 수정 후 다시 저장하거나 계약서로 넘기세요.');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
+      if (loadBtn) { loadQuoteForEdit(loadBtn.dataset.qtLoad); return; }
       const delBtn = e.target.closest('button[data-qt-del]');
       if (delBtn) {
         savedQuotes = savedQuotes.filter(x => x.id !== delBtn.dataset.qtDel);
         saveQuotes();
+        if (editingQuoteId === delBtn.dataset.qtDel) editingQuoteId = null;
+        setQuoteEditing(editingQuoteId);
         renderQuoteArchive();
         showToast('보관된 견적서를 삭제했습니다.');
       }
@@ -3664,7 +3856,8 @@ ${discountBlock}
       showToast('견적 정보가 예약 등록 칸에 채워졌습니다. 날짜만 고르고 등록하세요!');
     });
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
+    // 견적서 폼을 처음 상태로 (수정 중이던 보관 견적서 연결도 끊는다)
+    function resetQuoteForm(quiet) {
       selectedHallId = 'gold';
       document.getElementById('customerName').value = '';
       document.getElementById('customerPhone').value = '';
@@ -3698,8 +3891,11 @@ ${discountBlock}
       document.getElementById('discOffPeak').checked = false;
       renderHalls();
       calculateAndRender();
-      showToast('기본값으로 초기화했습니다.');
-    });
+      setQuoteEditing(null);
+      showToast(quiet ? '새 견적서를 시작합니다. (수정 중이던 견적서와 분리)' : '기본값으로 초기화했습니다.');
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', () => resetQuoteForm(false));
 
     document.getElementById('bookingForm').addEventListener('submit', e => {
       e.preventDefault();
@@ -3893,15 +4089,26 @@ ${discountBlock}
     document.getElementById('saveContractBtn').addEventListener('click', () => {
       renderContract();
       const d = contractDraft;
-      savedContracts.unshift(Object.assign({ id: 'ct_' + Date.now() }, d));
+      // 수정 중인 계약서가 있으면 그 항목을 덮어쓴다(새 항목을 추가하지 않음)
+      const prev = editingContractId ? savedContracts.find(x => x.id === editingContractId) : null;
+      const item = Object.assign({}, d, { id: prev ? prev.id : 'ct_' + Date.now() });
+      if (prev) {
+        item.savedDate = prev.savedDate || item.savedDate;
+        item.updatedAt = localISO() + ' ' + nowHM();
+        if (prev.bookingId) item.bookingId = prev.bookingId;
+      }
+      const idx = prev ? savedContracts.findIndex(x => x.id === prev.id) : -1;
+      if (idx >= 0) savedContracts[idx] = item;
+      else savedContracts.unshift(item);
       saveContracts();
-      renderContractArchive();
       if (!d.date) {
-        showToast('계약서를 폴더에 보관했습니다. 행사 날짜를 넣으면 예약장부에도 기록됩니다.');
+        setContractEditing(item.id);
+        showToast(prev ? '계약서를 수정 저장했습니다(보관 폴더). 행사 날짜를 넣으면 예약장부에도 기록됩니다.' : '계약서를 폴더에 보관했습니다. 행사 날짜를 넣으면 예약장부에도 기록됩니다.');
         return;
       }
+      const bookingId = (prev && prev.bookingId) || d.bookingId || ('bk_' + Date.now());
       const booking = {
-        id: (d.bookingId || 'bk_' + Date.now()),
+        id: bookingId,
         date: d.date, slot: d.slot, hall: d.hall, type: d.type,
         customer: d.customer, phone: d.phone === '-' ? '' : d.phone,
         guests: d.guests || 0, expectedGuests: d.expected || 0,
@@ -3915,46 +4122,38 @@ ${discountBlock}
       saveBookings();
       renderBookings();
       renderDdaySelect();
+      contractBookingId = booking.id;
+      // 같은 id로 upsert → 구글 시트는 새 행을 만들지 않고 기존 행을 수정한다
       pushBooking(booking);
       // 보관한 계약서에 장부 id를 붙여, 예약금 입금 내역에서 같은 건이 두 줄로 보이지 않게 한다
-      if (savedContracts[0] && String(savedContracts[0].customer) === String(d.customer)) {
-        savedContracts[0].bookingId = booking.id;
-        saveContracts();
-      }
-      showToast(`'${d.customer}'님 계약서를 보관하고 예약장부에 기록했습니다. (월별 예약현황 반영)`);
+      const savedItem = savedContracts.find(x => x.id === item.id);
+      if (savedItem) { savedItem.bookingId = booking.id; saveContracts(); }
+      setContractEditing(item.id);
+      showToast(prev
+        ? `'${d.customer}'님 계약서를 수정 저장했습니다. 예약장부의 같은 행도 갱신했습니다(중복 행 없음).`
+        : `'${d.customer}'님 계약서를 보관하고 예약장부에 기록했습니다. (월별 예약현황 반영)`);
     });
 
     document.getElementById('ctToReceiptBtn').addEventListener('click', () => { switchTab('receipt'); fillReceiptFromContract(); });
     document.getElementById('ctToMonthBtn').addEventListener('click', () => { switchTab('month'); setMonthPane('ledger'); });
 
     document.getElementById('ctSearchInput').addEventListener('input', renderContractArchive);
+    document.getElementById('ctLoadBookingBtn').addEventListener('click', () => {
+      const id = document.getElementById('ctBookingSelect').value;
+      if (!id) { showToast('예약 장부에서 불러올 예약을 먼저 골라 주세요.'); return; }
+      loadContractFromBookingEdit(id);
+      showToast('예약 장부의 내용을 계약서로 열었습니다. 고친 뒤 저장하세요.');
+    });
+    document.getElementById('newContractBtn').addEventListener('click', () => newContractForm(true));
     document.getElementById('ctArchiveList').addEventListener('click', e => {
       const loadBtn = e.target.closest('button[data-ct-load]');
-      if (loadBtn) {
-        const c = savedContracts.find(x => x.id === loadBtn.dataset.ctLoad);
-        if (!c) return;
-        contractBreakdown = c.rows && c.rows.length > 3 ? c.rows.slice(0, c.rows.length - 3) : null;
-        contractBookingId = c.bookingId || null;
-        setContractValues({
-          date: c.date, slot: c.slot, customer: c.customer, phone: c.phone,
-          counselor: c.counselor, hall: c.hall, eventName: c.eventName || c.type,
-          adult: c.adult || c.guests, child: c.child || 0,
-          unit: c.unit, unitChild: c.unitChild, deposit: c.deposit, payMethod: c.payMethod,
-          discount: c.discount, address: c.address, email: c.email,
-          others: Array.isArray(c.others) ? c.others : [],
-          service: c.service, note: c.note
-        });
-        document.getElementById('ctTodayDate').textContent = '날짜: ' + c.savedDate;
-        document.getElementById('ctSourceLabel').textContent = '보관된 계약서(' + c.savedDate + ')를 불러왔습니다.';
-        showToast(`'${c.customer}'님 계약서를 불러왔습니다.`);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
+      if (loadBtn) { loadContractFromArchive(loadBtn.dataset.ctLoad); return; }
       const delBtn = e.target.closest('button[data-ct-del]');
       if (delBtn) {
         savedContracts = savedContracts.filter(x => x.id !== delBtn.dataset.ctDel);
         saveContracts();
-        renderContractArchive();
+        if (editingContractId === delBtn.dataset.ctDel) setContractEditing(null);
+        else renderContractArchive();
         showToast('보관된 계약서를 삭제했습니다.');
       }
     });
@@ -4143,7 +4342,10 @@ ${discountBlock}
     renderHalls();
     calculateAndRender();
     renderQuoteArchive();
+    setQuoteEditing(null);
     renderBookings();
+    renderContractArchive();
+    renderCtBookingSelect();
     renderReceiptSourceList();
     renderReceipt();
     renderTasting();
