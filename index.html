@@ -183,6 +183,27 @@
     </div>
   </div>
 
+  <!-- ── 💾 보관 데이터 백업 · 복원 ── -->
+  <div id="backupModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-slate-900">💾 보관 데이터 백업</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-500">견적서·계약서·취소 폴더·예약금·시식표는 이 기기(브라우저)에만 저장됩니다. 기기를 바꾸거나 인터넷 기록을 지우면 사라지니, 그 전에 백업해 두세요.</p>
+        </div>
+        <button id="backupModalClose" type="button" class="rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
+      </div>
+      <div id="backupStat" class="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600">불러오는 중…</div>
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <button id="backupExportBtn" type="button" class="rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">💾 파일로 내보내기</button>
+        <button id="backupImportBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">📂 파일에서 복원</button>
+        <button id="backupCloudSaveBtn" type="button" class="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">☁️ 구글 시트에 올리기</button>
+        <button id="backupCloudLoadBtn" type="button" class="rounded-xl border border-emerald-300 bg-white px-3 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">☁️ 시트에서 가져오기</button>
+      </div>
+      <p class="mt-2 text-[11px] leading-relaxed text-slate-400">시트 백업은 예약 장부와 같은 구글 시트의 「보관함_백업」 탭에 저장되어, 폰과 예약실 PC 어디서든 같은 보관 폴더를 되살릴 수 있습니다.</p>
+    </div>
+  </div>
+  <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
   <header class="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
       <div class="flex items-center gap-2.5">
@@ -193,7 +214,10 @@
         </div>
       </div>
 
-      <a href="./catering.html" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100">🍽️ 출장 케이터링</a>
+      <div class="flex flex-wrap items-center justify-end gap-1.5">
+        <a href="./catering.html" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100">🍽️ 출장 케이터링</a>
+        <button id="backupOpenBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">💾 백업</button>
+      </div>
 
       <nav class="order-3 grid w-full grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1 sm:order-none sm:flex sm:w-auto sm:flex-wrap sm:items-center" aria-label="메인 탭">
         <button id="tabBtnQuote" type="button" data-tab="quote" class="tab-btn truncate rounded-lg bg-white px-1.5 py-1.5 text-[11px] font-semibold text-slate-900 shadow-sm sm:px-2.5 sm:text-xs"><span class="sm:hidden">1.견적</span><span class="hidden sm:inline">1. 10초 견적서</span></button>
@@ -407,6 +431,7 @@
               <option value="돌잔치">돌잔치</option>
               <option value="생신연(칠순·팔순)">생신연(칠순·팔순)</option>
               <option value="소규모 웨딩">소규모 웨딩</option>
+              <option value="가족연·소규모">가족연·소규모</option>
               <option value="송년회·기업행사">송년회·기업행사</option>
               <option value="일반행사">일반행사</option>
               <option value="__custom__">직접 입력</option>
@@ -768,6 +793,7 @@
                 <option value="돌잔치">돌잔치</option>
                 <option value="생신연(칠순·팔순)">생신연(칠순·팔순)</option>
                 <option value="소규모 웨딩">소규모 웨딩</option>
+              <option value="가족연·소규모">가족연·소규모</option>
                 <option value="송년회·기업행사">송년회·기업행사</option>
                 <option value="일반행사">일반행사</option>
                 <option value="__custom__">직접 입력</option>
@@ -1646,12 +1672,49 @@
           </div>
         </div>
 
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="ddayType" class="mb-1 block text-xs font-semibold text-slate-600">행사 유형</label>
+            <select id="ddayType" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
+              <option value="돌잔치">돌잔치</option>
+              <option value="생신연(고희·칠순)">고희연·칠순잔치</option>
+              <option value="기업·단체">기업·단체</option>
+              <option value="가족연·소규모">가족연·소규모</option>
+            </select>
+          </div>
+          <div>
+            <label for="ddaySettle" class="mb-1 block text-xs font-semibold text-slate-600">정산 방식</label>
+            <select id="ddaySettle" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
+              <option value="현장 결제">현장 결제</option>
+              <option value="카드 결제">카드 결제</option>
+              <option value="세금계산서">세금계산서 발행</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <span class="mb-1.5 block text-xs font-semibold text-slate-600">반입 물품 <span class="font-normal text-slate-400">· 해당 항목만 체크</span></span>
+          <div id="ddayCarryGroup" class="grid grid-cols-2 gap-1.5 text-xs text-slate-700">
+            <label class="flex items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-1.5"><input type="checkbox" data-carry="케이크" class="h-3.5 w-3.5 accent-amber-600" /> 케이크</label>
+            <label class="flex items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-1.5"><input type="checkbox" data-carry="현수막" class="h-3.5 w-3.5 accent-amber-600" /> 현수막</label>
+            <label class="flex items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-1.5"><input type="checkbox" data-carry="답례품" class="h-3.5 w-3.5 accent-amber-600" /> 답례품</label>
+            <label class="flex items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-1.5"><input type="checkbox" data-carry="주류" class="h-3.5 w-3.5 accent-amber-600" /> 주류</label>
+          </div>
+          <input id="ddayCarryEtc" type="text" placeholder="그 밖의 반입 물품 (예: 성장영상, 꽃장식)" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="ddayTotal" class="mb-1 block text-xs font-semibold text-slate-600">견적 금액 <span class="font-normal text-slate-400">· 견적 미회신 안내문에 사용 (선택)</span></label>
+          <input id="ddayTotal" type="text" inputmode="numeric" placeholder="예: 3850000" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+        </div>
+
         <div>
           <span class="mb-1.5 block text-xs font-semibold text-slate-600">안내 시점 선택</span>
-          <div class="grid grid-cols-3 gap-2" id="ddayStageGroup">
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" id="ddayStageGroup">
             <button type="button" data-stage="D30" class="dday-stage-btn rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">D-30 안내</button>
             <button type="button" data-stage="D7" class="dday-stage-btn rounded-xl border border-amber-500 bg-amber-600 px-2 py-2 text-xs font-semibold text-white">D-7 인원확정</button>
             <button type="button" data-stage="D1" class="dday-stage-btn rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">D-1 리마인드</button>
+            <button type="button" data-stage="REMIND" class="dday-stage-btn rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">📩 견적 미회신</button>
           </div>
         </div>
       </div>
@@ -2460,11 +2523,53 @@ ${discountBlock}
       ).join('');
     }
 
+    const DDAY_TYPE_LINES = {
+      '돌잔치': '아이의 첫 생일, 가족분들이 편안하게 오실 수 있도록 준비하겠습니다.',
+      '생신연(고희·칠순)': '어르신 생신을 모시는 자리인 만큼 편안한 동선과 상차림을 잘 챙기겠습니다.',
+      '기업·단체': '단체 행사인 만큼 참석 인원 변동과 정산 서류까지 미리 확인해 두겠습니다.',
+      '가족연·소규모': '소규모 가족 모임에 맞춰 아늑한 홀에서 조용하고 편안하게 진행되도록 준비하겠습니다.'
+    };
+    const DDAY_CARRY_GUIDE = {
+      '케이크': '행사 시작 30분 전까지 전달해 주시면 보관 냉장고에 넣어 두겠습니다.',
+      '현수막': '문구·크기를 미리 알려 주시면 전날 미리 게시해 두겠습니다.',
+      '답례품': '미리 맡겨 주시면 홀 입구에 세팅해 드립니다.',
+      '주류': '반입 가능합니다. 잔·얼음·오프너는 저희가 준비합니다.'
+    };
+    function ddayCarryItems() {
+      const checked = Array.from(document.querySelectorAll('#ddayCarryGroup input[type="checkbox"]:checked')).map(el => el.dataset.carry);
+      const etc = document.getElementById('ddayCarryEtc');
+      const extra = (etc && etc.value ? etc.value : '').trim();
+      if (extra) checked.push(extra);
+      return checked;
+    }
+    function ddayCarryBlock(items, forTomorrow) {
+      if (!items.length) return '';
+      const lines = items.map(name => '· ' + name + ' — ' + (DDAY_CARRY_GUIDE[name] || '미리 맡겨 주시면 당일 준비해 두겠습니다.'));
+      return (forTomorrow ? '\n■ 내일 반입 물품\n' : '\n■ 반입 물품 안내\n') + lines.join('\n');
+    }
+    function ddaySettleBlock(mode) {
+      if (mode === '카드 결제') {
+        return '\n■ 정산 안내\n· 카드 결제 — 행사 당일에 카드로 정산합니다. (법인카드·분할 결제 가능)\n· 입금하신 예약금은 총액에서 그대로 차감됩니다.';
+      }
+      if (mode === '세금계산서') {
+        return '\n■ 정산 안내\n· 세금계산서 — 사업자등록증을 보내 주시면 행사 전 계산서를 발행하고 계좌로 정산합니다.\n· 입금하신 예약금은 총액에서 그대로 차감됩니다.';
+      }
+      return '\n■ 정산 안내\n· 현장 결제 — 행사 종료 후 지하 1층 데스크에서 카드·현금으로 정산합니다.\n· 입금하신 예약금은 총액에서 그대로 차감됩니다.';
+    }
+
     function renderDdayMessage() {
       const customer = document.getElementById('ddayCustomer').value.trim() || '고객';
       const dateText = document.getElementById('ddayDateText').value.trim() || '예정 일정';
       const hall = document.getElementById('ddayHall').value;
       const guests = document.getElementById('ddayGuests').value || '60';
+      const typeEl = document.getElementById('ddayType');
+      const eventType = typeEl ? typeEl.value : '돌잔치';
+      const settleEl = document.getElementById('ddaySettle');
+      const settle = settleEl ? settleEl.value : '현장 결제';
+      const totalEl = document.getElementById('ddayTotal');
+      const total = totalEl ? Number(String(totalEl.value || '').replace(/[^0-9]/g, '')) || 0 : 0;
+      const carry = ddayCarryItems();
+      const typeLine = DDAY_TYPE_LINES[eventType] ? '\n' + DDAY_TYPE_LINES[eventType] : '';
 
       document.querySelectorAll('.dday-stage-btn').forEach(btn => {
         const active = btn.dataset.stage === selectedDdayStage;
@@ -2476,7 +2581,7 @@ ${discountBlock}
       let msg = '';
       if (selectedDdayStage === 'D30') {
         msg = `${customer}님, 안녕하세요! 하늘정원더파티 중랑점 예약실입니다. 😊
-어느덧 [${dateText} / ${hall}] 행사까지 한 달 앞으로 다가왔습니다.
+어느덧 [${dateText} / ${hall}] 행사까지 한 달 앞으로 다가왔습니다.${typeLine}
 
 원활한 행사 준비를 위해 아래 3가지를 미리 확인 부탁드려요!
 1. 성장동영상·축하영상 상영 여부 (행사 3일 전까지 파일 전달 시 사전 테스트 진행)
@@ -2487,12 +2592,12 @@ ${discountBlock}
 (문의: 02-978-6677)`;
       } else if (selectedDdayStage === 'D7') {
         msg = `${customer}님, 안녕하세요! 하늘정원더파티 중랑점 예약실입니다. 😊
-다가오는 [${dateText} / ${hall}] 행사가 일주일 앞으로 다가왔습니다!
+다가오는 [${dateText} / ${hall}] 행사가 일주일 앞으로 다가왔습니다!${typeLine}
 
 ■ 최종 보증인원 및 준비 체크
 · 현재 예약 인원: ${guests}명
 · 최종 식사 보증인원 확정 및 변동 사항을 오늘~내일 중으로 회신 부탁드립니다.
-· 성장동영상 등 상영 파일이 있으시면 미리 보내주시면 홀 장비 테스트를 해드리겠습니다.
+· 성장동영상 등 상영 파일이 있으시면 미리 보내주시면 홀 장비 테스트를 해드리겠습니다.${ddayCarryBlock(carry, false)}${ddaySettleBlock(settle)}
 
 ■ 오시는 길 안내 (하객 공유용)
 · 도로명: 서울특별시 중랑구 숙선옹주로 6-9 묵동자이아파트 101동 지하 1층
@@ -2501,14 +2606,14 @@ ${discountBlock}
 · 네이버 지도: https://map.naver.com/p/search/%ED%95%98%EB%8A%98%EC%A0%95%EC%9B%90%EB%8D%94%ED%8C%8C%ED%8B%B0
 
 정성껏 준비해 기다리고 있겠습니다!`;
-      } else {
+      } else if (selectedDdayStage === 'D1') {
         msg = `${customer}님, 안녕하세요! 하늘정원더파티 중랑점입니다. 😊
-드디어 내일 [${dateText} / ${hall}] 소중한 행사가 진행됩니다!
+드디어 내일 [${dateText} / ${hall}] 소중한 행사가 진행됩니다!${typeLine}
 
 ■ 내일 입실 및 이용 안내
 · 주인공 가족분들은 행사 시작 30~40분 전 여유 있게 도착하시면 스냅 촬영과 의상·세팅 확인이 한결 수월합니다.
 · 도착 후 지하 1층 안내 데스크에서 예약자 성함 말씀해 주시면 바로 홀로 모시겠습니다.
-· 주차: 묵동자이아파트 지하 주차장 무료 이용
+· 주차: 묵동자이아파트 지하 주차장 무료 이용${ddayCarryBlock(carry, true)}${ddaySettleBlock(settle)}
 
 ■ 위치 바로가기
 · 도로명: 서울특별시 중랑구 숙선옹주로 6-9 묵동자이아파트 101동 지하 1층
@@ -2516,8 +2621,268 @@ ${discountBlock}
 · 현장 긴급 연락: 02-978-6677
 
 내일 기분 좋은 하루가 되실 수 있도록 최선을 다해 모시겠습니다!`;
+      } else {
+        msg = quoteReminderTexts({
+          customer: customer, dateText: dateText, slot: '', hall: hall,
+          guests: guests, total: total, sentAt: localISO()
+        });
       }
       document.getElementById('ddayPreview').value = msg;
+    }
+
+    // ── 💾 보관 데이터 백업 · 복원 (JSON 파일 / 구글 시트) ──────────────
+    const BACKUP_APP = 'haneul-quote';
+    const BACKUP_ITEMS = [
+      { key: 'haneul_quotes_v1', label: '견적서 보관', cloud: 'hall:quotes' },
+      { key: 'haneul_cancelled_quotes_v1', label: '취소된 견적', cloud: 'hall:cancelled_quotes' },
+      { key: 'haneul_contracts_v1', label: '계약서 보관', cloud: 'hall:contracts' },
+      { key: 'haneul_cancelled_contracts_v1', label: '취소된 행사', cloud: 'hall:cancelled_contracts' },
+      { key: 'haneul_deposit_v1', label: '예약금 입금 내역', cloud: 'hall:deposit' },
+      { key: 'haneul_tasting_v1', label: '시식 일정표', cloud: 'hall:tasting' }
+    ];
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function backupStamp() {
+      const d = new Date();
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes());
+    }
+    function backupRead(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw === null ? null : JSON.parse(raw);
+      } catch (e) { return null; }
+    }
+    function backupCount(v) {
+      if (Array.isArray(v)) return v.length;
+      if (v && typeof v === 'object') return Object.keys(v).length;
+      return (v === null || v === undefined) ? 0 : 1;
+    }
+    function backupSummaryLine(data) {
+      const src = data || null;
+      const parts = [];
+      BACKUP_ITEMS.forEach(it => {
+        if (src) {
+          if (!Object.prototype.hasOwnProperty.call(src, it.key)) return;
+          parts.push(it.label + ' ' + backupCount(src[it.key]) + '건');
+        } else {
+          const v = backupRead(it.key);
+          if (v === null) return;
+          parts.push(it.label + ' ' + backupCount(v) + '건');
+        }
+      });
+      return parts.length ? parts.join(' · ') : '저장된 항목 없음';
+    }
+    function backupPayload() {
+      const data = {};
+      BACKUP_ITEMS.forEach(it => {
+        const v = backupRead(it.key);
+        if (v !== null) data[it.key] = v;
+      });
+      return {
+        app: BACKUP_APP, version: 1,
+        label: '하늘정원더파티 예약실 보관 데이터',
+        exportedAt: new Date().toISOString(), data: data
+      };
+    }
+    function backupDownload(payload, filename) {
+      try {
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        return true;
+      } catch (e) {
+        showToast('백업 파일을 만들지 못했습니다. 이 기기의 저장 공간을 확인해 주세요.');
+        return false;
+      }
+    }
+    function backupExport(silent) {
+      const p = backupPayload();
+      const ok = backupDownload(p, '하늘정원더파티_예약실_백업_' + backupStamp() + '.json');
+      if (ok && !silent) showToast('백업 파일을 내려받았습니다. (' + backupSummaryLine() + ')');
+      return ok;
+    }
+    function backupApply(data) {
+      let n = 0;
+      BACKUP_ITEMS.forEach(it => {
+        if (!Object.prototype.hasOwnProperty.call(data, it.key)) return;
+        try { localStorage.setItem(it.key, JSON.stringify(data[it.key])); n++; } catch (e) {}
+      });
+      return n;
+    }
+    function backupImportText(text) {
+      let parsed = null;
+      try { parsed = JSON.parse(text); } catch (e) {
+        showToast('백업 파일을 읽지 못했습니다. (JSON 형식이 아닙니다)');
+        return;
+      }
+      const data = (parsed && parsed.data) ? parsed.data : parsed;
+      const known = data && typeof data === 'object' && Object.keys(data).some(k => BACKUP_ITEMS.some(it => it.key === k));
+      if (!known) {
+        const other = parsed && parsed.app && parsed.app !== BACKUP_APP;
+        showToast(other ? '출장 케이터링 백업 파일입니다. 케이터링 화면의 💾 백업에서 복원해 주세요.' : '하늘정원더파티 예약실 백업 파일이 아닙니다.');
+        return;
+      }
+      const summary = backupSummaryLine(data);
+      if (!confirm('백업 파일 내용으로 이 기기의 보관 데이터를 바꿉니다.\n\n· 복원할 내용 : ' + summary + '\n· 지금 이 기기 데이터는 먼저 「복원 전 자동 백업」 파일로 내려받아 둡니다.\n\n계속할까요?')) return;
+      backupExport(true);
+      const n = backupApply(data);
+      alert('복원했습니다. (' + n + '개 항목)\n확인을 누르면 화면을 새로 고칩니다.\n\n※ 예약 장부는 구글 시트가 원본이라 그대로입니다.');
+      location.reload();
+    }
+    function backupStatText() {
+      const el = document.getElementById('backupStat');
+      if (el) el.innerHTML = '이 기기에 저장된 내용<br /><b class="text-slate-800">' + esc(backupSummaryLine()) + '</b>';
+    }
+    function openBackupModal() {
+      backupStatText();
+      const m = document.getElementById('backupModal');
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeBackupModal() {
+      const m = document.getElementById('backupModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    let backupBusy = false;
+    async function backupCloudSave() {
+      if (!SHEET_API_URL) { showToast('구글 시트 연결 주소가 없습니다.'); return; }
+      if (backupBusy) return;
+      backupBusy = true;
+      const btn = document.getElementById('backupCloudSaveBtn');
+      const label = btn ? btn.textContent : '';
+      if (btn) { btn.textContent = '☁️ 올리는 중…'; btn.disabled = true; }
+      try {
+        const items = {};
+        BACKUP_ITEMS.forEach(it => {
+          const v = backupRead(it.key);
+          if (v !== null) items[it.cloud] = v;
+        });
+        const res = await sheetPost('saveArchive', { items: items });
+        if (!res || !res.ok) throw new Error((res && res.error) || '시트 응답 오류');
+        showToast('구글 시트에 백업했습니다. (' + backupSummaryLine() + ')');
+      } catch (e) {
+        showToast('시트 백업 실패: ' + (e && e.message ? e.message : e));
+      } finally {
+        backupBusy = false;
+        if (btn) { btn.textContent = label; btn.disabled = false; }
+      }
+    }
+
+    async function backupCloudLoad() {
+      if (!SHEET_API_URL) { showToast('구글 시트 연결 주소가 없습니다.'); return; }
+      if (backupBusy) return;
+      backupBusy = true;
+      const btn = document.getElementById('backupCloudLoadBtn');
+      const label = btn ? btn.textContent : '';
+      if (btn) { btn.textContent = '☁️ 가져오는 중…'; btn.disabled = true; }
+      try {
+        const res = await fetch(SHEET_API_URL + '?action=archive&t=' + Date.now(), { redirect: 'follow', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (!json || !json.ok) throw new Error((json && json.error) || '시트 응답 오류');
+        const archive = json.archive || {};
+        const data = {};
+        BACKUP_ITEMS.forEach(it => {
+          if (Object.prototype.hasOwnProperty.call(archive, it.cloud)) data[it.key] = archive[it.cloud];
+        });
+        if (!Object.keys(data).length) {
+          showToast('구글 시트에 저장된 백업이 없습니다. 먼저 「시트에 올리기」를 눌러 주세요.');
+          return;
+        }
+        const savedAt = json.savedAt ? (' (' + json.savedAt + ' 저장)') : '';
+        if (!confirm('구글 시트에 저장된 백업' + savedAt + '으로 이 기기 데이터를 바꿉니다.\n\n· 가져올 내용 : ' + backupSummaryLine(data) + '\n· 지금 이 기기 데이터는 먼저 「복원 전 자동 백업」 파일로 내려받아 둡니다.\n\n계속할까요?')) return;
+        backupExport(true);
+        const n = backupApply(data);
+        alert('구글 시트 백업을 가져왔습니다. (' + n + '개 항목)\n확인을 누르면 화면을 새로 고칩니다.');
+        location.reload();
+      } catch (e) {
+        showToast('시트 백업을 가져오지 못했습니다: ' + (e && e.message ? e.message : e));
+      } finally {
+        backupBusy = false;
+        if (btn) { btn.textContent = label; btn.disabled = false; }
+      }
+    }
+
+    // ── 📩 무응답 리마인드 멘트 ────────────────────────────────────────
+    function dateAfter(iso, days) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+      if (!m) return '';
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days);
+      return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+    }
+    function daysBetween(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+      if (!m) return null;
+      const then = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      return Math.round((t0 - then) / 86400000);
+    }
+    function reminderValidityBlock(sentAt) {
+      const expiry = dateAfter(sentAt, 14);
+      const passed = daysBetween(sentAt);
+      let line = '· 견적 유효기간 : 발송일로부터 14일' + (expiry ? ' (' + expiry + '까지)' : '');
+      let note = '';
+      if (expiry && passed !== null && passed > 14) {
+        line = '· 견적 유효기간 : 발송일로부터 14일 (기간이 지났습니다 — 단가·홀 상황을 다시 확인해 드립니다)';
+        note = '';
+      } else if (passed !== null && passed >= 10) {
+        note = '\n· 유효기간이 며칠 남지 않아, 날짜를 잡아 두시려면 미리 말씀 주시는 편이 좋습니다.';
+      }
+      return line + note;
+    }
+    function quoteReminderTexts(o) {
+      const customer = (o.customer || '').trim() || '고객';
+      const dateText = (o.dateText || '').trim() || '예정 일정';
+      const slot = (o.slot || '').trim();
+      const hall = (o.hall || '').trim();
+      const guests = String(o.guests || '').trim();
+      const total = Number(o.total) || 0;
+      const when = slot ? (dateText + ' ' + slot) : dateText;
+      const lines = [];
+      lines.push(customer + '님, 안녕하세요!');
+      lines.push('하늘정원더파티 중랑점 예약실 곽혜영입니다. 😊');
+      lines.push('');
+      lines.push('지난번 보내드린 [' + when + (hall ? ' / ' + hall : '') + '] 견적서를 잘 받아 보셨는지요?');
+      lines.push('비교해 보시느라 바쁘실 것 같아, 놓치신 부분이 없도록 다시 한 번 인사드립니다.');
+      lines.push('');
+      lines.push('■ 보내드린 견적 요약');
+      lines.push('· 행사 일정 : ' + when);
+      if (hall) lines.push('· 단독홀 : ' + hall);
+      if (guests) lines.push('· 예상 인원 : ' + guests + '명');
+      if (total > 0) lines.push('· 견적 금액 : ' + money(total) + '원 (VAT 포함)');
+      lines.push('');
+      lines.push('■ 함께 안내드립니다');
+      lines.push('· 공간 확인 : 원하시는 평일 낮 시간에 홀을 직접 둘러보실 수 있습니다. 사진보다 실제 홀이 훨씬 넓고 밝습니다.');
+      lines.push('· 시식 안내 : 행사를 정하시기 전에 대표 메뉴 시식을 안내해 드립니다. 원하시는 날짜를 말씀 주시면 준비하겠습니다.');
+      lines.push(reminderValidityBlock(o.sentAt));
+      lines.push('');
+      lines.push('다른 업체와 비교해 보시는 중이라면 편하게 여쭤보셔도 됩니다.');
+      lines.push('날짜만 먼저 정해 주시면 그 시간대는 「가예약」으로 잡아 두겠습니다.');
+      lines.push('');
+      lines.push('편하실 때 답장 주세요.');
+      lines.push('☎ 상담 곽혜영 · 02-978-6677');
+      lines.push('하늘정원더파티 중랑점 · 먹골역 도보 5분 · 서울 중랑구 숙선옹주로 6-9 묵동자이 101동 지하 1층');
+      return lines.join('\n');
+    }
+    function copyQuoteReminder(id) {
+      const c = savedQuotes.find(x => x.id === id);
+      if (!c) return;
+      const text = quoteReminderTexts({
+        customer: c.customerName, dateText: c.eventDateText, slot: c.slot, hall: c.hallName,
+        guests: (Number(c.adultCount) || 0) + (Number(c.childCount) || 0),
+        total: c.finalTotal, sentAt: c.savedAt
+      });
+      copyText(text, '무응답 리마인드 멘트가 복사되었습니다. 카톡에 붙여 보내세요.');
     }
 
     // ── 📊 리뷰·브리핑 렌더링 ─────────────────────────────────────
@@ -3649,6 +4014,7 @@ ${discountBlock}
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-qt-contract="${c.id}" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">📄 계약서로 가져오기</button>
             <button type="button" data-qt-load="${c.id}" class="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-50">✏️ 불러오기/수정</button>
+            <button type="button" data-qt-remind="${c.id}" class="rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-50">📩 무응답 리마인드</button>
             <button type="button" data-qt-del="${c.id}" class="rounded-lg px-2.5 py-1.5 text-xs text-slate-400 hover:bg-rose-50 hover:text-rose-600">삭제</button>
             <button type="button" data-qt-cancel="${c.id}" class="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50">❌ 견적 취소</button>
           </div>
@@ -4494,6 +4860,8 @@ ${discountBlock}
       if (contractBtn) { openContractFromSavedQuote(contractBtn.dataset.qtContract); return; }
       const loadBtn = e.target.closest('button[data-qt-load]');
       if (loadBtn) { loadQuoteForEdit(loadBtn.dataset.qtLoad); return; }
+      const remindBtn = e.target.closest('button[data-qt-remind]');
+      if (remindBtn) { copyQuoteReminder(remindBtn.dataset.qtRemind); return; }
       const cancelBtn = e.target.closest('button[data-qt-cancel]');
       if (cancelBtn) { openQuoteCancelModal(cancelBtn.dataset.qtCancel); return; }
       const delBtn = e.target.closest('button[data-qt-del]');
@@ -4756,14 +5124,46 @@ ${discountBlock}
       renderDdayMessage();
     });
 
-    ['ddayCustomer', 'ddayDateText', 'ddayHall', 'ddayGuests'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderDdayMessage);
-      document.getElementById(id).addEventListener('change', renderDdayMessage);
+    ['ddayCustomer', 'ddayDateText', 'ddayHall', 'ddayGuests', 'ddayTotal', 'ddayCarryEtc'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', renderDdayMessage);
+      el.addEventListener('change', renderDdayMessage);
+    });
+    ['ddayType', 'ddaySettle'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', renderDdayMessage);
+    });
+    document.querySelectorAll('#ddayCarryGroup input[type="checkbox"]').forEach(el => {
+      el.addEventListener('change', renderDdayMessage);
     });
 
     document.getElementById('copyDdayBtn').addEventListener('click', () => {
       copyText(document.getElementById('ddayPreview').value, 'D-day 안내 카톡이 복사되었습니다!');
     });
+
+    // ── 💾 백업 모달 이벤트 ───────────────────────────────────────
+    document.getElementById('backupOpenBtn').addEventListener('click', openBackupModal);
+    document.getElementById('backupModalClose').addEventListener('click', closeBackupModal);
+    document.getElementById('backupModal').addEventListener('click', e => {
+      if (e.target && e.target.id === 'backupModal') closeBackupModal();
+    });
+    document.getElementById('backupExportBtn').addEventListener('click', () => backupExport(false));
+    document.getElementById('backupImportBtn').addEventListener('click', () => {
+      const input = document.getElementById('backupFileInput');
+      if (input) { input.value = ''; input.click(); }
+    });
+    document.getElementById('backupFileInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => backupImportText(String(reader.result || ''));
+      reader.onerror = () => showToast('백업 파일을 읽지 못했습니다.');
+      reader.readAsText(file);
+      closeBackupModal();
+    });
+    document.getElementById('backupCloudSaveBtn').addEventListener('click', backupCloudSave);
+    document.getElementById('backupCloudLoadBtn').addEventListener('click', backupCloudLoad);
 
     document.getElementById('refreshBtn').addEventListener('click', () => pullFromSheet(false));
 

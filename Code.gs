@@ -3,6 +3,11 @@
  * 사용법: 배포 -> 새 배포 -> 웹 앱 / 실행: 나 / 액세스: 모든 사용자
  * 배포 주소(/exec)를 index.html 의 SHEET_API_URL 에 넣으면 공유 장부가 됩니다.
  *
+ * 2026-12-10 추가: 웹앱의 보관 폴더·메뉴판 백업용 「보관함_백업」 탭
+ *   - GET  ?action=archive → 저장된 백업 전체 {ok, archive:{키:값}, savedAt}
+ *   - POST {action:'saveArchive', items:{키:값,...}} → 보낸 키만 덮어쓰기(다른 키 보존)
+ *   - 셀 한도(5만 자) 때문에 4만 자씩 '키#1','키#2' 로 나눠 저장하고 읽을 때 합친다
+ *
  * 2026-12-08 추가: 계약서·주간 행사표용 '예상인원' · '서비스·추가사항' 열(15·16번째) 추가
  *   - 기존 14열 데이터는 그대로 두고 머리글만 넓혀 쓰므로 안전하다
  *
@@ -13,6 +18,11 @@
  */
 var SHEET_NAME = '예약장부';
 var HEADERS = ['관리ID', '등록일시', '행사날짜', '시간(부)', '단독홀', '행사종류', '고객명', '연락처', '보증인원', '상차림', '상태', '메모', '최종견적(원)', '수정일시', '예상인원', '서비스·추가사항'];
+
+var ARCHIVE_SHEET = '보관함_백업';
+var ARCHIVE_HEADERS = ['키', '내용', '수정일시'];
+var ARCHIVE_CHUNK = 40000;   // 셀 한도(50,000자) 안쪽으로 나눠 저장
+var ARCHIVE_MAX = 900000;    // 한 번에 받는 백업 총 길이 상한
 
 var BRIEFING_SHEET = '브리핑';
 var BRIEFING_HEADERS = ['섹션', '내용', '수정일시'];
@@ -52,6 +62,91 @@ function briefingSheet_() {
 
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ── 보관함 백업 (보관 폴더·메뉴판 JSON) ────────────────────────────
+function archiveSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(ARCHIVE_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(ARCHIVE_SHEET);
+    sh.getRange(1, 1, 1, ARCHIVE_HEADERS.length).setValues([ARCHIVE_HEADERS]);
+    sh.setFrozenRows(1);
+  } else if (String(sh.getRange(1, 1).getValue()) !== ARCHIVE_HEADERS[0]) {
+    sh.getRange(1, 1, 1, ARCHIVE_HEADERS.length).setValues([ARCHIVE_HEADERS]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function archiveRead_() {
+  var sh = archiveSheet_();
+  var last = sh.getLastRow();
+  var out = {};
+  var latest = '';
+  if (last < 2) return { archive: out, savedAt: latest };
+  var data = sh.getRange(2, 1, last - 1, ARCHIVE_HEADERS.length).getValues();
+  var chunks = {};
+  for (var i = 0; i < data.length; i++) {
+    var rawKey = String(data[i][0] || '').trim();
+    if (!rawKey) continue;
+    var m = /^(.*)#(\d+)$/.exec(rawKey);
+    var base = m ? m[1] : rawKey;
+    var order = m ? Number(m[2]) : 1;
+    if (!chunks[base]) chunks[base] = {};
+    chunks[base][order] = String(data[i][1] || '');
+    var ts = fmtTs_(data[i][2]);
+    if (ts && ts > latest) latest = ts;
+  }
+  for (var key in chunks) {
+    if (!Object.prototype.hasOwnProperty.call(chunks, key)) continue;
+    var orders = Object.keys(chunks[key]).map(Number).sort(function (a, b) { return a - b; });
+    var parts = [];
+    for (var k = 0; k < orders.length; k++) parts.push(chunks[key][orders[k]]);
+    try {
+      out[key] = JSON.parse(parts.join(''));
+    } catch (e) {
+      out[key] = null;
+    }
+  }
+  return { archive: out, savedAt: latest };
+}
+
+function saveArchive_(items) {
+  var sh = archiveSheet_();
+  var now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  var keep = {};
+  var rows = [];
+  var total = 0;
+  for (var key in items) {
+    if (!Object.prototype.hasOwnProperty.call(items, key)) continue;
+    var name = String(key).trim();
+    if (!name) continue;
+    var json = JSON.stringify(items[key]);
+    total += json.length;
+    if (total > ARCHIVE_MAX) throw new Error('archive too large (' + total + '자)');
+    keep[name] = true;
+    var n = Math.max(1, Math.ceil(json.length / ARCHIVE_CHUNK));
+    for (var c = 0; c < n; c++) {
+      rows.push([n > 1 ? (name + '#' + (c + 1)) : name, json.substr(c * ARCHIVE_CHUNK, ARCHIVE_CHUNK), now]);
+    }
+  }
+  var last = sh.getLastRow();
+  var kept = [];
+  if (last >= 2) {
+    var old = sh.getRange(2, 1, last - 1, ARCHIVE_HEADERS.length).getValues();
+    for (var i = 0; i < old.length; i++) {
+      var rk = String(old[i][0] || '').trim();
+      if (!rk) continue;
+      var base = rk.replace(/#\d+$/, '');
+      if (keep[base]) continue;
+      kept.push([old[i][0], old[i][1], old[i][2]]);
+    }
+    sh.getRange(2, 1, last - 1, ARCHIVE_HEADERS.length).clearContent();
+  }
+  var all = kept.concat(rows);
+  if (all.length) sh.getRange(2, 1, all.length, ARCHIVE_HEADERS.length).setValues(all);
+  return { keys: Object.keys(keep), savedAt: now };
 }
 
 function fmt_(v) {
@@ -156,6 +251,10 @@ function doGet(e) {
       var brief = readBriefing_();
       return out_({ ok: true, briefing: brief.sections, savedAt: brief.savedAt, serverTime: new Date().toISOString() });
     }
+    if (String(params.action || '') === 'archive') {
+      var arch = archiveRead_();
+      return out_({ ok: true, archive: arch.archive, savedAt: arch.savedAt, serverTime: new Date().toISOString() });
+    }
     return out_({ ok: true, bookings: rows_(sheet_()), serverTime: new Date().toISOString() });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
@@ -171,6 +270,10 @@ function doPost(e) {
     if (action === 'saveBriefing') {
       var savedAt = saveBriefing_(body.section, body.data);
       return out_({ ok: true, section: String(body.section || ''), savedAt: savedAt });
+    }
+    if (action === 'saveArchive') {
+      var archSaved = saveArchive_(body.items || {});
+      return out_({ ok: true, keys: archSaved.keys, savedAt: archSaved.savedAt });
     }
     var sh = sheet_();
     if (action === 'delete') del_(sh, String(body.id || ''));

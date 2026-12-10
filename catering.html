@@ -133,6 +133,27 @@
 <body class="min-h-screen bg-slate-50 text-slate-900">
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
 
+  <!-- ── 💾 보관 데이터 백업 · 복원 ── -->
+  <div id="backupModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-slate-900">💾 보관 데이터 백업</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-500">출장 메뉴판·견적서·계약서·취소 폴더는 이 기기(브라우저)에만 저장됩니다. 기기를 바꾸거나 인터넷 기록을 지우면 사라지니, 그 전에 백업해 두세요.</p>
+        </div>
+        <button id="backupModalClose" type="button" class="rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
+      </div>
+      <div id="backupStat" class="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600">불러오는 중…</div>
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <button id="backupExportBtn" type="button" class="rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-semibold text-white hover:bg-slate-800">💾 파일로 내보내기</button>
+        <button id="backupImportBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">📂 파일에서 복원</button>
+        <button id="backupCloudSaveBtn" type="button" class="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">☁️ 구글 시트에 올리기</button>
+        <button id="backupCloudLoadBtn" type="button" class="rounded-xl border border-emerald-300 bg-white px-3 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">☁️ 시트에서 가져오기</button>
+      </div>
+      <p class="mt-2 text-[11px] leading-relaxed text-slate-400">시트 백업은 예약 장부와 같은 구글 시트의 「보관함_백업」 탭에 저장되어, 폰과 예약실 PC 어디서든 같은 메뉴판·보관 폴더를 되살릴 수 있습니다.</p>
+    </div>
+  </div>
+  <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
   <header class="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
       <div class="flex items-center gap-2.5">
@@ -142,7 +163,10 @@
           <p class="text-xs text-slate-500">견적 → 계약 → 영수증 → 출장일정 (VAT 포함)</p>
         </div>
       </div>
-      <a href="./index.html" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">🏠 홀 예약실</a>
+      <div class="flex items-center gap-1.5">
+        <a href="./index.html" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">🏠 홀 예약실</a>
+        <button id="backupOpenBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">💾 백업</button>
+      </div>
       <nav class="order-3 grid w-full grid-cols-5 gap-1 rounded-xl bg-slate-100 p-1 sm:order-none sm:flex sm:w-auto sm:flex-wrap sm:items-center" aria-label="케이터링 탭">
         <button type="button" data-tab="quote" class="ct-tab truncate rounded-lg bg-white px-1.5 py-1.5 text-[11px] font-semibold text-slate-900 shadow-sm sm:px-2.5 sm:text-xs"><span class="sm:hidden">1.견적</span><span class="hidden sm:inline">1. 10초 견적서</span></button>
         <button type="button" data-tab="contract" class="ct-tab truncate rounded-lg px-1.5 py-1.5 text-[11px] font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">2.계약</span><span class="hidden sm:inline">2. 계약서</span></button>
@@ -1345,6 +1369,239 @@
       renderMenuGrid(); renderMenuDetail(); recalcQuote();
     }
 
+    // ── 💾 보관 데이터 백업 · 복원 (JSON 파일 / 구글 시트) ──────────────
+    const BACKUP_APP = 'haneul-quote-catering';
+    const BACKUP_ITEMS = [
+      { key: MENU_KEY, label: '출장 메뉴판', cloud: 'ct:menus' },
+      { key: QUOTE_KEY, label: '견적서 보관', cloud: 'ct:quotes' },
+      { key: CQ_KEY, label: '취소된 견적', cloud: 'ct:cancelled_quotes' },
+      { key: CT_KEY, label: '계약서 보관', cloud: 'ct:contracts' },
+      { key: CX_KEY, label: '취소된 행사', cloud: 'ct:cancelled_contracts' },
+      { key: RC_KEY, label: '영수증 보관', cloud: 'ct:receipts' }
+    ];
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function backupStamp() {
+      const d = new Date();
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes());
+    }
+    function backupRead(key) { return loadJSON(key, null); }
+    function backupCount(v) {
+      if (Array.isArray(v)) return v.length;
+      if (v && typeof v === 'object') return Object.keys(v).length;
+      return (v === null || v === undefined) ? 0 : 1;
+    }
+    function backupSummaryLine(data) {
+      const parts = [];
+      BACKUP_ITEMS.forEach((it) => {
+        if (data) {
+          if (!Object.prototype.hasOwnProperty.call(data, it.key)) return;
+          parts.push(it.label + ' ' + backupCount(data[it.key]) + '건');
+        } else {
+          const v = backupRead(it.key);
+          if (v === null) return;
+          parts.push(it.label + ' ' + backupCount(v) + '건');
+        }
+      });
+      return parts.length ? parts.join(' · ') : '저장된 항목 없음';
+    }
+    function backupPayload() {
+      const data = {};
+      BACKUP_ITEMS.forEach((it) => {
+        const v = backupRead(it.key);
+        if (v !== null) data[it.key] = v;
+      });
+      return {
+        app: BACKUP_APP, version: 1,
+        label: '하늘정원더파티 출장 케이터링 보관 데이터',
+        exportedAt: new Date().toISOString(), data: data
+      };
+    }
+    function backupDownload(payload, filename) {
+      try {
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        return true;
+      } catch (e) {
+        toast('백업 파일을 만들지 못했습니다. 이 기기의 저장 공간을 확인해 주세요.');
+        return false;
+      }
+    }
+    function backupExport(silent) {
+      const ok = backupDownload(backupPayload(), '하늘정원더파티_출장케이터링_백업_' + backupStamp() + '.json');
+      if (ok && !silent) toast('백업 파일을 내려받았습니다. (' + backupSummaryLine() + ')');
+      return ok;
+    }
+    function backupApply(data) {
+      let n = 0;
+      BACKUP_ITEMS.forEach((it) => {
+        if (!Object.prototype.hasOwnProperty.call(data, it.key)) return;
+        try { localStorage.setItem(it.key, JSON.stringify(data[it.key])); n++; } catch (e) {}
+      });
+      return n;
+    }
+    function backupImportText(text) {
+      let parsed = null;
+      try { parsed = JSON.parse(text); } catch (e) {
+        toast('백업 파일을 읽지 못했습니다. (JSON 형식이 아닙니다)');
+        return;
+      }
+      const data = (parsed && parsed.data) ? parsed.data : parsed;
+      const known = data && typeof data === 'object' && Object.keys(data).some((k) => BACKUP_ITEMS.some((it) => it.key === k));
+      if (!known) {
+        const other = parsed && parsed.app && parsed.app !== BACKUP_APP;
+        toast(other ? '홀 예약실 백업 파일입니다. 예약실 화면의 💾 백업에서 복원해 주세요.' : '하늘정원더파티 출장 케이터링 백업 파일이 아닙니다.');
+        return;
+      }
+      if (!confirm('백업 파일 내용으로 이 기기의 보관 데이터를 바꿉니다.\n\n· 복원할 내용 : ' + backupSummaryLine(data) + '\n· 지금 이 기기 데이터는 먼저 「복원 전 자동 백업」 파일로 내려받아 둡니다.\n\n계속할까요?')) return;
+      backupExport(true);
+      const n = backupApply(data);
+      alert('복원했습니다. (' + n + '개 항목)\n확인을 누르면 화면을 새로 고칩니다.');
+      location.reload();
+    }
+    function backupStatText() {
+      $('backupStat').innerHTML = '이 기기에 저장된 내용<br /><b class="text-slate-800">' + esc(backupSummaryLine()) + '</b>';
+    }
+    function openBackupModal() {
+      backupStatText();
+      $('backupModal').classList.remove('hidden');
+      $('backupModal').classList.add('flex');
+    }
+    function closeBackupModal() {
+      $('backupModal').classList.add('hidden');
+      $('backupModal').classList.remove('flex');
+    }
+
+    let backupBusy = false;
+    async function backupCloudSave() {
+      if (backupBusy) return;
+      backupBusy = true;
+      const btn = $('backupCloudSaveBtn');
+      const label = btn.textContent;
+      btn.textContent = '☁️ 올리는 중…'; btn.disabled = true;
+      try {
+        const items = {};
+        BACKUP_ITEMS.forEach((it) => {
+          const v = backupRead(it.key);
+          if (v !== null) items[it.cloud] = v;
+        });
+        const res = await sheetPost('saveArchive', { items: items });
+        if (!res || !res.ok) throw new Error((res && res.error) || '시트 응답 오류');
+        toast('구글 시트에 백업했습니다. (' + backupSummaryLine() + ')');
+      } catch (e) {
+        toast('시트 백업 실패: ' + (e && e.message ? e.message : e));
+      } finally {
+        backupBusy = false; btn.textContent = label; btn.disabled = false;
+      }
+    }
+
+    async function backupCloudLoad() {
+      if (backupBusy) return;
+      backupBusy = true;
+      const btn = $('backupCloudLoadBtn');
+      const label = btn.textContent;
+      btn.textContent = '☁️ 가져오는 중…'; btn.disabled = true;
+      try {
+        const res = await fetch(SHEET_API_URL + '?action=archive&t=' + Date.now(), { redirect: 'follow', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (!json || !json.ok) throw new Error((json && json.error) || '시트 응답 오류');
+        const archive = json.archive || {};
+        const data = {};
+        BACKUP_ITEMS.forEach((it) => {
+          if (Object.prototype.hasOwnProperty.call(archive, it.cloud)) data[it.key] = archive[it.cloud];
+        });
+        if (!Object.keys(data).length) {
+          toast('구글 시트에 저장된 백업이 없습니다. 먼저 「시트에 올리기」를 눌러 주세요.');
+          return;
+        }
+        const savedAt = json.savedAt ? (' (' + json.savedAt + ' 저장)') : '';
+        if (!confirm('구글 시트에 저장된 백업' + savedAt + '으로 이 기기 데이터를 바꿉니다.\n\n· 가져올 내용 : ' + backupSummaryLine(data) + '\n· 지금 이 기기 데이터는 먼저 「복원 전 자동 백업」 파일로 내려받아 둡니다.\n\n계속할까요?')) return;
+        backupExport(true);
+        const n = backupApply(data);
+        alert('구글 시트 백업을 가져왔습니다. (' + n + '개 항목)\n확인을 누르면 화면을 새로 고칩니다.');
+        location.reload();
+      } catch (e) {
+        toast('시트 백업을 가져오지 못했습니다: ' + (e && e.message ? e.message : e));
+      } finally {
+        backupBusy = false; btn.textContent = label; btn.disabled = false;
+      }
+    }
+
+    // ── 📩 무응답 리마인드 멘트 ────────────────────────────────────────
+    function dateAfter(iso, days) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+      if (!m) return '';
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days);
+      return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+    }
+    function daysBetween(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+      if (!m) return null;
+      const then = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      return Math.round((t0 - then) / 86400000);
+    }
+    function reminderValidityBlock(sentAt) {
+      const expiry = dateAfter(sentAt, 14);
+      const passed = daysBetween(sentAt);
+      let line = '· 견적 유효기간 : 발송일로부터 14일' + (expiry ? ' (' + expiry + '까지)' : '');
+      let note = '';
+      if (expiry && passed !== null && passed > 14) {
+        line = '· 견적 유효기간 : 발송일로부터 14일 (기간이 지났습니다 — 단가·메뉴 상황을 다시 확인해 드립니다)';
+      } else if (passed !== null && passed >= 10) {
+        note = '\n· 유효기간이 며칠 남지 않아, 날짜를 잡아 두시려면 미리 말씀 주시는 편이 좋습니다.';
+      }
+      return line + note;
+    }
+    function cateringReminderText(q) {
+      const customer = String(q.customer || '').trim() || '고객';
+      const dateText = dateLabel(q.date) || '예정 일정';
+      const time = String(q.time || '').trim();
+      const place = String(q.place || '').trim();
+      const guests = String(q.guests || '').trim();
+      const total = Number(q.total) || 0;
+      const when = time ? (dateText + ' ' + time) : dateText;
+      const lines = [];
+      lines.push(customer + '님, 안녕하세요!');
+      lines.push('하늘정원더파티 출장 케이터링 담당 곽혜영입니다. 😊');
+      lines.push('');
+      lines.push('지난번 보내드린 [' + when + (place ? ' / ' + place : '') + '] 출장 견적서를 잘 받아 보셨는지요?');
+      lines.push('비교해 보시느라 바쁘실 것 같아, 놓치신 부분이 없도록 다시 한 번 인사드립니다.');
+      lines.push('');
+      lines.push('■ 보내드린 견적 요약');
+      lines.push('· 행사 일정 : ' + when);
+      if (place) lines.push('· 출장 장소 : ' + place);
+      if (q.menuName) lines.push('· 메뉴 구성 : ' + q.menuName);
+      if (guests) lines.push('· 예상 인원 : ' + guests + '명');
+      if (total > 0) lines.push('· 견적 금액 : ' + won(total) + ' (VAT 포함)');
+      lines.push('');
+      lines.push('■ 함께 안내드립니다');
+      lines.push('· 현장 확인 : 출장 장소의 주방·전기·엘리베이터 사정을 미리 확인하면 당일 진행이 한결 수월합니다. 방문 일정을 맞춰 드릴 수 있습니다.');
+      lines.push('· 시식 안내 : 대표 메뉴 시식을 안내해 드립니다. 원하시는 날짜를 말씀 주시면 준비하겠습니다.');
+      lines.push(reminderValidityBlock(q.savedAt));
+      lines.push('');
+      lines.push('다른 업체와 비교해 보시는 중이라면 편하게 여쭤보셔도 됩니다.');
+      lines.push('날짜만 먼저 정해 주시면 그 날짜는 가예약으로 잡아 두겠습니다.');
+      lines.push('');
+      lines.push('편하실 때 답장 주세요.');
+      lines.push('☎ 상담 곽혜영 · 02-978-6677');
+      lines.push('하늘정원더파티 출장 케이터링 · 서울 중랑구 숙선옹주로 6-9 묵동자이 101동 지하 1층');
+      return lines.join('\n');
+    }
+    function copyCateringReminder(id) {
+      const q = quotes.find((x) => x.id === id);
+      if (!q) return;
+      copyText(cateringReminderText(q), '무응답 리마인드 멘트가 복사되었습니다. 카톡에 붙여 보내세요.');
+    }
+
     function renderQuoteArchive() {
       const box = $('qArchiveList');
       if (!box) return;
@@ -1364,6 +1621,7 @@
         + '<button type="button" data-qt-load="' + esc(x.id) + '" class="rounded-lg border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">불러오기</button>'
         + '<button type="button" data-qt-ct="' + esc(x.id) + '" class="rounded-lg bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-slate-800">계약서로</button>'
         + '<button type="button" data-qt-del="' + esc(x.id) + '" class="rounded-lg px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 hover:bg-rose-50 hover:text-rose-600">삭제</button>'
++ '<button type="button" data-qt-remind="' + esc(x.id) + '" class="rounded-lg border border-sky-200 px-2 py-0.5 text-[10px] font-semibold text-sky-700 hover:bg-sky-50">📩 리마인드</button>'
         + '<button type="button" data-q-cancel="' + esc(x.id) + '" class="rounded-lg border border-rose-200 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-50">❌ 견적 취소</button>'
         + '</div></div>').join('');
       renderCanceledQuotes();
@@ -2199,11 +2457,31 @@
         applyQuoteToContract(false);
         toast('계약서로 넘겼습니다. 내용을 확인하고 저장하세요.');
       });
+      // 💾 백업 모달
+      $('backupOpenBtn').addEventListener('click', openBackupModal);
+      $('backupModalClose').addEventListener('click', closeBackupModal);
+      $('backupModal').addEventListener('click', (e) => { if (e.target && e.target.id === 'backupModal') closeBackupModal(); });
+      $('backupExportBtn').addEventListener('click', () => backupExport(false));
+      $('backupImportBtn').addEventListener('click', () => { const inp = $('backupFileInput'); if (inp) { inp.value = ''; inp.click(); } });
+      $('backupFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => backupImportText(String(reader.result || ''));
+        reader.onerror = () => toast('백업 파일을 읽지 못했습니다.');
+        reader.readAsText(file);
+        closeBackupModal();
+      });
+      $('backupCloudSaveBtn').addEventListener('click', backupCloudSave);
+      $('backupCloudLoadBtn').addEventListener('click', backupCloudLoad);
+
       $('qSearchInput').addEventListener('input', renderQuoteArchive);
       $('qArchiveList').addEventListener('click', (e) => {
         const load = e.target.closest('[data-qt-load]');
         const ct = e.target.closest('[data-qt-ct]');
         const del = e.target.closest('[data-qt-del]');
+        const remind = e.target.closest('[data-qt-remind]');
+        if (remind) { copyCateringReminder(remind.dataset.qtRemind); return; }
         if (load) { const q = quotes.find((x) => x.id === load.dataset.qtLoad); if (q) { applyQuoteToForm(q); toast('견적서를 불러왔습니다.'); } }
         if (ct) { const q = quotes.find((x) => x.id === ct.dataset.qtCt); if (q) { applyQuoteToForm(q); applyQuoteToContract(false); toast('보관된 견적서로 계약서를 채웠습니다.'); } }
         if (del) { if (confirm('이 견적서를 삭제할까요?')) { quotes = quotes.filter((x) => x.id !== del.dataset.qtDel); saveQuotes(); renderQuoteArchive(); toast('견적서를 삭제했습니다.'); } }
