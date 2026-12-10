@@ -845,27 +845,35 @@
       ok.classList.add('on');
       setTimeout(function(){ ok.classList.remove('on'); }, 2600);
     };
+    // 1) 즉시 복사(가장 넓게 동작하는 방식)
+    if(syncCopy()){ done(); return; }
+    // 2) 최신 클립보드 API
     if(navigator.clipboard && navigator.clipboard.writeText){
-      var timer = setTimeout(function(){ if(!settled){ settled = true; legacy(); } }, 1200);
+      var timer = setTimeout(function(){ if(!settled){ settled = true; showCopyBox(text); } }, 900);
       try{
         navigator.clipboard.writeText(text).then(function(){
           if(settled) return; settled = true; clearTimeout(timer); done();
         }, function(){
-          if(settled) return; settled = true; clearTimeout(timer); legacy();
+          if(settled) return; settled = true; clearTimeout(timer); showCopyBox(text);
         });
-      }catch(e){ clearTimeout(timer); if(!settled){ settled = true; legacy(); } }
-    }else{ settled = true; legacy(); }
-    function legacy(){
+      }catch(e){ clearTimeout(timer); if(!settled){ settled = true; showCopyBox(text); } }
+    }else{ showCopyBox(text); }
+
+    function syncCopy(){
       var ta = document.createElement('textarea');
       ta.value = text;
-      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
       document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
       var ok = false;
-      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      try{
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        ok = document.execCommand('copy');
+      }catch(e){ ok = false; }
       document.body.removeChild(ta);
-      if(ok){ done(); } else { showCopyBox(text); }
+      return ok;
     }
   });
   function showCopyBox(text){
