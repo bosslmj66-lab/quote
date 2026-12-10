@@ -131,6 +131,20 @@
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
+
+  <!-- ── 직원용 비밀번호 잠금 ─────────────────────────────── -->
+  <div id="pinLock" class="no-print fixed inset-0 z-[99999] items-center justify-center bg-slate-900/95 px-5" style="display:flex;">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
+      <div class="text-4xl leading-none">🔒</div>
+      <h1 class="mt-3 text-lg font-bold text-slate-900">하늘정원더파티 출장 케이터링</h1>
+      <p class="mt-1 text-xs text-slate-500">직원용 비밀번호를 입력해 주세요.</p>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"
+        class="mt-4 w-full rounded-xl border-2 border-slate-300 px-3 py-3 text-center text-2xl font-bold tracking-[0.6em] focus:border-emerald-500 focus:outline-none" />
+      <p id="pinError" class="mt-2 text-xs font-semibold text-rose-600" style="display:none;"></p>
+      <button id="pinBtn" type="button" class="mt-3 w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white active:scale-[0.99]">확인</button>
+      <p class="mt-3 text-[11px] leading-relaxed text-slate-400">손님용 안내 페이지는 <a href="promo.html" class="underline">여기</a>에서 열립니다.</p>
+    </div>
+  </div>
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
 
   <!-- ── 💾 보관 데이터 백업 · 복원 ── -->
@@ -868,6 +882,91 @@
 
     // ── 상수 ──────────────────────────────────────────────
     const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwMUgoEqKv0dVJNqXoBdA59Nn16CC3oPcFsLCOTNGJZGN9Y68w_VjmO-_RTI8K1aAdyQw/exec';
+
+    // ── 직원용 비밀번호 잠금 ─────────────────────────────────────
+    // 비밀번호는 코드에 넣지 않는다. 사용자가 입력한 번호를 그대로 서버(Apps Script)에
+    // token 으로 보내 확인하고, 맞을 때만 이 기기(localStorage)에 기억한다.
+    const PIN_STORAGE_KEY = 'haneul_pin_v1';
+    let ACCESS_PIN = (() => { try { return localStorage.getItem(PIN_STORAGE_KEY) || ''; } catch (e) { return ''; } })();
+    let pinChecking = false;
+
+    function savePin(pin) { ACCESS_PIN = pin; try { localStorage.setItem(PIN_STORAGE_KEY, pin); } catch (e) {} }
+    function clearPin() { ACCESS_PIN = ''; try { localStorage.removeItem(PIN_STORAGE_KEY); } catch (e) {} }
+
+    function apiUrl(params) {
+      const q = Object.assign({}, params || {});
+      if (ACCESS_PIN) q.token = ACCESS_PIN;
+      q.t = Date.now();
+      return SHEET_API_URL + '?' + Object.keys(q).map((k) => encodeURIComponent(k) + '=' + encodeURIComponent(q[k])).join('&');
+    }
+
+    function showPinLock(msg) {
+      const box = document.getElementById('pinLock');
+      if (!box) return;
+      box.style.display = 'flex';
+      const err = document.getElementById('pinError');
+      if (err) { err.textContent = msg || ''; err.style.display = msg ? 'block' : 'none'; }
+      const inp = document.getElementById('pinInput');
+      if (inp) { if (msg) inp.value = ''; setTimeout(() => { try { inp.focus(); } catch (e) {} }, 80); }
+    }
+
+    function hidePinLock() {
+      const box = document.getElementById('pinLock');
+      if (box) box.style.display = 'none';
+    }
+
+    function lockAgain(msg) {
+      clearPin();
+      const label = document.getElementById('lgSyncLabel');
+      if (label) label.textContent = '잠금 상태 · 비밀번호를 입력해 주세요';
+      showPinLock(msg || '비밀번호를 다시 입력해 주세요.');
+    }
+
+    async function checkPin(pin) {
+      try {
+        const res = await fetch(SHEET_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'auth', token: pin }),
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        return !!(data && data.ok);
+      } catch (e) { return null; }
+    }
+
+    async function submitPin() {
+      const inp = document.getElementById('pinInput');
+      const btn = document.getElementById('pinBtn');
+      const pin = String((inp && inp.value) || '').replace(/\D/g, '').slice(0, 4);
+      if (pin.length !== 4) { showPinLock('숫자 4자리를 입력해 주세요.'); return; }
+      if (pinChecking) return;
+      pinChecking = true;
+      if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+      const ok = await checkPin(pin);
+      pinChecking = false;
+      if (btn) { btn.disabled = false; btn.textContent = '확인'; }
+      if (ok === null) { showPinLock('연결에 실패했습니다. 잠시 후 다시 시도해 주세요.'); return; }
+      if (!ok) { showPinLock('비밀번호가 맞지 않습니다.'); return; }
+      savePin(pin);
+      hidePinLock();
+      pullLedger(true);
+    }
+
+    function startLock() {
+      const inp = document.getElementById('pinInput');
+      const btn = document.getElementById('pinBtn');
+      if (inp) {
+        inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 4); });
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitPin(); } });
+      }
+      if (btn) btn.addEventListener('click', submitPin);
+      if (!ACCESS_PIN) { showPinLock(''); return; }
+      hidePinLock();
+      pullLedger(true);
+      checkPin(ACCESS_PIN).then((ok) => { if (ok === false) lockAgain('비밀번호가 바뀌었습니다. 다시 입력해 주세요.'); });
+    }
     const MENU_KEY = 'hn_ct_menus_v1';
     const QUOTE_KEY = 'hn_ct_quotes_v1';
     const CT_KEY = 'hn_ct_contracts_v1';
@@ -1509,7 +1608,7 @@
       const label = btn.textContent;
       btn.textContent = '☁️ 가져오는 중…'; btn.disabled = true;
       try {
-        const res = await fetch(SHEET_API_URL + '?action=archive&t=' + Date.now(), { redirect: 'follow', cache: 'no-store' });
+        const res = await fetch(apiUrl({ action: 'archive' }), { redirect: 'follow', cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
         if (!json || !json.ok) throw new Error((json && json.error) || '시트 응답 오류');
@@ -2188,15 +2287,18 @@
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
       try {
+        if (!ACCESS_PIN) return { ok: false, error: 'unauthorized' };
         const res = await fetch(SHEET_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+          body: JSON.stringify(Object.assign({ action: action, token: ACCESS_PIN }, payload || {})),
           redirect: 'follow',
           signal: ctrl ? ctrl.signal : undefined
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        return await res.json();
+        const data = await res.json();
+        if (data && data.error === 'unauthorized') lockAgain('비밀번호를 다시 입력해 주세요.');
+        return data;
       } catch (err) {
         if (err && err.name === 'AbortError') throw new Error('응답 시간 초과');
         throw err;
@@ -2234,11 +2336,13 @@
     }
 
     async function pullLedger(quiet) {
+      if (!ACCESS_PIN) return;
       if ($('lgSyncLabel')) $('lgSyncLabel').textContent = '불러오는 중…';
       try {
-        const res = await fetch(SHEET_API_URL + '?t=' + Date.now(), { redirect: 'follow', cache: 'no-store' });
+        const res = await fetch(apiUrl(), { redirect: 'follow', cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+        if (data && data.error === 'unauthorized') { lockAgain('비밀번호를 다시 입력해 주세요.'); return; }
         if (!data.ok) throw new Error(data.error || '시트 응답 오류');
         const all = Array.isArray(data.bookings) ? data.bookings : [];
         ledger = all.filter((b) => b.hall === '출장' || String(b.type || '').indexOf('출장') >= 0);
@@ -2612,7 +2716,7 @@
       renderQuoteArchive(); renderCanceledQuotes(); renderContractArchive(); renderReceiptContractSelect();
       newContract();
       switchTab('quote');
-      pullLedger(true);
+      startLock();
     }
 
     // PDF 저장·공유용 다시 그리기 훅 (이 스크립트는 클로저 안이라 밖에서 함수를 못 본다)
