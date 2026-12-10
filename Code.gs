@@ -3,6 +3,12 @@
  * 사용법: 배포 -> 새 배포 -> 웹 앱 / 실행: 나 / 액세스: 모든 사용자
  * 배포 주소(/exec)를 index.html 의 SHEET_API_URL 에 넣으면 공유 장부가 됩니다.
  *
+ * 2026-12-11 추가: 직원용 비밀번호(token) 잠금
+ *   - 예약실·출장 케이터링 웹앱은 요청마다 token(직원 비밀번호)을 보내야 한다.
+ *   - token 이 없거나 틀리면 {ok:false, error:'unauthorized'} 만 돌려주고 시트는 읽지 않는다.
+ *   - 비교는 SHA-256(소금 + token) 해시로만 하므로 소스에 비밀번호 평문이 남지 않는다.
+ *   - 예외: 매일 브리핑을 넣는 외부 자동화의 saveBriefing 만 token 없이 허용(장부에는 접근 불가).
+ *
  * 2026-12-10 추가: 웹앱의 보관 폴더·메뉴판 백업용 「보관함_백업」 탭
  *   - GET  ?action=archive → 저장된 백업 전체 {ok, archive:{키:값}, savedAt}
  *   - POST {action:'saveArchive', items:{키:값,...}} → 보낸 키만 덮어쓰기(다른 키 보존)
@@ -27,6 +33,31 @@ var ARCHIVE_MAX = 900000;    // 한 번에 받는 백업 총 길이 상한
 var BRIEFING_SHEET = '브리핑';
 var BRIEFING_HEADERS = ['섹션', '내용', '수정일시'];
 var BRIEFING_SECTIONS = ['calendar', 'daily'];
+
+// ── 직원용 비밀번호(token) 잠금 ─────────────────────────────────
+// token 은 SHA-256(ACCESS_SALT + token) 로만 비교한다. 평문은 여기에 두지 않는다.
+var ACCESS_SALT = 'haneul-access-e970531fcf42';
+var ACCESS_HASH = '58d84d815187983f034a4608c728de147dcbab08868e9616adf934397edf04d3';
+
+function tokenOk_(t) {
+  try {
+    var v = String(t == null ? '' : t).trim();
+    if (!v) return false;
+    var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, ACCESS_SALT + v, Utilities.Charset.UTF_8);
+    var hex = '';
+    for (var i = 0; i < raw.length; i++) {
+      var b = (raw[i] + 256) % 256;
+      hex += (b < 16 ? '0' : '') + b.toString(16);
+    }
+    return hex === ACCESS_HASH;
+  } catch (e) {
+    return false;
+  }
+}
+
+function unauthorized_() {
+  return out_({ ok: false, error: 'unauthorized' });
+}
 
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -247,11 +278,17 @@ function readBriefing_() {
 function doGet(e) {
   try {
     var params = (e && e.parameter) || {};
-    if (String(params.action || '') === 'briefing') {
+    var action = String(params.action || '');
+    var token = params.token || '';
+    if (action === 'auth') {
+      return tokenOk_(token) ? out_({ ok: true, auth: true, serverTime: new Date().toISOString() }) : unauthorized_();
+    }
+    if (!tokenOk_(token)) return unauthorized_();
+    if (action === 'briefing') {
       var brief = readBriefing_();
       return out_({ ok: true, briefing: brief.sections, savedAt: brief.savedAt, serverTime: new Date().toISOString() });
     }
-    if (String(params.action || '') === 'archive') {
+    if (action === 'archive') {
       var arch = archiveRead_();
       return out_({ ok: true, archive: arch.archive, savedAt: arch.savedAt, serverTime: new Date().toISOString() });
     }
@@ -262,29 +299,37 @@ function doGet(e) {
 }
 
 function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
   try {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var action = String(body.action || '');
-    if (action === 'saveBriefing') {
-      var savedAt = saveBriefing_(body.section, body.data);
-      return out_({ ok: true, section: String(body.section || ''), savedAt: savedAt });
+    var token = body.token || ((e && e.parameter && e.parameter.token) || '');
+    if (action === 'auth') {
+      return tokenOk_(token) ? out_({ ok: true, auth: true, serverTime: new Date().toISOString() }) : unauthorized_();
     }
-    if (action === 'saveArchive') {
-      var archSaved = saveArchive_(body.items || {});
-      return out_({ ok: true, keys: archSaved.keys, savedAt: archSaved.savedAt });
+    // 매일 브리핑을 넣는 외부 자동화만 token 없이 허용(장부에는 접근하지 않는다)
+    if (action !== 'saveBriefing' && !tokenOk_(token)) return unauthorized_();
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      if (action === 'saveBriefing') {
+        var savedAt = saveBriefing_(body.section, body.data);
+        return out_({ ok: true, section: String(body.section || ''), savedAt: savedAt });
+      }
+      if (action === 'saveArchive') {
+        var archSaved = saveArchive_(body.items || {});
+        return out_({ ok: true, keys: archSaved.keys, savedAt: archSaved.savedAt });
+      }
+      var sh = sheet_();
+      if (action === 'delete') del_(sh, String(body.id || ''));
+      else if (action === 'sync') sync_(sh, body.bookings || []);
+      else if (action === 'upsert' && body.booking) up_(sh, body.booking);
+      else return out_({ ok: false, error: 'unknown action: ' + action });
+      return out_({ ok: true, bookings: rows_(sh), serverTime: new Date().toISOString() });
+    } finally {
+      lock.releaseLock();
     }
-    var sh = sheet_();
-    if (action === 'delete') del_(sh, String(body.id || ''));
-    else if (action === 'sync') sync_(sh, body.bookings || []);
-    else if (action === 'upsert' && body.booking) up_(sh, body.booking);
-    else return out_({ ok: false, error: 'unknown action: ' + action });
-    return out_({ ok: true, bookings: rows_(sh), serverTime: new Date().toISOString() });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
-  } finally {
-    lock.releaseLock();
   }
 }
 
