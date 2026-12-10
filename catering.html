@@ -19,6 +19,7 @@
     .fill-in.wide { width: 100%; }
     .menu-item { break-inside: avoid; }
     .stamp-mark { mix-blend-mode: multiply; }
+    .ct-time-text { display: none; }
 
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
@@ -45,6 +46,8 @@
       #printableReceipt { font-size: 11px !important; }
       input[type="date"] { -webkit-appearance: none; appearance: none; }
       input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator { display: none !important; }
+      #printableContract .ct-time-input { display: none !important; }
+      #printableContract .ct-time-text { display: inline !important; }
     }
     @media screen {
       #qMenuGrid { max-height: none; }
@@ -304,7 +307,7 @@
             <th class="border border-slate-400 bg-slate-50 px-2 py-1 text-left font-semibold align-top">제2조 (행사 및<br />장소 조건)</th>
             <td class="border border-slate-400 px-2 py-1.5">
               <p>① 행사명 및 유형 : <input id="ctEventName" type="text" placeholder="행사명" class="fill-in w-[46%]" /> / <input id="ctEventType" type="text" placeholder="행사 성격" class="fill-in w-[28%]" /></p>
-              <p class="mt-1">② 행사 일시 : <input id="ctDate2" type="date" class="fill-in" /> <input id="ctTime" type="time" class="fill-in" /></p>
+              <p class="mt-1">② 행사 일시 : <input id="ctDate2" type="date" class="fill-in" /> <input id="ctTime" type="time" class="fill-in ct-time-input" /><span id="ctTimeText" class="ct-time-text font-semibold"></span></p>
               <p class="mt-1">③ 출장 장소 : <input id="ctPlace" type="text" placeholder="도로명 주소 · 건물명 · 층" class="fill-in w-[72%]" /></p>
               <p class="mt-1">④ 현장 사전 점검 : <label class="whitespace-nowrap"><input id="ctChkElev" type="checkbox" class="mr-0.5 align-middle" />엘리베이터(화물·승객)</label> · 층수 <input id="ctFloor" type="text" placeholder="3" class="fill-in w-10 text-center" />층 · <label class="whitespace-nowrap"><input id="ctChkUnload" type="checkbox" class="mr-0.5 align-middle" />하역 구역</label> · <label class="whitespace-nowrap"><input id="ctChkParking" type="checkbox" class="mr-0.5 align-middle" />주차</label> <input id="ctParking" type="text" placeholder="5대" class="fill-in w-14 text-center" />대</p>
               <p class="mt-1 text-[10.5px] text-slate-600">현장 사전 점검 사항은 계약 전 협의하며, 협의된 내용을 아래에 적는다.<br /><textarea id="ctSiteNote" rows="1" class="mt-0.5 w-full resize-none border-0 border-b border-dotted border-slate-400 bg-transparent px-0.5 text-[11px] leading-snug focus:bg-amber-50 focus:outline-none" placeholder="예: 화물 엘리베이터 3층 정지, 1층 후문 하역, 지하주차 2시간 무료"></textarea></p>
@@ -1321,10 +1324,21 @@
       $('ctSourceLabel').textContent = '견적서에서 넘어왔습니다 (' + (q.customer || '고객') + ' · ' + (q.menuName || '메뉴 미선택') + ') · 계약서 안의 밑줄 친 칸은 직접 고칠 수 있습니다.';
       $('ctSheetNote').classList.add('hidden');
       recalcContract();
+      formatMoneyFields();
       if (!quiet) switchTab('contract');
     }
 
+    function formatMoneyFields() {
+      ['ctUnit', 'ctTravel', 'ctSetup', 'ctOtherFee', 'ctDeposit'].forEach((id) => {
+        const e = $(id); if (!e) return;
+        const n = num(id);
+        if (n) e.value = money(n);
+      });
+    }
+
     function recalcContract() {
+      const tHour = val('ctTime');
+      if ($('ctTimeText')) $('ctTimeText').textContent = tHour || '';
       const unit = num('ctUnit');
       const guests = Math.min(500, Math.max(0, Math.round(num('ctGuests'))));
       const food = unit * guests;
@@ -1417,7 +1431,7 @@
       $('ctSignDate').value = r.signDate || r.contractDate || todayISO();
       $('ctDeposit').value = r.deposit ? money(r.deposit) : '';
       recalcContract();
-      if (r.deposit) $('ctDeposit').value = r.deposit;
+      formatMoneyFields();
       $('ctSourceLabel').textContent = '보관된 계약서(' + (r.no || r.savedAt) + ')를 불러왔습니다 · ' + (r.place || '');
       $('ctSheetNote').classList.toggle('hidden', !r.sheetId);
       if (r.sheetId) $('ctSheetNote').textContent = '이미 출장장부에 등록된 계약서입니다. 다시 등록하면 같은 줄이 갱신됩니다.';
@@ -1853,7 +1867,7 @@
       });
 
       // 계약서
-      ['ctUnit', 'ctGuests', 'ctTravel', 'ctSetup', 'ctOtherFee', 'ctDeposit'].forEach((id) => { const e = $(id); if (e) e.addEventListener('input', recalcContract); });
+      ['ctUnit', 'ctGuests', 'ctTravel', 'ctSetup', 'ctOtherFee', 'ctDeposit', 'ctTime'].forEach((id) => { const e = $(id); if (e) e.addEventListener('input', recalcContract); });
       ['ctUnit', 'ctTravel', 'ctSetup', 'ctOtherFee', 'ctDeposit'].forEach((id) => {
         const e = $(id); if (!e) return;
         e.addEventListener('blur', () => {
