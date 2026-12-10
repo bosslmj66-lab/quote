@@ -250,6 +250,14 @@
           </div>
           <div id="qArchiveList" class="mt-2 space-y-1.5"></div>
         </div>
+
+        <div class="rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-rose-700">📁 취소된 견적 폴더 <span id="qCanceledCount" class="text-rose-400">0</span></h3>
+            <span class="text-[10px] text-rose-500">복구 가능</span>
+          </div>
+          <div id="qCanceledList" class="mt-2 space-y-1.5"></div>
+        </div>
       </aside>
     </div>
 
@@ -617,6 +625,27 @@
     </div>
   </section>
 
+  <!-- ❌ 견적 취소 확인창 -->
+  <div id="qCancelModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+      <h3 class="text-base font-bold text-rose-700">❌ 견적 취소</h3>
+      <p id="qCancelWho" class="mt-1.5 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700"></p>
+      <label for="qCancelReason" class="mt-3 block text-xs font-semibold text-slate-700">취소 사유 (선택 — 취소된 견적 폴더에 함께 보관됩니다)</label>
+      <textarea id="qCancelReason" rows="3" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-rose-400 focus:outline-none" placeholder="예: 고객 일정 변경, 타 업체 진행, 예산 초과"></textarea>
+      <div class="mt-1.5 flex flex-wrap gap-1.5">
+        <button type="button" data-q-cancel-quick="고객 일정 변경" class="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50">고객 일정 변경</button>
+        <button type="button" data-q-cancel-quick="타 업체 진행" class="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50">타 업체 진행</button>
+        <button type="button" data-q-cancel-quick="예산 초과" class="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50">예산 초과</button>
+        <button type="button" data-q-cancel-quick="연락 두절" class="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50">연락 두절</button>
+      </div>
+      <p id="qCancelNote" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-[11px] leading-relaxed text-rose-700">저장된 견적서에서 빠져 「취소된 견적 폴더」로 옮겨집니다. 복구할 수 있습니다.</p>
+      <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+        <button id="qCancelDismiss" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">돌아가기</button>
+        <button id="qCancelConfirm" type="button" data-stage="1" class="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700">견적 취소 확정</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ❌ 계약 취소 확인창 -->
   <div id="ctCancelModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
@@ -705,6 +734,7 @@
     const CT_KEY = 'hn_ct_contracts_v1';
     const CX_KEY = 'hn_ct_canceled_v1';
     const RC_KEY = 'hn_ct_receipts_v1';
+    const CQ_KEY = 'hn_ct_canceled_quotes_v1';
     const CUSTOM_TYPE = '__custom__';
     const DRINK_LABEL = { '0': '음료 없음', '3000': '탄산·생수 무제한', '7000': '주류·음료 종합' };
 
@@ -854,6 +884,8 @@
     let editingContractId = null;
     let editingMenuId = null;
     let cancelTargetId = null;
+    let canceledQuotes = [];
+    let quoteCancelTargetId = null;
     let ctDrinkPer = 0;
     let receiptSeq = 0;
 
@@ -911,16 +943,19 @@
       contracts = loadJSON(CT_KEY, []);
       canceled = loadJSON(CX_KEY, []);
       receipts = loadJSON(RC_KEY, []);
+      canceledQuotes = loadJSON(CQ_KEY, []);
       if (!Array.isArray(quotes)) quotes = [];
       if (!Array.isArray(contracts)) contracts = [];
       if (!Array.isArray(canceled)) canceled = [];
       if (!Array.isArray(receipts)) receipts = [];
+      if (!Array.isArray(canceledQuotes)) canceledQuotes = [];
     }
     function saveMenus() { saveJSON(MENU_KEY, menus); }
     function saveQuotes() { saveJSON(QUOTE_KEY, quotes); }
     function saveContracts() { saveJSON(CT_KEY, contracts); }
     function saveCanceled() { saveJSON(CX_KEY, canceled); }
     function saveReceipts() { saveJSON(RC_KEY, receipts); }
+    function saveCanceledQuotes() { saveJSON(CQ_KEY, canceledQuotes); }
 
     // ── 탭 ────────────────────────────────────────────────
     const TAB_IDS = { quote: 'tabQuote', contract: 'tabContract', receipt: 'tabReceipt', ledger: 'tabLedger', menu: 'tabMenu' };
@@ -1203,6 +1238,7 @@
       if ($('qArchiveCount')) $('qArchiveCount').textContent = quotes.length;
       if (!list.length) {
         box.innerHTML = '<p class="rounded-xl border border-dashed border-slate-200 p-4 text-center text-[11px] text-slate-400">저장된 견적서가 없습니다.</p>';
+        renderCanceledQuotes();
         return;
       }
       box.innerHTML = list.slice(0, 30).map((x) => '<div class="rounded-xl border border-slate-200 px-2.5 py-2">'
@@ -1213,7 +1249,85 @@
         + '<button type="button" data-qt-load="' + esc(x.id) + '" class="rounded-lg border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">불러오기</button>'
         + '<button type="button" data-qt-ct="' + esc(x.id) + '" class="rounded-lg bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-slate-800">계약서로</button>'
         + '<button type="button" data-qt-del="' + esc(x.id) + '" class="rounded-lg px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 hover:bg-rose-50 hover:text-rose-600">삭제</button>'
+        + '<button type="button" data-q-cancel="' + esc(x.id) + '" class="rounded-lg border border-rose-200 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-50">❌ 견적 취소</button>'
         + '</div></div>').join('');
+      renderCanceledQuotes();
+    }
+
+    function renderCanceledQuotes() {
+      const box = $('qCanceledList');
+      if (!box) return;
+      if ($('qCanceledCount')) $('qCanceledCount').textContent = canceledQuotes.length;
+      if (!canceledQuotes.length) {
+        box.innerHTML = '<p class="rounded-xl border border-dashed border-rose-200 bg-white/60 p-4 text-center text-[11px] text-rose-400">취소된 견적이 없습니다.</p>';
+        return;
+      }
+      box.innerHTML = canceledQuotes.map((x) => '<div class="rounded-xl border border-rose-200 bg-white px-2.5 py-2">'
+        + '<p class="truncate text-xs font-bold text-slate-800"><span class="text-slate-400 line-through">' + esc(x.customer || '이름 없음') + '</span> <span class="font-medium text-rose-600">' + esc(x.menuName || '') + '</span></p>'
+        + '<p class="mt-0.5 text-[10px] text-slate-500">' + esc(dateLabel(x.date)) + ' ' + esc(x.time || '') + ' · ' + esc(x.guests) + '명 · ' + won(x.total) + '</p>'
+        + '<p class="text-[10px] text-rose-600">취소 ' + esc(x.canceledAt || '') + ' · ' + esc(x.cancelReason || '미기재') + '</p>'
+        + '<div class="mt-1 flex flex-wrap gap-1">'
+        + '<button type="button" data-q-restore="' + esc(x.id) + '" class="rounded-lg border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-50">♻️ 복구</button>'
+        + '<button type="button" data-q-purge="' + esc(x.id) + '" class="rounded-lg px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 hover:bg-rose-50 hover:text-rose-600">🗑 완전 삭제</button>'
+        + '</div></div>').join('');
+    }
+
+    function openQuoteCancel(id) {
+      const q = quotes.find((x) => x.id === id);
+      if (!q) return;
+      quoteCancelTargetId = id;
+      $('qCancelWho').innerHTML = '<b>' + esc(q.customer || '고객') + '</b> · ' + esc(dateLabel(q.date)) + ' ' + esc(q.time || '') + '<br />' + esc(q.menuName || '') + ' · ' + esc(q.guests) + '명 · 총 ' + won(q.total);
+      $('qCancelReason').value = '';
+      $('qCancelNote').textContent = '저장된 견적서에서 빠져 「취소된 견적 폴더」로 옮겨집니다. 취소 일시·사유가 기록되며 복구할 수 있습니다.';
+      const btn = $('qCancelConfirm');
+      btn.dataset.stage = '1';
+      btn.textContent = '견적 취소 확정';
+      btn.className = 'rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700';
+      $('qCancelModal').classList.remove('hidden');
+      $('qCancelModal').classList.add('flex');
+    }
+    function closeQuoteCancel() {
+      $('qCancelModal').classList.add('hidden');
+      $('qCancelModal').classList.remove('flex');
+      quoteCancelTargetId = null;
+    }
+    function confirmQuoteCancel() {
+      const btn = $('qCancelConfirm');
+      if (btn.dataset.stage !== '2') {
+        btn.dataset.stage = '2';
+        btn.textContent = '정말 취소합니다 (한 번 더)';
+        btn.className = 'rounded-xl bg-rose-700 px-3.5 py-2 text-xs font-bold text-white ring-2 ring-rose-300 hover:bg-rose-800';
+        $('qCancelNote').textContent = '⚠️ 한 번 더 누르면 취소가 확정됩니다. 견적서는 「취소된 견적 폴더」로 옮겨지고 사유가 함께 기록됩니다.';
+        return;
+      }
+      const id = quoteCancelTargetId;
+      const q = quotes.find((x) => x.id === id);
+      if (!q) { closeQuoteCancel(); return; }
+      const moved = Object.assign({}, q, { canceledAt: nowLabel(), cancelReason: val('qCancelReason') });
+      canceledQuotes.unshift(moved);
+      quotes = quotes.filter((x) => x.id !== id);
+      if (editingQuoteId === id) editingQuoteId = null;
+      saveQuotes(); saveCanceledQuotes(); renderQuoteArchive();
+      closeQuoteCancel();
+      toast('견적을 취소하고 「취소된 견적 폴더」로 옮겼습니다.');
+    }
+    function restoreCanceledQuote(id) {
+      const q = canceledQuotes.find((x) => x.id === id);
+      if (!q) return;
+      const back = Object.assign({}, q);
+      delete back.canceledAt; delete back.cancelReason;
+      quotes.unshift(back);
+      canceledQuotes = canceledQuotes.filter((x) => x.id !== id);
+      saveQuotes(); saveCanceledQuotes(); renderQuoteArchive();
+      toast('취소된 견적을 복구했습니다.');
+    }
+    function deleteCanceledQuote(id) {
+      const q = canceledQuotes.find((x) => x.id === id);
+      if (!q) return;
+      if (!confirm('「' + (q.customer || '고객') + '」 취소된 견적 기록을 완전히 삭제할까요?\n이 기록은 되돌릴 수 없습니다.')) return;
+      canceledQuotes = canceledQuotes.filter((x) => x.id !== id);
+      saveCanceledQuotes(); renderCanceledQuotes();
+      toast('취소된 견적 기록을 삭제했습니다.');
     }
 
     function kakaoText() {
@@ -1883,6 +1997,22 @@
         if (ct) { const q = quotes.find((x) => x.id === ct.dataset.qtCt); if (q) { applyQuoteToForm(q); applyQuoteToContract(false); toast('보관된 견적서로 계약서를 채웠습니다.'); } }
         if (del) { if (confirm('이 견적서를 삭제할까요?')) { quotes = quotes.filter((x) => x.id !== del.dataset.qtDel); saveQuotes(); renderQuoteArchive(); toast('견적서를 삭제했습니다.'); } }
       });
+      $('qArchiveList').addEventListener('click', (e) => {
+        const cx = e.target.closest('[data-q-cancel]');
+        if (cx) openQuoteCancel(cx.dataset.qCancel);
+      });
+      $('qCanceledList').addEventListener('click', (e) => {
+        const rs = e.target.closest('[data-q-restore]');
+        if (rs) { restoreCanceledQuote(rs.dataset.qRestore); return; }
+        const pg = e.target.closest('[data-q-purge]');
+        if (pg) { deleteCanceledQuote(pg.dataset.qPurge); return; }
+      });
+      $('qCancelDismiss').addEventListener('click', closeQuoteCancel);
+      $('qCancelConfirm').addEventListener('click', confirmQuoteCancel);
+      document.querySelectorAll('[data-q-cancel-quick]').forEach((b) => b.addEventListener('click', () => {
+        const t = $('qCancelReason');
+        t.value = t.value ? t.value + ', ' + b.dataset.qCancelQuick : b.dataset.qCancelQuick;
+      }));
 
       // 계약서
       ['ctUnit', 'ctGuests', 'ctTravel', 'ctSetup', 'ctOtherFee', 'ctDeposit', 'ctTime'].forEach((id) => { const e = $(id); if (e) e.addEventListener('input', recalcContract); });
@@ -1990,7 +2120,7 @@
       $('ctSignDate').value = todayISO();
       bindEvents();
       renderMenuGrid(); renderMenuDetail(); renderMenuAdmin(); recalcQuote();
-      renderQuoteArchive(); renderContractArchive(); renderReceiptContractSelect();
+      renderQuoteArchive(); renderCanceledQuotes(); renderContractArchive(); renderReceiptContractSelect();
       newContract();
       switchTab('quote');
       pullLedger(true);
