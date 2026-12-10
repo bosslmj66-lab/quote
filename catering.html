@@ -2459,13 +2459,18 @@
       var st;
       try { st = stage(kind); } catch (e) { window.print(); return; }
       document.body.classList.add('pdf-printing');
+      var started = Date.now();
       var finished = false;
       function done() {
         if (finished) return;
         finished = true;
-        document.body.classList.remove('pdf-printing');
-        try { st.root.innerHTML = ''; } catch (e) {}
         window.removeEventListener('afterprint', done);
+        // 안드로이드 인쇄창은 afterprint를 너무 일찍 보낼 때가 있어, 최소 4초는 서류를 그대로 둔다
+        var wait = Math.max(0, 4000 - (Date.now() - started));
+        setTimeout(function () {
+          document.body.classList.remove('pdf-printing');
+          try { st.root.innerHTML = ''; } catch (e) {}
+        }, wait);
       }
       window.addEventListener('afterprint', done);
       setTimeout(function () {
