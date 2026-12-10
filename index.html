@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>하늘정원더파티 예약실 — 견적·계약·예약현황·영수증</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -29,7 +31,8 @@
       body { background: #ffffff !important; }
       .no-print { display: none !important; }
       .print-only-box { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
-      #printableWeekly, #printableContract, #printableQuote { page-break-inside: avoid; }
+      #printableWeekly { page-break-inside: avoid; }
+      #printableContract, #printableQuote { page-break-inside: auto; break-inside: auto; }
       #printableQuote { display: block !important; }
       #printableWeekly table { font-size: 9pt; }
       #printableWeekly .weekly-head { font-size: 15pt; }
@@ -60,6 +63,24 @@
     }
   </style>
   <style id="pageRule">@page { size: A4 portrait; margin: 10mm; }</style>
+
+  <style id="pdfStageStyle">
+    /* ── PDF 저장·공유용 A4 스테이지 (화면 밖에서 A4 폭 794px로 렌더) ── */
+    #printRoot { position: fixed; left: -20000px; top: 0; width: 794px; background: #fff; z-index: -1; pointer-events: none; }
+    #printRoot .pdf-doc { color: #0f172a; }
+    #printRoot .pdf-doc table { font-size: 9.5pt; }
+    #printRoot .pdf-doc .rc-in, #printRoot .pdf-doc .fill-in { border: 0 !important; border-bottom: 1px solid #cbd5e1 !important; background: transparent !important; display: inline-block; }
+    #printRoot .pdf-doc img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @media print {
+      body.pdf-printing { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
+      body.pdf-printing > *:not(#printRoot) { display: none !important; }
+      body.pdf-printing #printRoot { position: static !important; left: auto !important; top: auto !important; width: auto !important; display: block !important; }
+      body.pdf-printing #printRoot .pdf-doc { width: 100% !important; max-width: none !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+      body.pdf-printing #printRoot .pdf-doc table { font-size: 9.5pt; }
+      body.pdf-printing #printRoot .no-print { display: none !important; }
+      body.pdf-printing #printRoot .pdf-doc > * { page-break-inside: auto !important; break-inside: auto !important; }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
@@ -464,6 +485,8 @@
               <button id="sendToContractBtn" type="button" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">계약서 작성 →</button>
               <button id="sendToBookingBtn" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100">예약 장부로 →</button>
               <button id="printQuoteBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">인쇄/PDF</button>
+              <button id="pdfQuoteBtn" type="button" class="rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">📥 PDF 저장 (카톡용)</button>
+              <button id="shareQuoteBtn" type="button" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">📤 카톡 공유</button>
               <button id="copyQuoteBtn" type="button" class="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-amber-700">카톡 문구 복사</button>
             </div>
           </div>
@@ -685,7 +708,9 @@
       <div class="flex flex-wrap items-center gap-2">
         <button id="ctFromQuoteBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">견적서에서 채우기</button>
         <button id="copyContractBtn" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100">💬 카톡 감사 문구 복사</button>
-        <button id="printContractBtn" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">계약서 인쇄 / PDF</button>
+        <button id="printContractBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">🖨 인쇄</button>
+        <button id="pdfContractBtn" type="button" class="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">📥 PDF 저장 (카톡용)</button>
+        <button id="shareContractBtn" type="button" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">📤 카톡 공유</button>
         <button id="saveContractBtn" type="button" class="rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700">✅ 계약 체결(확정) · 장부 기입</button>
         <button id="ctToReceiptBtn" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100">영수증 발행 →</button>
         <button id="ctToMonthBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">월별 예약현황 →</button>
@@ -1201,7 +1226,9 @@
         <select id="rcSourceSelect" class="max-w-[15rem] rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700"></select>
         <button id="rcFromSourceBtn" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100">예약/계약에서 채우기</button>
         <button id="rcFromContractBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">계약서 값으로</button>
-        <button id="printReceiptBtn" type="button" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">영수증 인쇄 / PDF</button>
+        <button id="printReceiptBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">🖨 인쇄</button>
+        <button id="pdfReceiptBtn" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">📥 PDF 저장 (카톡용)</button>
+        <button id="shareReceiptBtn" type="button" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">📤 카톡 공유</button>
       </div>
     </div>
 
@@ -3586,6 +3613,7 @@ ${discountBlock}
     }
 
     function printSection(kind) {
+      if (window.HaneulPdf && window.HaneulPdf.has(kind)) { window.HaneulPdf.print(kind); return; }
       const rule = document.getElementById('pageRule');
       rule.textContent = (kind === 'weekly' || kind === 'calendar')
         ? '@page { size: A4 landscape; margin: 6mm; }'
@@ -4773,6 +4801,322 @@ ${discountBlock}
     renderDepositLedger();
     setSyncState('connecting');
     pullFromSheet(true);
+  </script>
+
+  <div id="printRoot" aria-hidden="true"></div>
+
+  <!-- ── PDF 저장/공유 · 인쇄 스테이지 ── -->
+  <script>
+(function () {
+  'use strict';
+  var STAGE_W = 794;              // A4 폭(96dpi) — 폰 화면 너비와 무관하게 PC와 같은 배치로 굽는다
+  var A4W = 210, A4H = 297;       // mm
+  var DOCS = {
+    quote:    { id: 'printableQuote',    label: '견적서', nameIds: ['customerName', 'qCustomer'] },
+    contract: { id: 'printableContract', label: '계약서', nameIds: ['ctCustomer'] },
+    receipt:  { id: 'printableReceipt',  label: '영수증', nameIds: ['rcEventName', 'qEventName', 'customerName', 'qCustomer'] }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function has(kind) { var d = DOCS[kind]; return !!(d && $(d.id)); }
+
+  function say(msg) {
+    try {
+      if (typeof showToast === 'function') { showToast(msg); return; }
+      if (typeof toast === 'function') { toast(msg); return; }
+    } catch (e) {}
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el.__pdfT);
+    el.__pdfT = setTimeout(function () { el.classList.add('hidden'); }, 4000);
+  }
+
+  function ensureLibs() {
+    return new Promise(function (resolve, reject) {
+      var n = 0;
+      (function tick() {
+        if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) return resolve();
+        if (++n > 150) return reject(new Error('no-lib'));
+        setTimeout(tick, 100);
+      })();
+    });
+  }
+
+  // 한 번에 하나만 만든다 (두 번 연달아 누르면 같은 스테이지를 덮어써 실패한다)
+  var chain = Promise.resolve();
+  function enqueue(fn) {
+    var run = chain.then(fn, fn);
+    chain = run.then(function () {}, function () {});
+    return run;
+  }
+
+  function ensureRoot() {
+    var r = $('printRoot');
+    if (!r) {
+      r = document.createElement('div');
+      r.id = 'printRoot';
+      r.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(r);
+    }
+    return r;
+  }
+
+  // 화면에 있는 서류를 최신 상태로 다시 그린다 (각 페이지의 함수 이름이 달라 존재하는 것만 호출)
+  function prepare(kind) {
+    try {
+      if (kind === 'quote') {
+        if (typeof renderQuotePrint === 'function') renderQuotePrint();
+        else if (typeof calculateAndRender === 'function') calculateAndRender();
+      } else if (kind === 'contract') {
+        if (typeof recalcContract === 'function') recalcContract();
+        if (typeof renderContract === 'function') renderContract();
+      } else if (kind === 'receipt') {
+        if (typeof recalcReceipt === 'function') recalcReceipt();
+        if (typeof renderReceipt === 'function') renderReceipt();
+      }
+    } catch (e) { console.warn('[pdf] prepare 실패', e); }
+  }
+
+  // 입력칸(밑줄 칸)을 글자로 바꿔 PDF·인쇄에 값이 그대로 찍히게 한다
+  function flattenFields(srcEl, cloneEl) {
+    var src = srcEl.querySelectorAll('input,select,textarea');
+    var dst = cloneEl.querySelectorAll('input,select,textarea');
+    for (var i = 0; i < dst.length; i++) {
+      var from = src[i], to = dst[i];
+      if (!from || !to) continue;
+      var text = '';
+      var tag = (from.tagName || '').toLowerCase();
+      if (tag === 'select') {
+        var opt = from.options[from.selectedIndex];
+        text = opt ? String(opt.textContent || '').trim() : '';
+      } else if (from.type === 'checkbox' || from.type === 'radio') {
+        text = from.checked ? '☑' : '☐';
+      } else {
+        text = from.value == null ? '' : String(from.value);
+      }
+      var span = document.createElement('span');
+      var cls = (to.className || '').replace(/\bhidden\b/g, '').trim();
+      span.className = cls;
+      span.textContent = text;
+      span.style.display = 'inline-block';
+      span.style.boxSizing = 'border-box';
+      if (/\bw-full\b/.test(cls)) span.style.width = '100%';
+      if (/\btext-right\b/.test(cls)) span.style.textAlign = 'right';
+      span.style.verticalAlign = 'baseline';
+      to.parentNode.replaceChild(span, to);
+    }
+  }
+
+  function buildClone(srcEl, kind) {
+    var clone = srcEl.cloneNode(true);
+    flattenFields(srcEl, clone);
+    // id·for 중복을 없애 원본 화면과 부딪히지 않게 한다
+    clone.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    clone.querySelectorAll('[for]').forEach(function (n) { n.removeAttribute('for'); });
+    clone.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); });
+    clone.classList.remove('hidden');
+    clone.style.display = 'block';
+    clone.style.width = STAGE_W + 'px';
+    clone.style.maxWidth = 'none';
+    clone.style.margin = '0';
+    clone.style.padding = '16px';
+    clone.style.boxSizing = 'border-box';
+    clone.style.border = '0';
+    clone.style.borderRadius = '0';
+    clone.style.boxShadow = 'none';
+    clone.style.background = '#ffffff';
+    clone.classList.add('pdf-doc');
+    clone.classList.add('pdf-' + kind);
+    return clone;
+  }
+
+  function stage(kind) {
+    prepare(kind);
+    var src = $(DOCS[kind].id);
+    if (!src) throw new Error('no-target');
+    var root = ensureRoot();
+    root.innerHTML = '';
+    var clone = buildClone(src, kind);
+    root.appendChild(clone);
+    return { root: root, clone: clone };
+  }
+
+  function canvasToPdf(canvas) {
+    var jsPDF = window.jspdf.jsPDF;
+    var pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    var imgH = canvas.height * A4W / canvas.width;
+    var data = canvas.toDataURL('image/jpeg', 0.94);
+    if (imgH <= A4H - 1) {
+      pdf.addImage(data, 'JPEG', 0, 0, A4W, imgH);
+      return pdf;
+    }
+    // 한 장을 넘으면 내용이 잘리지 않게 페이지 단위로 나눠 담는다
+    var pxPerMm = canvas.width / A4W;
+    var pagePx = Math.floor(A4H * pxPerMm);
+    var y = 0, first = true;
+    while (y < canvas.height) {
+      var h = Math.min(pagePx, canvas.height - y);
+      var tmp = document.createElement('canvas');
+      tmp.width = canvas.width;
+      tmp.height = h;
+      var ctx = tmp.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, tmp.width, tmp.height);
+      ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+      if (!first) pdf.addPage();
+      pdf.addImage(tmp.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, A4W, h / pxPerMm);
+      first = false;
+      y += h;
+    }
+    return pdf;
+  }
+
+  function buildPdf(kind) {
+    return ensureLibs().then(function () {
+      var st = stage(kind);
+      return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+          var height = Math.max(st.clone.scrollHeight, st.clone.offsetHeight, 1);
+          window.html2canvas(st.clone, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false,
+            width: STAGE_W,
+            height: height,
+            windowWidth: STAGE_W,
+            scrollX: 0,
+            scrollY: 0
+          }).then(function (canvas) {
+            var pdf;
+            try { pdf = canvasToPdf(canvas); } catch (e) { reject(e); return; }
+            st.root.innerHTML = '';
+            resolve(pdf);
+          }).catch(function (e) {
+            st.root.innerHTML = '';
+            reject(e);
+          });
+        }, 150);
+      });
+    });
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function fileName(kind) {
+    var d = DOCS[kind], who = '';
+    (d.nameIds || []).some(function (id) {
+      var el = $(id);
+      if (el && el.value && String(el.value).trim()) { who = String(el.value).trim(); return true; }
+      return false;
+    });
+    if (!who) {
+      var t = new Date();
+      who = t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+    }
+    who = who.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+    return '하늘정원더파티_' + d.label + '_' + who + '.pdf';
+  }
+
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {}
+    }, 8000);
+  }
+
+  function failMsg(e) {
+    if (e && e.message === 'no-lib') return 'PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.';
+    console.warn('[pdf] 생성 실패', e);
+    return 'PDF를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
+  }
+
+  function save(kind) {
+    if (!has(kind)) return;
+    say('📥 ' + DOCS[kind].label + ' PDF 만드는 중…');
+    return enqueue(function () {
+      return buildPdf(kind).then(function (pdf) {
+        var blob = pdf.output('blob');
+        var name = fileName(kind);
+        downloadBlob(blob, name);
+        say('✅ ' + name + ' 저장했습니다. 카톡에서 「파일」 첨부로 보내세요.');
+      }).catch(function (e) { say(failMsg(e)); });
+    });
+  }
+
+  function share(kind) {
+    if (!has(kind)) return;
+    say('📤 ' + DOCS[kind].label + ' PDF 준비 중…');
+    return enqueue(function () { return buildPdf(kind); }).then(function (pdf) {
+      var blob = pdf.output('blob');
+      var name = fileName(kind);
+      var file;
+      try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { file = null; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: name }).then(function () {
+          say('📤 공유 창에서 카톡을 골라 보내세요.');
+        }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          downloadBlob(blob, name);
+          say('공유가 안 되어 파일로 저장했습니다. 카톡에서 파일 첨부로 보내세요.');
+        });
+      } else {
+        downloadBlob(blob, name);
+        say('이 브라우저는 바로 공유가 안 되어 파일로 저장했습니다. 카톡에서 파일 첨부로 보내세요.');
+      }
+    }).catch(function (e) { say(failMsg(e)); });
+  }
+
+  // 브라우저 인쇄(안드로이드 인쇄창)도 앱 화면이 아닌 서류 한 장만 찍히게 한다
+  function print(kind) {
+    if (!has(kind)) { window.print(); return; }
+    var rule = $('pageRule');
+    if (rule) rule.textContent = '@page { size: A4 portrait; margin: 10mm; }';
+    enqueue(function () {
+      var st;
+      try { st = stage(kind); } catch (e) { window.print(); return; }
+      document.body.classList.add('pdf-printing');
+      var finished = false;
+      function done() {
+        if (finished) return;
+        finished = true;
+        document.body.classList.remove('pdf-printing');
+        try { st.root.innerHTML = ''; } catch (e) {}
+        window.removeEventListener('afterprint', done);
+      }
+      window.addEventListener('afterprint', done);
+      setTimeout(function () {
+        window.print();
+        setTimeout(done, 60000);
+      }, 150);
+    });
+  }
+
+  function wire(kind, saveId, shareId) {
+    var s = $(saveId), h = $(shareId);
+    if (s) s.addEventListener('click', function (e) { e.preventDefault(); save(kind); });
+    if (h) h.addEventListener('click', function (e) { e.preventDefault(); share(kind); });
+  }
+
+  window.HaneulPdf = { save: save, share: share, print: print, has: has, fileName: fileName, build: buildPdf };
+
+  function init() {
+    wire('quote', 'pdfQuoteBtn', 'shareQuoteBtn');
+    wire('contract', 'pdfContractBtn', 'shareContractBtn');
+    wire('receipt', 'pdfReceiptBtn', 'shareReceiptBtn');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
   </script>
 </body>
 </html>
