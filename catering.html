@@ -54,7 +54,7 @@
     @media screen {
       #qMenuGrid { max-height: none; }
     }
-  
+  </style>
   <style id="pdfStageStyle">
     /* ── PDF 저장·공유용 A4 스테이지 (화면 밖에서 A4 폭 794px로 렌더) ── */
     #printRoot { position: fixed; left: -20000px; top: 0; width: 794px; background: #fff; z-index: -1; pointer-events: none; }
@@ -73,7 +73,7 @@
       body.pdf-printing #printRoot .pdf-doc > * { page-break-inside: auto !important; break-inside: auto !important; }
     }
   </style>
-  </style>
+  
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
@@ -2223,6 +2223,14 @@
       r.setAttribute('aria-hidden', 'true');
       document.body.appendChild(r);
     }
+    // 스타일시트가 어떤 이유로든 안 먹어도 화면 밖 A4 폭을 지킨다
+    r.style.position = 'fixed';
+    r.style.left = '-20000px';
+    r.style.top = '0';
+    r.style.width = STAGE_W + 'px';
+    r.style.background = '#ffffff';
+    r.style.zIndex = '-1';
+    r.style.pointerEvents = 'none';
     return r;
   }
 

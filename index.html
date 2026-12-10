@@ -4861,6 +4861,14 @@ ${discountBlock}
       r.setAttribute('aria-hidden', 'true');
       document.body.appendChild(r);
     }
+    // 스타일시트가 어떤 이유로든 안 먹어도 화면 밖 A4 폭을 지킨다
+    r.style.position = 'fixed';
+    r.style.left = '-20000px';
+    r.style.top = '0';
+    r.style.width = STAGE_W + 'px';
+    r.style.background = '#ffffff';
+    r.style.zIndex = '-1';
+    r.style.pointerEvents = 'none';
     return r;
   }
 
