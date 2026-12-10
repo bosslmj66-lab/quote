@@ -405,7 +405,7 @@
                   <input type="number" id="hAdult" min="0" max="500" step="1" value="80" inputmode="numeric" />
                 </div>
                 <div class="field">
-                  <label for="hChild">소인 인원 <span class="hint">초등 이하 · 명</span></label>
+                  <label for="hChild">소인 인원 <span class="hint">5세~초등생 · 명</span></label>
                   <input type="number" id="hChild" min="0" max="200" step="1" value="10" inputmode="numeric" />
                 </div>
               </div>
@@ -589,24 +589,27 @@
   };
   var PHOTOS = [
     {f:'hero-lobby',    cat:'space', cap:'로비 전경 · 샹들리에와 뷔페 라인'},
-    {f:'lobby-flower',  cat:'space', cap:'로비 플라워 센터피스', tall:true},
-    {f:'lobby-flower2', cat:'space', cap:'크리스탈 화병 플라워 데코', tall:true},
+    {f:'lobby-flower',  cat:'space', cap:'로비 플라워 센터피스'},
+    {f:'flower-crystal',cat:'space', cap:'크리스탈 화병 플라워 데코'},
+    {f:'buffet-hall',   cat:'space', cap:'뷔페홀 전경 · 오픈 뷔페 라인'},
     {f:'hall-gold',     cat:'space', cap:'골드엔젤홀 · 행사 중인 홀 전경'},
     {f:'hall-violet',   cat:'space', cap:'바이올렛홀 입구'},
     {f:'hall-green',    cat:'space', cap:'그린로즈홀 입구'},
     {f:'hall-wide',     cat:'space', cap:'통합홀 · 테이블 세팅'},
     {f:'hall-aria',     cat:'space', cap:'아리아홀 · 고풍스러운 목재 마감'},
-    {f:'buffet-logo',   cat:'food',  cap:'뷔페 라인 · 하늘정원더파티 사인'},
-    {f:'buffet-line',   cat:'food',  cap:'오픈 주방 뷔페 라인'},
-    {f:'beverage',      cat:'food',  cap:'음료 · 커피 코너'},
-    {f:'food-galbi',    cat:'food',  cap:'소갈비찜'},
-    {f:'food-duck',     cat:'food',  cap:'훈제오리'},
-    {f:'food-japchae',  cat:'food',  cap:'잡채'},
-    {f:'food-pork',     cat:'food',  cap:'돼지갈비구이'},
-    {f:'food-pyeonyuk', cat:'food',  cap:'편육'},
-    {f:'food-tangsu',   cat:'food',  cap:'중식 코너'},
-    {f:'food-jeon',     cat:'food',  cap:'모둠전'},
-    {f:'food-fry',      cat:'food',  cap:'튀김 코너'},
+    {f:'food-caprese',  cat:'food',  cap:'카프레제 샐러드'},
+    {f:'food-salad-fruit', cat:'food', cap:'과일 샐러드'},
+    {f:'food-sashimi',  cat:'food',  cap:'모둠 생선회'},
+    {f:'food-salmon',   cat:'food',  cap:'연어회'},
+    {f:'food-octopus',  cat:'food',  cap:'문어 숙회'},
+    {f:'food-jjukkumi', cat:'food',  cap:'주꾸미 숙회'},
+    {f:'food-gimbap',   cat:'food',  cap:'김밥 · 모둠 초밥'},
+    {f:'food-sushi',    cat:'food',  cap:'새우 · 가리비 초밥'},
+    {f:'food-jellyfish',cat:'food',  cap:'해파리 냉채'},
+    {f:'food-bossam',   cat:'food',  cap:'한방 수육 · 보쌈'},
+    {f:'food-galbijjim',cat:'food',  cap:'소갈비찜'},
+    {f:'food-smokeduck',cat:'food',  cap:'훈제오리'},
+    {f:'food-kkanpung', cat:'food',  cap:'깐풍기'},
     {f:'dressing-1',    cat:'dress', cap:'자체 의상실 · 드레스와 한복'},
     {f:'dressing-2',    cat:'dress', cap:'자체 의상실 · 한복 피팅'}
   ];
@@ -623,7 +626,7 @@
     {v:'90000-c90', p:90000, n:'코스형 뷔페 C 90,000원',  d:'VIP 초청연회 · 고급 행사', g:'VIP'},
     {v:'170000-sp', p:170000,n:'스페셜 양식 정찬 170,000원', d:'VIP 만찬 · 프리미엄 웨딩', g:'VIP 정찬'}
   ];
-  var ADULT = 49000, CHILD = 20000;
+  var ADULT = 49000, CHILD = 27000;
 
   function won(n){ return (Math.round(n)||0).toLocaleString('ko-KR'); }
   function $(id){ return document.getElementById(id); }
