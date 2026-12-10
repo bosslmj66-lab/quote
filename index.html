@@ -655,7 +655,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button id="ctFromQuoteBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">견적서에서 채우기</button>
-        <button id="copyContractBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">카톡 요약 복사</button>
+        <button id="copyContractBtn" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100">💬 카톡 감사 문구 복사</button>
         <button id="printContractBtn" type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">계약서 인쇄 / PDF</button>
         <button id="saveContractBtn" type="button" class="rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700">✅ 계약 체결(확정) · 장부 기입</button>
         <button id="ctToReceiptBtn" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100">영수증 발행 →</button>
@@ -2790,17 +2790,17 @@ ${discountBlock}
     }
 
     function contractSummaryText(d) {
+      // 계약 확정 감사 인사 문구 (고객에게 그대로 보내는 카톡 · 요약 줄 없이 인사말만)
+      const name = String(d.customer || '').trim() || '고객';
       const lines = [
-        '[하늘정원더파티 계약 안내]',
-        '· 행사 일시: ' + dateLabel(d.date, d.slot),
-        '· 홀 / 행사: ' + d.hall + ' / ' + (d.eventName || d.type || ''),
-        '· 보증인원 대인 ' + (d.adult || 0) + '명 / 소인 ' + (d.child || 0) + '명',
-        '· 1인 단가: 대인 ' + money(d.unit) + '원 / 소인 ' + money(d.unitChild) + '원',
-        '· 총 행사금액: ' + money(d.total) + '원',
-        '· 예약금: ' + money(d.deposit) + '원 (' + (d.payMethod || '') + ') / 잔금: ' + money(d.balance) + '원',
-        '· 서비스·추가사항: ' + (d.service || '-'),
-        '· 특약사항: ' + (d.note || '없음'),
-        '· 담당자: ' + d.counselor + ' / 예약실 02-978-6677'
+        '안녕하세요, ' + name + ' 고객님. 하늘정원더파티 입니다 ✨',
+        '',
+        '소중한 행사 계약을 확정해 주셔서 진심으로 감사드립니다.',
+        dateLabel(d.date, d.slot) + ' 일정에 맞춰 정성과 품격을 담아 꼼꼼히 준비하겠습니다.',
+        '',
+        '진행 중 문의나 변경 사항이 있으시면 언제든 편하게 연락 주세요 😊',
+        '',
+        '📞 문의 : 02-978-6677'
       ];
       return lines.join('\n');
     }
@@ -4309,7 +4309,7 @@ ${discountBlock}
     document.getElementById('printContractBtn').addEventListener('click', () => printSection('contract'));
     document.getElementById('copyContractBtn').addEventListener('click', () => {
       renderContract();
-      copyText(contractSummaryText(contractDraft), '계약 요약이 복사되었습니다!');
+      copyText(contractSummaryText(contractDraft), '계약 감사 문구를 복사했습니다. 카톡에 붙여넣기 하세요.');
     });
 
     document.getElementById('saveContractBtn').addEventListener('click', () => {

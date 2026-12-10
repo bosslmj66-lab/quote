@@ -269,6 +269,7 @@
         <div class="flex flex-wrap gap-1.5">
           <button type="button" id="ctSaveBtn" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">💾 계약서 저장</button>
           <button type="button" id="ctPrintBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">🖨 인쇄 / PDF</button>
+          <button type="button" id="ctKakaoBtn" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100">💬 카톡 문구 복사</button>
           <button type="button" id="ctSheetBtn" class="rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">📤 출장장부 등록</button>
           <button type="button" id="ctCancelBtn" class="rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">❌ 계약 취소</button>
           <button type="button" id="ctNewBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">＋ 새 계약서</button>
@@ -1357,6 +1358,23 @@
       return { unit, guests, food, drink, travel, setup, other, total, deposit, balance };
     }
 
+    function contractKakaoText() {
+      // 계약 확정 감사 인사 문구 (고객에게 그대로 보내는 카톡 · 요약 줄 없이 인사말만)
+      const name = val('ctCustomer') || '고객';
+      const when = (val('ctDate2') ? dateLabel(val('ctDate2')) : '행사 일정') + (val('ctTime') ? ' ' + val('ctTime') : '');
+      const lines = [
+        '안녕하세요, ' + name + ' 고객님. 하늘정원더파티 입니다 ✨',
+        '',
+        '소중한 행사 계약을 확정해 주셔서 진심으로 감사드립니다.',
+        when + ' 일정에 맞춰 정성과 품격을 담아 꼼꼼히 준비하겠습니다.',
+        '',
+        '진행 중 문의나 변경 사항이 있으시면 언제든 편하게 연락 주세요 😊',
+        '',
+        '📞 문의 : 02-978-6677'
+      ];
+      return lines.join('\n');
+    }
+
     function collectContract() {
       const c = recalcContract();
       const prev = editingContractId ? contracts.find((x) => x.id === editingContractId) : null;
@@ -1879,6 +1897,10 @@
       ['ctDate', 'ctDate2'].forEach((id) => { const e = $(id); if (e) e.addEventListener('change', () => { if (!$('ctSignDate').value) $('ctSignDate').value = $('ctDate').value; }); });
       $('ctSaveBtn').addEventListener('click', saveContract);
       $('ctPrintBtn').addEventListener('click', () => printDoc('contract'));
+      $('ctKakaoBtn').addEventListener('click', () => {
+        if (!val('ctCustomer')) { toast('고객명(발주자)을 먼저 입력해 주세요.'); $('ctCustomer').focus(); return; }
+        copyText(contractKakaoText());
+      });
       $('ctSheetBtn').addEventListener('click', () => pushContractToSheet(null));
       $('ctCancelBtn').addEventListener('click', () => {
         if (!editingContractId) {
