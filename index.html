@@ -64,6 +64,27 @@
 <body class="bg-slate-50 text-slate-900 min-h-screen">
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
 
+  <!-- ❌ 계약 취소 확인창 -->
+  <div id="ctCancelModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+      <h3 class="text-base font-bold text-rose-700">❌ 계약 취소</h3>
+      <p id="ctCancelWho" class="mt-1.5 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700"></p>
+      <label for="ctCancelReason" class="mt-3 block text-xs font-semibold text-slate-700">취소 사유 (선택 — 취소된 행사 폴더에 함께 보관됩니다)</label>
+      <textarea id="ctCancelReason" rows="3" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-rose-400 focus:outline-none" placeholder="예: 고객 일정 변경, 행사 14일 전 취소 · 위약금 30% 안내"></textarea>
+      <div class="mt-1.5 flex flex-wrap gap-1.5">
+        <button type="button" data-cancel-quick="고객 일정 변경" class="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50">고객 일정 변경</button>
+        <button type="button" data-cancel-quick="고객 변심" class="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50">고객 변심</button>
+        <button type="button" data-cancel-quick="연락 두절" class="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50">연락 두절</button>
+        <button type="button" data-cancel-quick="중복 예약 정리" class="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50">중복 예약 정리</button>
+      </div>
+      <p id="ctCancelSheetNote" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-[11px] leading-relaxed text-rose-700"></p>
+      <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+        <button id="ctCancelDismiss" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">돌아가기</button>
+        <button id="ctCancelConfirm" type="button" data-stage="1" class="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700">계약 취소 확정</button>
+      </div>
+    </div>
+  </div>
+
   <header class="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
       <div class="flex items-center gap-2.5">
@@ -646,6 +667,7 @@
           <p id="ctEditMeta" class="text-xs text-amber-800/80"></p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
+          <button id="ctCancelEditBtn" type="button" class="rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50">❌ 이 계약 취소</button>
           <button id="newContractBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">새 계약서</button>
         </div>
       </div>
@@ -945,7 +967,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-bold text-slate-900">📁 계약서 보관 폴더 (<span id="ctArchiveCount">0</span>건)</h3>
-          <p class="text-xs text-slate-500">보관된 계약서를 [불러오기/수정]으로 열어 고칠 수 있습니다. 고친 뒤 [계약 수정 저장]을 누르면 보관 폴더와 구글 시트 예약장부의 같은 행이 함께 갱신됩니다.</p>
+          <p class="text-xs text-slate-500">보관된 계약서를 [불러오기/수정]으로 열어 고칠 수 있습니다. 고친 뒤 [계약 수정 저장]을 누르면 보관 폴더와 구글 시트 예약장부의 같은 행이 함께 갱신됩니다. 계약이 취소되면 [❌ 계약 취소]를 눌러 아래 📁 취소된 행사 폴더로 옮깁니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="ctSearchInput" type="text" placeholder="고객명·상담자·날짜 검색" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none" />
@@ -953,6 +975,16 @@
         </div>
       </div>
       <div id="ctArchiveList" class="space-y-2.5"></div>
+    </div>
+
+    <div class="no-print rounded-2xl border border-rose-200 bg-white p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-slate-900">📁 취소된 행사 폴더 (<span id="ctCancelCount">0</span>건)</h3>
+          <p class="text-xs text-slate-500">계약을 취소하면 계약서 폴더에서 이곳으로 옮겨지고, 취소 일시·취소 사유가 함께 보관됩니다. 예약장부 상태는 「취소」로 바뀌어 그 날짜·시간·홀은 다시 예약할 수 있습니다. 잘못 취소했으면 [♻️ 복구], 기록을 없애려면 [🗑 완전 삭제]를 누르세요. (이 기기에 저장됩니다)</p>
+        </div>
+      </div>
+      <div id="ctCancelList" class="space-y-2.5"></div>
     </div>
   </section>
 
@@ -1540,14 +1572,25 @@
     }
 
     async function sheetPost(action, payload) {
-      const res = await fetch(SHEET_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(Object.assign({ action: action }, payload || {})),
-        redirect: 'follow'
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
+      // 응답이 오지 않으면 20초 뒤 중단한다(화면이 「동기화 중」에 멈춰 있지 않도록)
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+      try {
+        const res = await fetch(SHEET_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+          redirect: 'follow',
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw new Error('응답 시간 초과');
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
     async function pullFromSheet(quiet) {
@@ -1600,9 +1643,11 @@
         renderBookings();
         renderDdaySelect();
         setSyncState('ok');
+        return true;
       } catch (err) {
         setSyncState('error', '시트 저장 실패 · 이 기기에만 저장됨');
         showToast('구글 시트 저장에 실패했습니다. "시트 새로고침" 후 다시 등록해 주세요.');
+        return false;
       }
     }
 
@@ -2762,6 +2807,7 @@ ${discountBlock}
         !q || [c.customer, c.counselor, c.date, c.savedDate, c.hall].some(v => String(v || '').toLowerCase().indexOf(q) >= 0)
       );
       document.getElementById('ctArchiveCount').textContent = savedContracts.length;
+      renderCancelledContracts();
       const listEl = document.getElementById('ctArchiveList');
       if (filtered.length === 0) {
         listEl.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">보관된 계약서가 없습니다. 위 [✅ 계약 체결(확정)] 버튼을 눌러 저장해 보세요.</div>';
@@ -2775,10 +2821,181 @@ ${discountBlock}
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" data-ct-load="${c.id}" class="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-50">✏️ 불러오기/수정</button>
+            <button type="button" data-ct-cancel="${c.id}" class="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50">❌ 계약 취소</button>
             <button type="button" data-ct-del="${c.id}" class="rounded-lg px-2.5 py-1.5 text-xs text-slate-400 hover:bg-rose-50 hover:text-rose-600">삭제</button>
           </div>
         </div>`).join('');
       renderCtBookingSelect();
+    }
+
+    // ── ❌ 계약 취소 · 📁 취소된 행사 폴더 ────────────────────────
+    const CANCELLED_STORAGE_KEY = 'haneul_cancelled_contracts_v1';
+    let cancelledContracts = loadCancelledContracts();
+    let cancelTargetId = null;
+
+    function loadCancelledContracts() {
+      try {
+        const raw = localStorage.getItem(CANCELLED_STORAGE_KEY);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+      } catch (e) {}
+      return [];
+    }
+    function saveCancelledContracts() {
+      try { localStorage.setItem(CANCELLED_STORAGE_KEY, JSON.stringify(cancelledContracts)); } catch (e) {}
+    }
+
+    function renderCancelledContracts() {
+      const countEl = document.getElementById('ctCancelCount');
+      if (countEl) countEl.textContent = cancelledContracts.length;
+      const listEl = document.getElementById('ctCancelList');
+      if (!listEl) return;
+      if (cancelledContracts.length === 0) {
+        listEl.innerHTML = '<div class="rounded-xl border border-dashed border-rose-200 p-6 text-center text-xs text-slate-400">취소된 행사가 없습니다. 계약서 폴더에서 [❌ 계약 취소]를 누르면 이곳으로 옮겨집니다.</div>';
+        return;
+      }
+      listEl.innerHTML = cancelledContracts.map(c => `
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/40 px-4 py-3">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900"><span class="text-slate-500 line-through">${esc(c.customer)}</span> <span class="ml-1 text-xs font-medium text-slate-600">${esc(c.hall)} · ${esc(c.type || c.eventName)}</span><span class="ml-1 rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-semibold text-white">취소</span>${c.bookingId ? ' <span class="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600">장부 연동</span>' : ''}</div>
+            <div class="text-xs text-slate-600">행사 ${esc(dateLabel(c.date, c.slot))} · 총액 ${money(c.total)}원 (계약금 ${money(c.deposit)}원)</div>
+            <div class="text-xs text-rose-700">취소 ${esc(c.cancelledAt || '')} · 사유: ${esc(c.cancelReason || '미기재')}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-ct-restore="${c.id}" class="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">♻️ 복구</button>
+            <button type="button" data-ct-purge="${c.id}" class="rounded-lg px-2.5 py-1.5 text-xs text-slate-400 hover:bg-rose-100 hover:text-rose-700">🗑 완전 삭제</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function resetCancelConfirmBtn() {
+      const btn = document.getElementById('ctCancelConfirm');
+      if (!btn) return;
+      btn.dataset.stage = '1';
+      btn.disabled = false;
+      btn.textContent = '계약 취소 확정';
+      btn.classList.remove('bg-rose-700');
+      btn.classList.add('bg-rose-600');
+      clearTimeout(window.__cancelStageTimer);
+    }
+
+    function openCancelContractModal(id) {
+      const c = savedContracts.find(x => x.id === id);
+      if (!c) { showToast('취소할 계약서를 찾지 못했습니다.'); return; }
+      cancelTargetId = id;
+      const who = document.getElementById('ctCancelWho');
+      if (who) who.innerHTML = `<b>${esc(c.customer || '이름 없음')}</b> · ${esc(c.hall || '')} · ${esc(dateLabel(c.date, c.slot))} · 총액 ${money(c.total)}원 · 계약금 ${money(c.deposit)}원`;
+      const reason = document.getElementById('ctCancelReason');
+      if (reason) reason.value = '';
+      const note = document.getElementById('ctCancelSheetNote');
+      if (note) note.textContent = c.bookingId
+        ? '확인하면 ① 계약서 폴더에서 빠지고 ② 📁 취소된 행사 폴더로 옮겨지며 ③ 예약장부의 같은 행 상태가 「취소」로 바뀝니다(기록은 남습니다). 그 날짜·시간·홀은 다시 예약할 수 있게 됩니다.'
+        : '확인하면 ① 계약서 폴더에서 빠지고 ② 📁 취소된 행사 폴더로 옮겨집니다. 이 계약서는 예약장부와 연동되어 있지 않아 장부 상태는 바뀌지 않습니다.';
+      resetCancelConfirmBtn();
+      const m = document.getElementById('ctCancelModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      setTimeout(() => { if (reason) reason.focus(); }, 60);
+    }
+
+    function closeCancelContractModal() {
+      const m = document.getElementById('ctCancelModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      cancelTargetId = null;
+      clearTimeout(window.__cancelStageTimer);
+      resetCancelConfirmBtn();
+    }
+
+    // 예약장부(구글 시트)의 한 건 상태만 바꿔다(행은 지우지 않는다). 성공하면 true.
+    async function setLedgerStatus(bookingId, status, reason) {
+      if (!bookingId || !SHEET_API_URL) return false;
+      let b = bookings.find(x => String(x.id) === String(bookingId));
+      if (!b) {
+        try {
+          const res = await fetch(SHEET_API_URL + '?t=' + Date.now(), { redirect: 'follow', cache: 'no-store' });
+          const data = await res.json();
+          if (data && data.ok) b = normalizeBookings(data.bookings).find(x => String(x.id) === String(bookingId));
+        } catch (e) {}
+      }
+      if (!b) return false;
+      const stamp = localISO() + ' ' + nowHM();
+      const memo = String(b.memo || '').trim();
+      if (status === '취소') {
+        const note = '계약취소 ' + stamp + (reason ? ' · ' + reason : '');
+        b.memo = memo ? (memo + ' / ' + note) : note;
+      } else if (!/취소/.test(memo)) {
+        b.memo = memo ? (memo + ' / 계약복구 ' + stamp) : ('계약복구 ' + stamp);
+      }
+      b.status = status;
+      const local = bookings.find(x => String(x.id) === String(b.id));
+      if (local) Object.assign(local, b); else bookings.push(b);
+      saveBookings();
+      const ok = await pushBooking(b);
+      renderCalendar();
+      renderWeeklySheet();
+      if (typeof renderHalls === 'function') renderHalls();
+      return ok !== false;
+    }
+
+    async function executeContractCancel() {
+      const id = cancelTargetId;
+      const c = savedContracts.find(x => x.id === id);
+      if (!c) { closeCancelContractModal(); return; }
+      const reasonEl = document.getElementById('ctCancelReason');
+      const reason = (reasonEl ? reasonEl.value : '').trim();
+      const linked = c.bookingId ? bookings.find(b => String(b.id) === String(c.bookingId)) : null;
+      const record = Object.assign({}, c, {
+        cancelledAt: localISO() + ' ' + nowHM(),
+        cancelReason: reason,
+        prevBookingStatus: (linked && linked.status && linked.status !== '취소') ? linked.status : '계약확정'
+      });
+      cancelledContracts.unshift(record);
+      saveCancelledContracts();
+      savedContracts = savedContracts.filter(x => x.id !== id);
+      saveContracts();
+      if (editingContractId === id) setContractEditing(null);
+      closeCancelContractModal();
+      renderCancelledContracts();
+      renderContractArchive();
+      showToast(`'${c.customer || '고객'}'님 계약을 취소해 📁 취소된 행사 폴더로 옮겼습니다.`);
+      if (!c.bookingId) return;
+      const ok = await setLedgerStatus(c.bookingId, '취소', reason);
+      if (ok) {
+        showToast(`예약장부 상태를 「취소」로 바꿨습니다.${c.date ? ' ' + shortDateLabel(c.date) + ' ' + (c.slot || '') + ' ' + (c.hall || '') + ' 예약이 풀렸습니다.' : ''}`);
+      } else {
+        showToast('계약서는 취소 폴더로 옮겼지만 예약장부 상태를 바꾸지 못했습니다. 📁 취소된 행사 폴더에서 [♻️ 복구]한 뒤 다시 취소해 주세요.');
+      }
+    }
+
+    async function restoreCancelledContract(id) {
+      const rec = cancelledContracts.find(x => x.id === id);
+      if (!rec) return;
+      const go = window.confirm(`'${rec.customer || '고객'}'님 계약을 계약서 폴더로 되돌릴까요?\n\n· 행사: ${dateLabel(rec.date, rec.slot)}\n· 예약장부 상태도 「${rec.prevBookingStatus || '계약확정'}」로 되돌립니다.`);
+      if (!go) return;
+      const back = Object.assign({}, rec);
+      delete back.cancelledAt;
+      delete back.cancelReason;
+      delete back.prevBookingStatus;
+      savedContracts.unshift(back);
+      saveContracts();
+      cancelledContracts = cancelledContracts.filter(x => x.id !== id);
+      saveCancelledContracts();
+      renderContractArchive();
+      renderCancelledContracts();
+      showToast(`'${rec.customer || '고객'}'님 계약을 계약서 폴더로 되돌렸습니다.`);
+      if (!rec.bookingId) return;
+      const ok = await setLedgerStatus(rec.bookingId, rec.prevBookingStatus || '계약확정');
+      if (ok) showToast('예약장부 상태도 「' + (rec.prevBookingStatus || '계약확정') + '」로 되돌렸습니다.');
+      else showToast('예약장부 상태는 되돌리지 못했습니다. 계약서를 불러와 [계약 수정 저장]을 누르면 장부에 다시 반영됩니다.');
+    }
+
+    function purgeCancelledContract(id) {
+      const rec = cancelledContracts.find(x => x.id === id);
+      if (!rec) return;
+      const go = window.confirm(`'${rec.customer || '고객'}'님 취소 기록을 폴더에서 완전히 지울까요?\n(예약장부의 「취소」 기록은 그대로 남습니다. 되돌릴 수 없습니다.)`);
+      if (!go) return;
+      cancelledContracts = cancelledContracts.filter(x => x.id !== id);
+      saveCancelledContracts();
+      renderCancelledContracts();
+      showToast('취소된 행사 기록을 폴더에서 지웠습니다.');
     }
 
     // ── 계약서 불러오기 · 수정 저장 ────────────────────────────
@@ -4153,6 +4370,8 @@ ${discountBlock}
     document.getElementById('ctArchiveList').addEventListener('click', e => {
       const loadBtn = e.target.closest('button[data-ct-load]');
       if (loadBtn) { loadContractFromArchive(loadBtn.dataset.ctLoad); return; }
+      const cancelBtn = e.target.closest('button[data-ct-cancel]');
+      if (cancelBtn) { openCancelContractModal(cancelBtn.dataset.ctCancel); return; }
       const delBtn = e.target.closest('button[data-ct-del]');
       if (delBtn) {
         savedContracts = savedContracts.filter(x => x.id !== delBtn.dataset.ctDel);
@@ -4161,6 +4380,46 @@ ${discountBlock}
         else renderContractArchive();
         showToast('보관된 계약서를 삭제했습니다.');
       }
+    });
+
+    // ── ❌ 계약 취소 · 📁 취소된 행사 폴더 이벤트 ─────────────────
+    document.getElementById('ctCancelList').addEventListener('click', e => {
+      const rBtn = e.target.closest('button[data-ct-restore]');
+      if (rBtn) { restoreCancelledContract(rBtn.dataset.ctRestore); return; }
+      const pBtn = e.target.closest('button[data-ct-purge]');
+      if (pBtn) { purgeCancelledContract(pBtn.dataset.ctPurge); return; }
+    });
+    document.getElementById('ctCancelEditBtn').addEventListener('click', () => {
+      if (!editingContractId) { showToast('먼저 계약서 폴더에서 계약서를 불러와 주세요.'); return; }
+      openCancelContractModal(editingContractId);
+    });
+    document.getElementById('ctCancelDismiss').addEventListener('click', closeCancelContractModal);
+    document.getElementById('ctCancelModal').addEventListener('click', e => {
+      if (e.target.id === 'ctCancelModal') closeCancelContractModal();
+    });
+    document.querySelectorAll('#ctCancelModal [data-cancel-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ta = document.getElementById('ctCancelReason');
+        if (ta) { ta.value = btn.dataset.cancelQuick; ta.focus(); }
+      });
+    });
+    document.getElementById('ctCancelConfirm').addEventListener('click', e => {
+      const btn = e.currentTarget;
+      if (btn.dataset.stage !== '2') {
+        btn.dataset.stage = '2';
+        btn.textContent = '정말 취소합니다 — 한 번 더 누르세요';
+        btn.classList.remove('bg-rose-600');
+        btn.classList.add('bg-rose-700');
+        clearTimeout(window.__cancelStageTimer);
+        window.__cancelStageTimer = setTimeout(resetCancelConfirmBtn, 6000);
+        return;
+      }
+      btn.disabled = true;
+      executeContractCancel().finally(() => { btn.disabled = false; });
+    });
+    document.addEventListener('keydown', e => {
+      const m = document.getElementById('ctCancelModal');
+      if (e.key === 'Escape' && m && !m.classList.contains('hidden')) closeCancelContractModal();
     });
 
     document.getElementById('exportContractsCsvBtn').addEventListener('click', () => {
