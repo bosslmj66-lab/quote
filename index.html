@@ -71,6 +71,7 @@
     #printRoot .pdf-doc table { font-size: 9.5pt; }
     #printRoot .pdf-doc .rc-in, #printRoot .pdf-doc .fill-in { border: 0 !important; border-bottom: 1px solid #cbd5e1 !important; background: transparent !important; display: inline-block; }
     #printRoot .pdf-doc img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #printRoot .pdf-doc pre, #printRoot .pdf-doc p, #printRoot .pdf-doc td { overflow-wrap: anywhere; word-break: break-word; }
     @media print {
       body.pdf-printing { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
       body.pdf-printing > *:not(#printRoot) { display: none !important; }
@@ -4866,6 +4867,9 @@ ${discountBlock}
   // 화면에 있는 서류를 최신 상태로 다시 그린다 (각 페이지의 함수 이름이 달라 존재하는 것만 호출)
   function prepare(kind) {
     try {
+      // 페이지 스크립트가 클로저 안에 있으면 이 훅으로 그린다 (출장 케이터링)
+      var hooks = window.__haneulPrepare;
+      if (hooks && typeof hooks[kind] === 'function') { hooks[kind](); return; }
       if (kind === 'quote') {
         if (typeof renderQuotePrint === 'function') renderQuotePrint();
         else if (typeof calculateAndRender === 'function') calculateAndRender();
