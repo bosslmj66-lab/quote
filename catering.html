@@ -37,6 +37,14 @@
       .stamp-mark { mix-blend-mode: multiply; }
       #printableContract, #printableReceipt, #printableQuote { page-break-inside: auto; }
       #printableContract table, #printableReceipt table, #printableQuote table { font-size: 9.5pt; }
+      #printableContract { font-size: 10.5px !important; line-height: 1.45 !important; }
+      #printableContract td, #printableContract th { padding: 2px 5px !important; }
+      #printableContract h2 { margin-top: 6px !important; margin-bottom: 6px !important; }
+      #printableContract textarea { height: auto !important; min-height: 0 !important; }
+      #printableContract img.stamp-mark { height: 52px !important; width: 52px !important; }
+      #printableReceipt { font-size: 11px !important; }
+      input[type="date"] { -webkit-appearance: none; appearance: none; }
+      input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator { display: none !important; }
     }
     @media screen {
       #qMenuGrid { max-height: none; }
@@ -313,35 +321,35 @@
                   </tr>
                   <tr>
                     <td class="border border-slate-300 px-1.5 py-1 w-[22%]">1인 단가</td>
-                    <td class="border border-slate-300 px-1.5 py-1 w-[28%]"><input id="ctUnit" type="number" min="0" step="1000" class="fill-in w-16 text-right" /> 원</td>
+                    <td class="border border-slate-300 px-1.5 py-1 w-[28%]"><input id="ctUnit" type="text" inputmode="numeric" class="fill-in w-20 text-right" /> 원</td>
                     <td class="border border-slate-300 px-1.5 py-1 w-[22%]">보증 인원</td>
                     <td class="border border-slate-300 px-1.5 py-1"><input id="ctGuests" type="number" min="1" max="500" class="fill-in w-12 text-right" /> 명</td>
                   </tr>
                   <tr>
                     <td class="border border-slate-300 px-1.5 py-1">식사 대금</td>
-                    <td class="border border-slate-300 px-1.5 py-1"><input id="ctFood" type="text" class="fill-in w-full text-right" readonly /> 원</td>
+                    <td class="border border-slate-300 whitespace-nowrap px-1.5 py-1"><input id="ctFood" type="text" class="fill-in w-24 text-right" readonly /> 원</td>
                     <td class="border border-slate-300 px-1.5 py-1">음료 · 주류</td>
-                    <td class="border border-slate-300 px-1.5 py-1"><input id="ctDrinkLabel" type="text" class="fill-in w-full" placeholder="선택 없음" /><input id="ctDrinkFee" type="text" class="fill-in mt-0.5 w-full text-right" readonly /> 원</td>
+                    <td class="border border-slate-300 px-1.5 py-1"><input id="ctDrinkLabel" type="text" class="fill-in w-full" placeholder="선택 없음" /><input id="ctDrinkFee" type="text" class="fill-in mt-0.5 w-24 text-right" readonly /> 원</td>
                   </tr>
                   <tr>
                     <td class="border border-slate-300 px-1.5 py-1">출장 · 운반비</td>
-                    <td class="border border-slate-300 px-1.5 py-1"><input id="ctTravel" type="number" min="0" step="10000" value="0" class="fill-in w-full text-right" /> 원</td>
+                    <td class="border border-slate-300 whitespace-nowrap px-1.5 py-1"><input id="ctTravel" type="text" inputmode="numeric" value="0" class="fill-in w-20 text-right" /> 원</td>
                     <td class="border border-slate-300 px-1.5 py-1">현장 세팅비</td>
-                    <td class="border border-slate-300 px-1.5 py-1"><input id="ctSetup" type="number" min="0" step="10000" value="0" class="fill-in w-full text-right" /> 원</td>
+                    <td class="border border-slate-300 whitespace-nowrap px-1.5 py-1"><input id="ctSetup" type="text" inputmode="numeric" value="0" class="fill-in w-20 text-right" /> 원</td>
                   </tr>
                   <tr>
                     <td class="border border-slate-300 px-1.5 py-1">기타</td>
-                    <td class="border border-slate-300 px-1.5 py-1" colspan="3"><input id="ctOtherLabel" type="text" placeholder="항목명" class="fill-in w-[45%]" /> <input id="ctOtherFee" type="number" min="0" step="10000" value="0" class="fill-in w-[28%] text-right" /> 원</td>
+                    <td class="border border-slate-300 px-1.5 py-1" colspan="3"><input id="ctOtherLabel" type="text" placeholder="항목명" class="fill-in w-[45%]" /> <input id="ctOtherFee" type="text" inputmode="numeric" value="0" class="fill-in w-24 text-right" /> 원</td>
                   </tr>
                   <tr class="bg-slate-50">
                     <td class="border border-slate-300 px-1.5 py-1.5 font-bold">총 계약 금액<br /><span class="text-[9.5px] font-normal text-slate-500">(부가가치세 포함)</span></td>
-                    <td class="border border-slate-300 px-1.5 py-1.5 text-right font-bold" colspan="3"><input id="ctTotal" type="text" class="fill-in w-28 text-right text-[12px] font-bold" readonly /> 원</td>
+                    <td class="border border-slate-300 whitespace-nowrap px-1.5 py-1.5 text-right font-bold" colspan="3"><input id="ctTotal" type="text" class="fill-in w-32 text-right text-[12px] font-bold" readonly /> 원</td>
                   </tr>
                   <tr>
                     <td class="border border-slate-300 px-1.5 py-1">계약금 (선금)</td>
-                    <td class="border border-slate-300 px-1.5 py-1"><input id="ctDeposit" type="number" min="0" step="10000" class="fill-in w-full text-right" /> 원</td>
+                    <td class="border border-slate-300 whitespace-nowrap px-1.5 py-1"><input id="ctDeposit" type="text" inputmode="numeric" class="fill-in w-24 text-right" /> 원</td>
                     <td class="border border-slate-300 px-1.5 py-1">잔금</td>
-                    <td class="border border-slate-300 px-1.5 py-1"><input id="ctBalance" type="text" class="fill-in w-full text-right" readonly /> 원</td>
+                    <td class="border border-slate-300 whitespace-nowrap px-1.5 py-1"><input id="ctBalance" type="text" class="fill-in w-24 text-right" readonly /> 원</td>
                   </tr>
                 </tbody>
               </table>
@@ -1326,7 +1334,7 @@
       const other = num('ctOtherFee');
       const total = food + drink + travel + setup + other;
       let deposit = num('ctDeposit');
-      if (!deposit && total) { deposit = Math.round(total * 0.3); $('ctDeposit').value = deposit; }
+      if (!deposit && total) { deposit = Math.round(total * 0.3); $('ctDeposit').value = money(deposit); }
       const balance = Math.max(0, total - deposit);
       $('ctFood').value = money(food);
       $('ctDrinkFee').value = money(drink);
@@ -1407,7 +1415,7 @@
       $('ctNote').value = r.note || '';
       $('ctDate').value = r.contractDate || r.savedAt.slice(0, 10) || todayISO();
       $('ctSignDate').value = r.signDate || r.contractDate || todayISO();
-      $('ctDeposit').value = r.deposit || '';
+      $('ctDeposit').value = r.deposit ? money(r.deposit) : '';
       recalcContract();
       if (r.deposit) $('ctDeposit').value = r.deposit;
       $('ctSourceLabel').textContent = '보관된 계약서(' + (r.no || r.savedAt) + ')를 불러왔습니다 · ' + (r.place || '');
@@ -1747,7 +1755,9 @@
       if (i >= 0) contracts[i] = rcContract;
       saveReceipts(); saveContracts(); renderContractArchive();
       $('rcPrev').value = rcContract.received.reduce((a, x) => a + (Number(x.amount) || 0), 0);
-      $('rcAmount').value = Math.max(0, (Number(rcContract.total) || 0) - Number($('rcPrev').value || 0));
+      const remaining = Math.max(0, (Number(rcContract.total) || 0) - Number($('rcPrev').value || 0));
+      if (remaining > 0) $('rcType').value = '잔금 영수';
+      $('rcAmount').value = remaining;
       recalcReceipt();
       toast('영수 기록을 남겼습니다. (' + rec.no + ' · ' + won(rec.amount) + ')');
     }
@@ -1844,6 +1854,14 @@
 
       // 계약서
       ['ctUnit', 'ctGuests', 'ctTravel', 'ctSetup', 'ctOtherFee', 'ctDeposit'].forEach((id) => { const e = $(id); if (e) e.addEventListener('input', recalcContract); });
+      ['ctUnit', 'ctTravel', 'ctSetup', 'ctOtherFee', 'ctDeposit'].forEach((id) => {
+        const e = $(id); if (!e) return;
+        e.addEventListener('blur', () => {
+          const n = num(id);
+          e.value = n ? money(n) : (id === 'ctUnit' ? '' : '0');
+          recalcContract();
+        });
+      });
       ['ctDate', 'ctDate2'].forEach((id) => { const e = $(id); if (e) e.addEventListener('change', () => { if (!$('ctSignDate').value) $('ctSignDate').value = $('ctDate').value; }); });
       $('ctSaveBtn').addEventListener('click', saveContract);
       $('ctPrintBtn').addEventListener('click', () => printDoc('contract'));
