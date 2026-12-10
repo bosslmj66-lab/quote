@@ -1572,14 +1572,25 @@
     }
 
     async function sheetPost(action, payload) {
-      const res = await fetch(SHEET_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(Object.assign({ action: action }, payload || {})),
-        redirect: 'follow'
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
+      // 응답이 오지 않으면 20초 뒤 중단한다(화면이 「동기화 중」에 멈춰 있지 않도록)
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+      try {
+        const res = await fetch(SHEET_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+          redirect: 'follow',
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw new Error('응답 시간 초과');
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
     async function pullFromSheet(quiet) {
@@ -2949,7 +2960,7 @@ ${discountBlock}
       if (ok) {
         showToast(`예약장부 상태를 「취소」로 바꿨습니다.${c.date ? ' ' + shortDateLabel(c.date) + ' ' + (c.slot || '') + ' ' + (c.hall || '') + ' 예약이 풀렸습니다.' : ''}`);
       } else {
-        showToast('계약서는 취소 폴더로 옮겼지만 예약장부 상태를 바꾸지 못했습니다. [시트 새로고침] 후 다시 시도해 주세요.');
+        showToast('계약서는 취소 폴더로 옮겼지만 예약장부 상태를 바꾸지 못했습니다. 📁 취소된 행사 폴더에서 [♻️ 복구]한 뒤 다시 취소해 주세요.');
       }
     }
 
@@ -2972,7 +2983,7 @@ ${discountBlock}
       if (!rec.bookingId) return;
       const ok = await setLedgerStatus(rec.bookingId, rec.prevBookingStatus || '계약확정');
       if (ok) showToast('예약장부 상태도 「' + (rec.prevBookingStatus || '계약확정') + '」로 되돌렸습니다.');
-      else showToast('예약장부 상태는 되돌리지 못했습니다. [시트 새로고침] 후 확인해 주세요.');
+      else showToast('예약장부 상태는 되돌리지 못했습니다. 계약서를 불러와 [계약 수정 저장]을 누르면 장부에 다시 반영됩니다.');
     }
 
     function purgeCancelledContract(id) {
