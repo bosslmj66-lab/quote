@@ -237,7 +237,7 @@
 <header class="nav">
   <div class="wrap nav-in">
     <img class="nav-logo" id="navLogo" alt="하늘정원더파티 로고" />
-    <div class="nav-name">하늘정원더파티<span>JUNG-RANG · SINCE 2013</span></div>
+    <div class="nav-name">하늘정원더파티<span>MUK-DONG · JUNG-RANG</span></div>
     <nav class="nav-right">
       <a class="nav-link" href="#gallery">공간 보기</a>
       <a class="nav-link" href="#halls">홀 안내</a>
@@ -257,7 +257,7 @@
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="wrap hero-in">
       <div class="hero-copy">
-        <p class="eyebrow">중랑구 묵동 · 먹골역 도보 3분</p>
+        <p class="eyebrow">중랑구 묵동 · 먹골역 1번 출구 인근</p>
         <h1>한 번의 행사를 위해<br><em>네 개의 홀</em>을 준비했습니다</h1>
         <p class="lead">돌잔치부터 칠순·고희연, 가족연회, 기업 송년회까지. 130여 가지 한·중·일·양식 뷔페와 단독홀, 넉넉한 무료 주차를 한자리에서. 원하는 조건만 고르시면 예상 금액이 바로 나옵니다.</p>
         <div class="hero-cta">
@@ -839,14 +839,22 @@
   /* ── 복사 ── */
   $('btnCopy').addEventListener('click', function(){
     var text = state.sum;
+    var settled = false;
     var done = function(){
       var ok = $('copyOk');
       ok.classList.add('on');
       setTimeout(function(){ ok.classList.remove('on'); }, 2600);
     };
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done, function(){ legacy(); });
-    }else{ legacy(); }
+      var timer = setTimeout(function(){ if(!settled){ settled = true; legacy(); } }, 1200);
+      try{
+        navigator.clipboard.writeText(text).then(function(){
+          if(settled) return; settled = true; clearTimeout(timer); done();
+        }, function(){
+          if(settled) return; settled = true; clearTimeout(timer); legacy();
+        });
+      }catch(e){ clearTimeout(timer); if(!settled){ settled = true; legacy(); } }
+    }else{ settled = true; legacy(); }
     function legacy(){
       var ta = document.createElement('textarea');
       ta.value = text;
