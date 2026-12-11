@@ -193,6 +193,14 @@
 
   <!-- ═══════════════════ 1. 10초 견적서 ═══════════════════ -->
   <section id="tabQuote" class="tab-section mx-auto max-w-6xl px-4 py-5 sm:px-6">
+    <div class="mb-4 rounded-2xl border border-rose-200 bg-rose-50/70 p-3">
+      <p class="text-xs font-bold text-rose-900">📖 출장 장부 · 계약서에서 불러오기</p>
+      <p class="mt-0.5 text-[11px] leading-relaxed text-rose-800/80">출장 장부에 등록된 일정을 고르면 그 건의 계약서 내용(메뉴·인원·운송·세팅·기타)으로 견적서를 다시 채웁니다.</p>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        <select id="qLoadBookingSelect" class="min-w-0 flex-1 rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"></select>
+        <button id="qLoadBookingBtn" type="button" class="shrink-0 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700">불러오기/수정</button>
+      </div>
+    </div>
     <div id="quoteFormGrid" class="grid gap-5 lg:grid-cols-[1fr_360px]">
       <div class="space-y-4">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
@@ -1210,7 +1218,8 @@
           (on ? 'bg-white font-semibold text-slate-900 shadow-sm' : 'font-medium text-slate-600 hover:text-slate-900');
       });
       if (tab === 'ledger') renderLedger();
-      if (tab === 'receipt') renderReceiptContractSelect();
+      if (tab === 'receipt') { renderReceiptContractSelect(); autoFillReceiptOnOpen(); }
+      if (tab === 'quote') { renderQuoteBookingSelect(); if (!ledger.length) pullLedger(true); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1428,6 +1437,66 @@
         travel: c.travel, setup: c.setup, otherLabel: c.otherLabel, other: c.other,
         total: c.total, deposit: c.deposit
       };
+    }
+
+    // ── 📖 출장 장부·계약서에서 견적서 채우기 ──────────────
+    function renderQuoteBookingSelect() {
+      const sel = $('qLoadBookingSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      const rows = ledger.filter((b) => b.status !== '취소')
+        .slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slot).localeCompare(String(b.slot)));
+      sel.innerHTML = '<option value="">-- 출장 장부에서 고르세요 --</option>' + rows.map((b) => {
+        const ct = contracts.find((c) => c.sheetId && String(c.sheetId) === String(b.id))
+          || contracts.find((c) => (c.date || '') === (b.date || '') && (c.customer || '').trim() === (b.customer || '').trim());
+        return '<option value="' + esc(b.id) + '">' + esc(b.date) + ' ' + esc(String(b.slot || '').replace('출장 ', ''))
+          + ' · ' + esc(b.customer || '') + ' (' + (b.guests || 0) + '명)' + (ct ? ' · 계약서 있음' : '') + '</option>';
+      }).join('');
+      if (prev && rows.some((b) => String(b.id) === String(prev))) sel.value = prev;
+    }
+
+    function fillQuoteFromBooking(id) {
+      const b = ledger.find((x) => String(x.id) === String(id));
+      if (!b) { toast('출장 장부에서 불러올 일정을 먼저 골라 주세요.'); return false; }
+      const c = contracts.find((x) => x.sheetId && String(x.sheetId) === String(b.id))
+        || contracts.find((x) => (x.date || '') === (b.date || '') && (x.customer || '').trim() === (b.customer || '').trim())
+        || null;
+      editingQuoteId = null;
+      $('qCustomer').value = b.customer || (c && c.customer) || '';
+      $('qPhone').value = b.phone || (c && c.phone) || '';
+      $('qEventName').value = (c && c.eventName) || b.type || '';
+      const type = (c && c.eventType) || b.type || '';
+      const selT = $('qEventType');
+      const preset = Array.prototype.some.call(selT.options, (o) => o.value === type);
+      if (type && preset) { selT.value = type; $('qEventTypeCustom').classList.add('hidden'); }
+      else { selT.value = CUSTOM_TYPE; $('qEventTypeCustom').value = type; $('qEventTypeCustom').classList.remove('hidden'); }
+      $('qDate').value = b.date || (c && c.date) || '';
+      const tRaw = String((c && c.time) || b.slot || '').replace('출장 ', '').trim();
+      const t = /^\d{1,2}:\d{2}$/.test(tRaw) ? (tRaw.length === 4 ? '0' + tRaw : tRaw) : '';
+      if (t) $('qTime').value = t;
+      if ((c && c.place) || b.place) $('qPlace').value = (c && c.place) || b.place;
+      if (c && c.siteNote) $('qSiteMemo').value = c.siteNote;
+      setGuests((c && c.guests) || b.guests || 80);
+      if (c) {
+        if (c.menuId && findMenu(c.menuId)) selectedMenuId = c.menuId;
+        else if (c.menuName) { const found = menus.find((m) => m.name === c.menuName); if (found) selectedMenuId = found.id; }
+        const r = document.querySelector('input[name="qDrink"][value="' + String(c.drinkPer || 0) + '"]');
+        if (r) r.checked = true;
+        $('qTravel').value = c.travel || '';
+        $('qSetup').value = c.setup || '';
+        $('qOtherLabel').value = c.otherLabel || '';
+        $('qOtherFee').value = c.other || '';
+      }
+      renderMenuGrid(); renderMenuDetail(); recalcQuote();
+      const notes = [];
+      if (!c) notes.push('연결된 계약서가 없아 장부의 이름·날짜·인원만 채웠습니다');
+      if (c && c.unit) {
+        const m = findMenu(selectedMenuId);
+        if (m && Number(m.price) !== Number(c.unit)) notes.push('계약 단가 ' + won(c.unit) + '와 메뉴판 단가 ' + won(m.price) + '가 달라 메뉴판 단가로 계산됩니다');
+      }
+      toast('출장 장부 ' + b.date + ' ' + (b.customer || '') + ' 일정으로 견적서를 채웠습니다.' + (notes.length ? ' · ' + notes.join(' · ') : ''));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return true;
     }
 
     function saveQuote() {
@@ -2401,9 +2470,11 @@
     }
 
     let rcContract = null;
-    function fillReceiptFromContract(id) {
-      const c = contracts.find((x) => x.id === id);
+    let rcContractSaved = false; // 보관 폴더에 있는 계약서인지(저장 전 초안이면 false)
+    function fillReceiptFromContract(idOrRec) {
+      const c = (idOrRec && typeof idOrRec === 'object') ? idOrRec : contracts.find((x) => x.id === idOrRec);
       rcContract = c || null;
+      rcContractSaved = !!(c && contracts.some((x) => x.id === c.id));
       if (!c) { recalcReceipt(); return; }
       $('rcPrev').value = (c.received || []).reduce((a, r) => a + (Number(r.amount) || 0), 0);
       $('rcTotalInput').value = c.total || 0;
@@ -2412,6 +2483,32 @@
       $('rcType').value = (c.received && c.received.length) ? '잔금 영수' : '계약금 영수';
       $('rcAmount').value = (c.received && c.received.length) ? bal : (c.deposit || bal);
       if ($('rcDate') && !$('rcDate').value) $('rcDate').value = todayISO();
+      recalcReceipt();
+    }
+
+    // 영수증 탭을 열 때: 계약서 화면에 열려 있는 건(또는 같은 고객·날짜의 보관 계약서)을 자동으로 골라 채운다
+    function autoFillReceiptOnOpen() {
+      if (rcContract) { recalcReceipt(); return; }
+      let id = '';
+      if (editingContractId && contracts.some((c) => c.id === editingContractId)) id = editingContractId;
+      if (!id) {
+        const name = (val('ctCustomer') || '').trim();
+        const date = val('ctDate2');
+        const found = name ? contracts.find((c) => (c.customer || '').trim() === name && (!date || c.date === date)) : null;
+        if (found) id = found.id;
+      }
+      if (id) {
+        const sel = $('rcContractSelect');
+        if (sel) sel.value = id;
+        fillReceiptFromContract(id);
+        return;
+      }
+      // 보관 전이라도 계약서 화면에 금액·메뉴·인원이 적혀 있으면 그 값으로 채운다(성명 입력 전이어도)
+      const draft = collectContract();
+      if (draft && (draft.total || draft.guests || draft.menuName || draft.eventName)) {
+        fillReceiptFromContract(draft);
+        return;
+      }
       recalcReceipt();
     }
 
@@ -2434,7 +2531,7 @@
       $('rcDocNo').textContent = rcNo;
       $('rcDocDate').textContent = d;
       $('rcDocDate2').textContent = d;
-      $('rcDocCustomer').textContent = rcContract ? rcContract.customer || '—' : (rcContract && rcContract.customer) || '—';
+      $('rcDocCustomer').textContent = rcContract ? (rcContract.customer || '—') : '—';
       $('rcDocPhone').textContent = rcContract && rcContract.phone ? '(' + rcContract.phone + ')' : '';
       $('rcDocEvent').textContent = rcContract ? ((rcContract.eventName || '-') + ' (' + (rcContract.eventType || '-') + ')') : '—';
       $('rcDocWhen').textContent = rcContract ? (dateLabel(rcContract.date) + ' ' + (rcContract.time || '')) : '—';
@@ -2461,6 +2558,7 @@
     function recordReceipt() {
       const r = recalcReceipt();
       if (!rcContract) { toast('먼저 계약서를 선택해 주세요.'); return; }
+      if (!rcContractSaved) { toast('계약서를 먼저 보관 폴더에 저장해 주세요.'); return; }
       if (!r.amount) { toast('금회 영수 금액을 입력해 주세요.'); return; }
       const rec = {
         no: r.no, date: val('rcDate') || todayISO(), type: val('rcType'), method: val('rcMethod'),
@@ -2679,6 +2777,7 @@
       $('rcDate').addEventListener('change', recalcReceipt);
       $('rcPrintBtn').addEventListener('click', printReceipt);
       $('rcRecordBtn').addEventListener('click', recordReceipt);
+      $('qLoadBookingBtn').addEventListener('click', () => fillQuoteFromBooking(val('qLoadBookingSelect')));
 
       // 장부
       $('lgRefreshBtn').addEventListener('click', () => pullLedger(false));
