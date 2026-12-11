@@ -207,7 +207,8 @@
   .lb .next{right:10px;top:50%;transform:translateY(-50%)}
   .lb figure{margin:0;display:flex;flex-direction:column;align-items:center}
 
-  .mobile-cta{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(20,22,26,.94);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.1)}
+  .mobile-cta{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(16,13,10,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(201,168,106,.28);transform:translateY(118%);opacity:0;pointer-events:none;transition:transform .3s ease,opacity .22s ease;will-change:transform}
+  .mobile-cta.show{transform:translateY(0);opacity:1;pointer-events:auto}
   .mobile-cta .btn{flex:1;padding:12px 10px;font-size:13.5px}
 
   @media (max-width:430px){
@@ -593,10 +594,31 @@
   </figure>
 </div>
 
-<div class="mobile-cta">
+<div class="mobile-cta" id="mobileCta">
   <a class="btn btn-line" href="#estimate">예상 견적</a>
   <a class="btn btn-gold" href="tel:029786677">📞 02-978-6677</a>
 </div>
+
+<script>
+/* 대문(첫 화면)에서는 하단 고정바를 숨기고, 스크롤로 대문이 지나간 뒤에만 보이게 한다 */
+(function(){
+  var cta = document.getElementById('mobileCta');
+  var hero = document.querySelector('.hero');
+  if(!cta || !hero) return;
+  var raf = 0;
+  function sync(){
+    raf = 0;
+    var show = hero.getBoundingClientRect().bottom < 90;
+    if(show !== cta.classList.contains('show')) cta.classList.toggle('show', show);
+  }
+  function queue(){ if(!raf) raf = window.requestAnimationFrame(sync); }
+  window.addEventListener('scroll', queue, {passive:true});
+  window.addEventListener('resize', queue);
+  window.addEventListener('orientationchange', queue);
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
+  else sync();
+})();
+</script>
 
 <script>
 (function(){
