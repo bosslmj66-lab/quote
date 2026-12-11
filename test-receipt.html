@@ -424,6 +424,15 @@
           <button id="resetBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">초기화</button>
         </div>
 
+        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+          <p class="text-xs font-bold text-amber-900">📖 예약 장부 · 계약서에서 불러오기</p>
+          <p class="mt-0.5 text-[11px] leading-relaxed text-amber-800/80">월별 예약현황(홀 예약 장부)의 예약을 고르면 그 건의 계약서 내용(날짜·홀·인원·단가·대관료·상차림·주류·음료)으로 견적서를 다시 채웁니다.</p>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <select id="qtBookingSelect" class="min-w-0 flex-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"></select>
+            <button id="qtLoadBookingBtn" type="button" class="shrink-0 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700">불러오기/수정</button>
+          </div>
+        </div>
+
         <h3 class="text-sm font-bold text-slate-900">1. 고객 및 행사 정보</h3>
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
@@ -1910,6 +1919,8 @@
     }
 
     let selectedHallId = 'gold';
+    // 예약 장부에서 견적서로 불러온 건은 그 건 자신의 룸 잠금을 무시한다(다시 견적을 발행할 수 있게)
+    let quoteIgnoreBookingId = '';
     let activeTab = 'contract';
     let selectedDdayStage = 'D7';
     let bookings = loadLocalBookings();
@@ -2185,7 +2196,7 @@
       const slot = getSlotValue('eventSlot', 'eventSlotCustom');
       grid.innerHTML = HALLS.map(h => {
         const active = h.id === selectedHallId;
-        const conflict = findHallConflict(h.name, dateISO, slot, '');
+        const conflict = findHallConflict(h.name, dateISO, slot, quoteIgnoreBookingId);
         const locked = !!conflict;
         const lockText = locked ? '예약 마감: ' + conflict.customer + ' (' + shortHallName(conflict.hall) + ' ' + slotTimeText(conflict.slot) + ')' : '';
         const base = h.id === 'goldgreen' ? 'col-span-2 ' : '';
@@ -2213,7 +2224,7 @@
       const dateISO = document.getElementById('eventDate').value || '';
       const slot = getSlotValue('eventSlot', 'eventSlotCustom');
       const hall = HALLS.find(h => h.id === selectedHallId) || HALLS[0];
-      const conflict = findHallConflict(hall.name, dateISO, slot, '');
+      const conflict = findHallConflict(hall.name, dateISO, slot, quoteIgnoreBookingId);
       if (hint) {
         if (!dateISO) {
           hint.textContent = '날짜와 시간을 고르면 이미 예약된 홀은 「예약 마감」으로 잠깁니다.';
@@ -4052,6 +4063,125 @@ ${discountBlock}
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // ── 📖 예약 장부·계약서에서 견적서 채우기 ────────────────
+    function renderQuoteBookingSelect() {
+      const sel = document.getElementById('qtBookingSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = bookings.filter(b => b.status !== '취소')
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slot).localeCompare(String(b.slot)));
+      sel.innerHTML = '<option value="">-- 예약 장부에서 고르세요 --</option>' + list.map(b => {
+        const ct = savedContracts.find(c => c.bookingId && String(c.bookingId) === String(b.id));
+        return `<option value="${esc(b.id)}">${esc(b.date)} ${esc(b.slot)} · ${esc(b.hall)} · ${esc(b.customer)} (${b.guests || 0}명) · ${esc(b.status)}${ct ? ' · 계약서 있음' : ''}</option>`;
+      }).join('');
+      if (prev && list.some(b => String(b.id) === String(prev))) sel.value = prev;
+    }
+
+    // 예약(및 연결된 계약서)의 날짜·홀·인원·단가·부대품목을 10초 견적서에 그대로 올린다
+    function fillQuoteFromBooking(id) {
+      const b = bookings.find(x => String(x.id) === String(id));
+      if (!b) { showToast('예약 장부에서 불러올 예약을 먼저 골라 주세요.'); return false; }
+      const found = findContractForBooking(b);
+      const c = found ? found.data : null;
+      const guests = numValue(b.guests);
+      const estimate = numValue(b.estimate);
+      let unit = c ? numValue(firstValue(c.unit)) : 0;
+      if (!unit) unit = numValue(b.unit);
+      if (!unit) unit = (guests && estimate) ? Math.max(0, Math.round(estimate / guests / 1000) * 1000) : 49000;
+      const adult = c ? numValue(firstValue(c.adult, c.guests), guests) : numValue(firstValue(b.adult), guests);
+      const child = c ? numValue(c.child) : numValue(b.child);
+      const unitChild = c ? numValue(firstValue(c.unitChild), 20000) : numValue(firstValue(b.unitChild), 20000);
+      const hallName = (c && c.hall) || b.hall || '';
+      const hall = HALLS.find(h => h.name === hallName)
+        || HALLS.find(h => hallName && (hallName.indexOf(h.name) === 0 || h.name.indexOf(hallName) === 0))
+        || null;
+      if (hall) selectedHallId = hall.id;
+      quoteIgnoreBookingId = b.id;
+
+      document.getElementById('customerName').value = b.customer || (c && c.customer && c.customer !== '고객님' ? c.customer : '') || '';
+      document.getElementById('customerPhone').value = b.phone || (c && c.phone && c.phone !== '-' ? c.phone : '') || '';
+      document.getElementById('eventDate').value = b.date || (c && c.date) || '';
+      setEventTypeValue('eventType', 'eventTypeCustom', (c && (c.eventName || c.type)) || b.type || '일반행사');
+      setSlotValue('eventSlot', 'eventSlotCustom', (c && c.slot) || b.slot || '');
+      const adultClamped = Math.min(500, Math.max(0, adult));
+      document.getElementById('adultCount').value = adultClamped;
+      document.getElementById('adultCountInput').value = String(adultClamped);
+      document.getElementById('childCount').value = child;
+      document.getElementById('adultPrice').value = unit;
+      document.getElementById('childPrice').value = unitChild;
+      document.getElementById('beverageUnit').value = numValue(firstValue(c && c.bevUnit, c && c.beverageUnit, b.bevUnit), 2000);
+      document.getElementById('beverageQty').value = numValue(firstValue(c && c.bevQty, c && c.beverageQty, b.bevQty));
+      document.getElementById('alcoholUnit').value = numValue(firstValue(c && c.alcUnit, c && c.alcoholUnit, b.alcUnit), 5000);
+      document.getElementById('alcoholQty').value = numValue(firstValue(c && c.alcQty, c && c.alcoholQty, b.alcQty));
+
+      // 부대품목: 대관료·상차림은 각 칸으로, 나머지는 기타·아더로
+      const othersList = (c && Array.isArray(c.others) && c.others.length) ? c.others : (Array.isArray(b.others) ? b.others : []);
+      let rental = 0, deco = 0, sawRental = false, sawDeco = false;
+      const rest = [];
+      othersList.forEach(o => {
+        if (!o) return;
+        const name = String(o.name || '').trim();
+        const amt = Number(o.amount) || 0;
+        if (/대관/.test(name) && !sawRental) { rental = amt; sawRental = true; return; }   // 단독홀 대관료
+        if (/상차림|포토존/.test(name) && !sawDeco) { deco = amt; sawDeco = true; return; }
+        if (/^(주류|음료)/.test(name)) return;                                            // 주류·음료는 위 단가·수량 칸으로
+        rest.push({ name: name, amount: amt });
+      });
+      if (sawRental) document.getElementById('rentalFee').value = rental;
+      if (sawDeco) {
+        const decoSel = document.getElementById('decoFee');
+        const decoCustom = document.getElementById('decoFeeCustom');
+        const matched = Array.prototype.find.call(decoSel.options, o => o.value === String(deco));
+        decoSel.value = matched ? matched.value : '__custom__';
+        decoCustom.value = matched ? '' : (deco || '');
+        decoCustom.classList.toggle('hidden', decoSel.value !== '__custom__');
+      }
+      const otherLabelEl = document.getElementById('otherLabel');
+      const otherFeeEl = document.getElementById('otherFee');
+      otherLabelEl.value = '';
+      otherFeeEl.value = 0;
+      OTHER_OPTION_ITEMS.forEach(def => {
+        document.getElementById('optChk' + def.key).checked = false;
+        document.getElementById('optFee' + def.key).value = 0;
+        if (def.custom) document.getElementById('optName' + def.key).value = '';
+      });
+      const customs = OTHER_OPTION_ITEMS.filter(d => d.custom);
+      let dropped = 0;
+      rest.forEach((o, i) => {
+        if (i === 0) { otherLabelEl.value = o.name || ''; otherFeeEl.value = o.amount || 0; return; }
+        const def = customs[i - 1];
+        if (!def) { dropped++; return; }
+        document.getElementById('optChk' + def.key).checked = true;
+        document.getElementById('optName' + def.key).value = o.name || '';
+        document.getElementById('optFee' + def.key).value = o.amount || 0;
+      });
+      highlightOptionRows();
+
+      // 할인: 계약서 할인 금액을 견적서 할인 항목(10만원 단위)으로 옮기고 남는 금액은 알려 준다
+      const disc = numValue(c && c.discount);
+      const dNone = document.getElementById('discNone');
+      const dReview = document.getElementById('discReview');
+      const dSame = document.getElementById('discSameDay');
+      const dOff = document.getElementById('discOffPeak');
+      let note = '';
+      if (!disc) { dNone.checked = true; dReview.checked = false; dSame.checked = false; dOff.checked = false; }
+      else {
+        dNone.checked = false;
+        let left = disc;
+        dReview.checked = left >= 100000; if (dReview.checked) left -= 100000;
+        dSame.checked = left >= 100000; if (dSame.checked) left -= 100000;
+        dOff.checked = false;
+        if (left > 0) note = ' · 할인 ' + money(left) + '원은 견적서 할인 항목에 없어 옮기지 못했습니다';
+      }
+      if (dropped > 0) note += ' · 부대품목 ' + dropped + '건은 견적서 칸(대관료·상차림·기타·아더 2칸)이 넘어 옮기지 못했습니다';
+
+      renderHalls();
+      calculateAndRender();
+      showToast(b.date + ' ' + (b.slot || '') + ' · ' + (b.customer || '예약') + '님 예약으로 견적서를 채웠습니다.' + note);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return true;
+    }
+
     function applyQuoteToForm(item) {
       const hall = HALLS.find(h => h.id === item.hallId) || HALLS.find(h => h.name === item.hallName) || HALLS[0];
       selectedHallId = hall.id;
@@ -4471,7 +4601,7 @@ ${discountBlock}
         btn.classList.toggle('font-medium', !active);
       });
 
-      if (tabName === 'quote') { renderQuoteArchive(); refreshQuoteAvailability(); }
+      if (tabName === 'quote') { renderQuoteArchive(); renderQuoteBookingSelect(); refreshQuoteAvailability(); }
       if (tabName === 'month') setMonthPane(monthPane);
       if (tabName === 'dday') { renderDdaySelect(); renderDdayMessage(); }
       if (tabName === 'contract') { renderContract(); renderContractArchive(); }
@@ -5199,6 +5329,7 @@ ${discountBlock}
     // 견적서 폼을 처음 상태로 (수정 중이던 보관 견적서 연결도 끊는다)
     function resetQuoteForm(quiet) {
       selectedHallId = 'gold';
+      quoteIgnoreBookingId = '';
       document.getElementById('customerName').value = '';
       document.getElementById('customerPhone').value = '';
       document.getElementById('eventDate').value = '2027-03-06';
@@ -5509,6 +5640,9 @@ ${discountBlock}
     document.getElementById('ctToReceiptBtn').addEventListener('click', () => { switchTab('receipt'); fillReceiptFromContract(); });
     document.getElementById('ctToMonthBtn').addEventListener('click', () => { switchTab('month'); setMonthPane('ledger'); });
 
+    document.getElementById('qtLoadBookingBtn').addEventListener('click', () => {
+      fillQuoteFromBooking(document.getElementById('qtBookingSelect').value);
+    });
     document.getElementById('ctSearchInput').addEventListener('input', renderContractArchive);
     document.getElementById('ctLoadBookingBtn').addEventListener('click', () => {
       const id = document.getElementById('ctBookingSelect').value;
