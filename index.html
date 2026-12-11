@@ -424,15 +424,6 @@
           <button id="resetBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">초기화</button>
         </div>
 
-        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
-          <p class="text-xs font-bold text-amber-900">📖 예약 장부 · 계약서에서 불러오기</p>
-          <p class="mt-0.5 text-[11px] leading-relaxed text-amber-800/80">월별 예약현황(홀 예약 장부)의 예약을 고르면 그 건의 계약서 내용(날짜·홀·인원·단가·대관료·상차림·주류·음료)으로 견적서를 다시 채웁니다.</p>
-          <div class="mt-2 flex flex-wrap items-center gap-2">
-            <select id="qtBookingSelect" class="min-w-0 flex-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"></select>
-            <button id="qtLoadBookingBtn" type="button" class="shrink-0 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700">불러오기/수정</button>
-          </div>
-        </div>
-
         <h3 class="text-sm font-bold text-slate-900">1. 고객 및 행사 정보</h3>
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
@@ -5699,9 +5690,6 @@ ${discountBlock}
     document.getElementById('ctToReceiptBtn').addEventListener('click', () => { switchTab('receipt'); fillReceiptFromContract(); });
     document.getElementById('ctToMonthBtn').addEventListener('click', () => { switchTab('month'); setMonthPane('ledger'); });
 
-    document.getElementById('qtLoadBookingBtn').addEventListener('click', () => {
-      fillQuoteFromBooking(document.getElementById('qtBookingSelect').value);
-    });
     document.getElementById('ctSearchInput').addEventListener('input', renderContractArchive);
     document.getElementById('ctLoadBookingBtn').addEventListener('click', () => {
       const id = document.getElementById('ctBookingSelect').value;
