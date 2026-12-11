@@ -5822,7 +5822,8 @@ ${discountBlock}
     document.getElementById('rcFromSourceBtn').addEventListener('click', () => {
       const id = document.getElementById('rcSourceSelect').value;
       if (id) { fillReceiptFromBooking(id); return; }
-      if (fillReceiptFromContract()) return;
+      // 예약을 고르지 않았으면 지금 열려 있는 계약서로 채운다(빈 계약서면 안내만)
+      if (fillReceiptFromContract({ strict: true })) return;
       showToast('예약을 먼저 선택해 주세요.');
     });
     document.getElementById('rcFromContractBtn').addEventListener('click', () => fillReceiptFromContract());
