@@ -4953,7 +4953,8 @@ ${discountBlock}
       set('rcPaidDate', localISO());
       const others = (Array.isArray(v.others) ? v.others : [])
         .filter(o => o && (String(o.name || '').trim() || Number(o.amount)));
-      if (!others.length && v.service) others.push({ name: v.service, amount: 0 });
+      const svc = String(v.service || '').trim();
+      if (!others.length && svc && svc !== '-') others.push({ name: svc, amount: 0 });
       ensureReceiptOtherRows(others.length);
       for (let i = 1; i <= rcOtherRowCount; i++) {
         set('rcOtherName' + i, '');
@@ -5080,7 +5081,8 @@ ${discountBlock}
       const ev = String(d.eventName || '').trim();
       if (ev && ev !== '행사') return true;
       if (Array.isArray(d.others) && d.others.length) return true;
-      if (String(d.service || '').trim()) return true;
+      const svc = String(d.service || '').trim();
+      if (svc && svc !== '-') return true;
       if (!strict) {
         return !!(numValue(d.adult) || numValue(d.child) || numValue(d.unit) || numValue(d.unitChild) || numValue(d.deposit));
       }
