@@ -621,6 +621,96 @@
 </script>
 
 <script>
+/* ── '예상 견적' 앵커 이동 ──
+   단순 #estimate 점프 대신 헤더 높이를 뺀 좌표로 이동하고,
+   갤러리·홀 사진 로딩으로 높이가 조금이라도 바뀌면 300~700ms 사이에 한 번 더 보정한다. */
+(function(){
+  "use strict";
+  var GAP = 10, busy = false, iv = 0, lastEl = null, watchTimer = 0;
+
+  function headerH(){
+    var h = document.querySelector('header.nav');
+    return h ? Math.round(h.getBoundingClientRect().height) : 62;
+  }
+  function pos(){
+    return (window.pageYOffset !== undefined) ? window.pageYOffset : (document.documentElement.scrollTop || 0);
+  }
+  function yOf(el){
+    return Math.max(0, Math.round(el.getBoundingClientRect().top + pos() - headerH() - GAP));
+  }
+  /* 애니메이션 없이 정확한 좌표로 바로 이동 */
+  function jump(y){
+    var d = document.documentElement, prev = d.style.scrollBehavior;
+    d.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    d.style.scrollBehavior = prev;
+  }
+
+  /* 사용자가 직접 스크롤을 시작하면 보정을 멈춘다 */
+  var userMoved = false, marks = [];
+  function stopWatch(){
+    marks.forEach(function(m){ window.removeEventListener(m[0], m[1]); });
+    marks = [];
+    clearTimeout(watchTimer);
+  }
+  function startWatch(){
+    stopWatch();
+    userMoved = false;
+    function stop(){ userMoved = true; stopWatch(); }
+    [['wheel',{passive:true}],['touchmove',{passive:true}],['keydown',{}]].forEach(function(m){
+      marks.push([m[0], stop]);
+      window.addEventListener(m[0], stop, m[1]);
+    });
+    watchTimer = setTimeout(stopWatch, 3000);
+  }
+  function nudge(el){
+    if(userMoved || !el) return;
+    var t = yOf(el);
+    if(Math.abs(pos() - t) > 1) jump(t);
+  }
+
+  function pinToEstimate(){
+    var el = document.getElementById('estimate');
+    if(!el) return;
+    lastEl = el;
+    clearInterval(iv);
+    busy = true;
+    startWatch();
+    window.scrollTo({top: yOf(el), behavior: 'smooth'});
+
+    /* 부드러운 이동이 멈추는 순간을 잡아 정확 좌표로 보정하고, 이미지 로딩 뒤 한 번 더 보정 */
+    var last = -99999, started = Date.now();
+    iv = setInterval(function(){
+      if(userMoved){ clearInterval(iv); busy = false; return; }
+      var cur = pos();
+      if(Math.abs(cur - last) < 1){
+        clearInterval(iv);
+        nudge(el);
+        setTimeout(function(){ nudge(el); }, 320);
+        setTimeout(function(){ nudge(el); busy = false; }, 720);
+        return;
+      }
+      last = cur;
+      if(Date.now() - started > 3000){ clearInterval(iv); busy = false; }
+    }, 70);
+  }
+  window.pinToEstimate = pinToEstimate;
+
+  document.addEventListener('click', function(e){
+    var t = e.target, a = (t && t.closest) ? t.closest('a[href="#estimate"]') : null;
+    if(!a) return;
+    e.preventDefault();
+    pinToEstimate();
+  }, false);
+
+  /* 페이지 로딩 완료로 높이가 바뀌었을 때도 한 번 더 맞춘다 */
+  window.addEventListener('load', function(){
+    if(lastEl && !busy) nudge(lastEl);
+  });
+})();
+</script>
+
+<script>
 (function(){
   "use strict";
   /* ── 매장 로고 (심볼) ── */
@@ -637,31 +727,32 @@
     combo: {name:'골드+그린 통합홀', en:'GOLD + GREEN', cap:'120~200명', min:120, max:200, rent:250000, desc:'두 홀을 이어 쓰는 대형 연회 · 200명까지 한자리에서 진행', img:'assets/hall-wide.webp'}
   };
   var PHOTOS = [
-    {f:'hero-lobby',    cat:'space', cap:'로비 전경 · 샹들리에와 뷔페 라인'},
-    {f:'lobby-flower',  cat:'space', cap:'로비 플라워 센터피스'},
-    {f:'flower-crystal',cat:'space', cap:'크리스탈 화병 플라워 데코'},
-    {f:'buffet-hall',   cat:'space', cap:'뷔페홀 전경 · 오픈 뷔페 라인'},
-    {f:'food-zone',     cat:'space', cap:'푸드존 · 오픈 뷔페 라인'},
-    {f:'hall-gold',     cat:'space', cap:'골드엔젤홀 · 전경'},
-    {f:'hall-violet',   cat:'space', cap:'바이올렛홀 · 전경'},
-    {f:'hall-green',    cat:'space', cap:'그린로즈홀 · 전경'},
-    {f:'hall-wide',     cat:'space', cap:'통합홀 · 테이블 세팅'},
-    {f:'hall-aria',     cat:'space', cap:'아리아홀 · 전경'},
-    {f:'food-caprese',  cat:'food',  cap:'카프레제 샐러드'},
-    {f:'food-salad-fruit', cat:'food', cap:'과일 샐러드'},
-    {f:'food-sashimi',  cat:'food',  cap:'모둠 생선회'},
-    {f:'food-salmon',   cat:'food',  cap:'연어회'},
-    {f:'food-octopus',  cat:'food',  cap:'문어 숙회'},
-    {f:'food-jjukkumi', cat:'food',  cap:'주꾸미 숙회'},
-    {f:'food-gimbap',   cat:'food',  cap:'김밥 · 모둠 초밥'},
-    {f:'food-sushi',    cat:'food',  cap:'새우 · 가리비 초밥'},
-    {f:'food-jellyfish',cat:'food',  cap:'해파리 냉채'},
-    {f:'food-bossam',   cat:'food',  cap:'한방 수육 · 보쌈'},
-    {f:'food-galbijjim',cat:'food',  cap:'소갈비찜'},
-    {f:'food-smokeduck',cat:'food',  cap:'훈제오리'},
-    {f:'food-kkanpung', cat:'food',  cap:'깐풍기'},
-    {f:'dressing-1',    cat:'dress', cap:'자체 의상실 · 드레스와 한복'},
-    {f:'dressing-2',    cat:'dress', cap:'자체 의상실 · 한복 피팅'}
+    /* w·h = 실제 파일 크기. 로딩 전에 자리를 미리 잡아 스크롤 위치가 밀리지 않게 한다 */
+    {f:'hero-lobby',    cat:'space', cap:'로비 전경 · 샹들리에와 뷔페 라인', w:1600, h:1000},
+    {f:'lobby-flower',  cat:'space', cap:'로비 플라워 센터피스', w:900, h:1200},
+    {f:'flower-crystal',cat:'space', cap:'크리스탈 화병 플라워 데코', w:760, h:1015},
+    {f:'buffet-hall',   cat:'space', cap:'뷔페홀 전경 · 오픈 뷔페 라인', w:1000, h:749},
+    {f:'food-zone',     cat:'space', cap:'푸드존 · 오픈 뷔페 라인', w:1000, h:749},
+    {f:'hall-gold',     cat:'space', cap:'골드엔젤홀 · 전경', w:1200, h:799},
+    {f:'hall-violet',   cat:'space', cap:'바이올렛홀 · 전경', w:1200, h:799},
+    {f:'hall-green',    cat:'space', cap:'그린로즈홀 · 전경', w:1200, h:800},
+    {f:'hall-wide',     cat:'space', cap:'통합홀 · 테이블 세팅', w:1000, h:750},
+    {f:'hall-aria',     cat:'space', cap:'아리아홀 · 전경', w:740, h:493},
+    {f:'food-caprese',  cat:'food',  cap:'카프레제 샐러드', w:900, h:674},
+    {f:'food-salad-fruit', cat:'food', cap:'과일 샐러드', w:760, h:1015},
+    {f:'food-sashimi',  cat:'food',  cap:'모둠 생선회', w:900, h:674},
+    {f:'food-salmon',   cat:'food',  cap:'연어회', w:900, h:674},
+    {f:'food-octopus',  cat:'food',  cap:'문어 숙회', w:900, h:674},
+    {f:'food-jjukkumi', cat:'food',  cap:'주꾸미 숙회', w:760, h:1015},
+    {f:'food-gimbap',   cat:'food',  cap:'김밥 · 모둠 초밥', w:760, h:1015},
+    {f:'food-sushi',    cat:'food',  cap:'새우 · 가리비 초밥', w:760, h:1015},
+    {f:'food-jellyfish',cat:'food',  cap:'해파리 냉채', w:900, h:674},
+    {f:'food-bossam',   cat:'food',  cap:'한방 수육 · 보쌈', w:900, h:675},
+    {f:'food-galbijjim',cat:'food',  cap:'소갈비찜', w:900, h:675},
+    {f:'food-smokeduck',cat:'food',  cap:'훈제오리', w:900, h:675},
+    {f:'food-kkanpung', cat:'food',  cap:'깐풍기', w:900, h:674},
+    {f:'dressing-1',    cat:'dress', cap:'자체 의상실 · 드레스와 한복', w:900, h:675},
+    {f:'dressing-2',    cat:'dress', cap:'자체 의상실 · 한복 피팅', w:900, h:675}
   ];
   var MENUS = [
     {v:'30000-m30', p:30000, n:'실속 연회 뷔페 30,000원', d:'소규모 모임 · 세미나 · 동호회', g:'실속'},
@@ -692,7 +783,7 @@
       shown.push(p);
       var fig = document.createElement('figure');
       fig.className = 'ph' + (p.tall ? ' tall' : '');
-      fig.innerHTML = '<img src="assets/' + p.f + '.webp" alt="' + p.cap + '" loading="lazy" decoding="async">' +
+      fig.innerHTML = '<img src="assets/' + p.f + '.webp" alt="' + p.cap + '" width="' + p.w + '" height="' + p.h + '" loading="lazy" decoding="async">' +
                       '<figcaption><b>' + p.cap + '</b></figcaption>';
       fig.addEventListener('click', function(){ openLb(shown.indexOf(p)); });
       grid.appendChild(fig);
@@ -733,7 +824,7 @@
     var el = document.createElement('article');
     el.className = 'hall';
     el.innerHTML =
-      '<div class="hall-img"><img src="' + h.img + '" alt="' + h.name + '" loading="lazy"></div>' +
+      '<div class="hall-img"><img src="' + h.img + '" alt="' + h.name + '" width="96" height="96" loading="lazy"></div>' +
       '<div class="hall-body">' +
         '<h3>' + h.name + '<small>' + h.en + '</small></h3>' +
         '<div class="hall-meta"><span>' + h.cap + '</span><span>2시간 30분</span><span>단독홀</span></div>' +
@@ -748,7 +839,8 @@
     $('hHall').value = b.dataset.hall;
     switchTab('hall');
     render();
-    document.getElementById('estimate').scrollIntoView({behavior:'smooth', block:'start'});
+    if(window.pinToEstimate) window.pinToEstimate();
+    else document.getElementById('estimate').scrollIntoView({behavior:'smooth', block:'start'});
   });
 
   /* ── 메뉴 옵션 ── */
