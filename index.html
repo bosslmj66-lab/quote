@@ -519,7 +519,7 @@
             <input id="childCount" type="range" min="0" max="40" step="1" value="5" class="w-full accent-amber-600" />
             <div class="flex items-center justify-between gap-2 pt-1">
               <label for="childPrice" class="text-xs text-slate-500">1인 식대(원)</label>
-              <input id="childPrice" type="number" step="1000" min="0" value="20000" class="w-28 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-right text-xs font-semibold" />
+              <input id="childPrice" type="number" step="1000" min="0" value="27000" class="w-28 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-right text-xs font-semibold" />
             </div>
           </div>
         </div>
@@ -1051,7 +1051,7 @@
         </div>
         <div>
           <label for="ctUnitChild" class="mb-1 block text-xs font-semibold text-slate-600">소인 1인 단가(원)</label>
-          <input id="ctUnitChild" type="number" step="1000" min="0" value="20000" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
+          <input id="ctUnitChild" type="number" step="1000" min="0" value="27000" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -1572,6 +1572,10 @@
           <tr>
             <td colspan="3" class="border border-slate-400 bg-slate-50 px-1.5 py-0.5 text-right font-bold">SUB TOTAL</td>
             <td id="rcSubTotal" class="border border-slate-400 px-1.5 py-0.5 text-right font-bold">0</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="border border-slate-400 bg-slate-50 px-1.5 py-0.5 text-right">DISCOUNT(할인) <input id="rcDiscount" type="number" min="0" step="10000" class="rc-in w-20 text-right" /> 원</td>
+            <td id="rcDiscountAmt" class="border border-slate-400 px-1.5 py-0.5 text-right">0</td>
           </tr>
           <tr>
             <td colspan="3" class="border border-slate-400 bg-slate-50 px-1.5 py-0.5 text-right">DEPOSIT(예약금)</td>
@@ -3636,7 +3640,7 @@ ${discountBlock}
         payload.discount = ct.discount;
       } else {
         // 연결된 계약서가 없으면 앞서 열어 둔 다른 건의 주류·음료·할인이 그대로 남지 않게 기본값으로 둔다
-        payload.unitChild = 20000;
+        payload.unitChild = 27000;
         payload.alcoholUnit = 5000;
         payload.alcoholQty = 0;
         payload.beverageUnit = 1000;
@@ -3948,7 +3952,7 @@ ${discountBlock}
       contractBreakdown = null;
       setContractValues({
         date: localISO(), slot: SLOTS[0], customer: '', phone: '', counselor: '', eventName: '',
-        hall: '골드엔젤홀', address: '', email: '', adult: 60, child: 0, unit: 49000, unitChild: 20000,
+        hall: '골드엔젤홀', address: '', email: '', adult: 60, child: 0, unit: 49000, unitChild: 27000,
         alcoholUnit: 5000, alcoholQty: 0, beverageUnit: 1000, beverageQty: 0, beverageFree: true,
         deposit: 300000, payMethod: '현금', discount: 0, service: '', note: ''
       });
@@ -4099,7 +4103,7 @@ ${discountBlock}
       if (!unit) unit = (guests && estimate) ? Math.max(0, Math.round(estimate / guests / 1000) * 1000) : 49000;
       const adult = c ? numValue(firstValue(c.adult, c.guests), guests) : numValue(firstValue(b.adult), guests);
       const child = c ? numValue(c.child) : numValue(b.child);
-      const unitChild = c ? numValue(firstValue(c.unitChild), 20000) : numValue(firstValue(b.unitChild), 20000);
+      const unitChild = c ? numValue(firstValue(c.unitChild), 27000) : numValue(firstValue(b.unitChild), 27000);
       const hallName = (c && c.hall) || b.hall || '';
       const hall = HALLS.find(h => h.name === hallName)
         || HALLS.find(h => hallName && (hallName.indexOf(h.name) === 0 || h.name.indexOf(hallName) === 0))
@@ -4204,7 +4208,7 @@ ${discountBlock}
       document.getElementById('adultCountInput').value = String(Math.min(500, Math.max(0, Number(item.adultCount) || 0)) || 60);
       put('childCount', item.childCount, 5);
       put('adultPrice', item.adultPrice, 49000);
-      put('childPrice', item.childPrice, 20000);
+      put('childPrice', item.childPrice, 27000);
       put('rentalFee', item.rentalFee, 250000);
       put('beverageUnit', item.beverageUnit, 2000);
       put('beverageQty', item.beverageQty, 0);
@@ -4860,8 +4864,10 @@ ${discountBlock}
       const vatRate = num('rcVatRate');
       const vat = Math.round(fb * vatRate / 100);
       const sub = fb + vat;
+      const discount = Math.max(0, num('rcDiscount'));
+      const net = Math.max(0, sub - discount);
       const deposit = num('rcDeposit');
-      const total = Math.max(0, sub - deposit);
+      const total = Math.max(0, net - deposit);
       const others = readReceiptOthers();
       const othersTotal = others.reduce((s, o) => s + (Number(o.amount) || 0), 0);
 
@@ -4872,9 +4878,11 @@ ${discountBlock}
       document.getElementById('rcFbTotal').textContent = money(fb);
       document.getElementById('rcVat').textContent = money(vat);
       document.getElementById('rcSubTotal').textContent = money(sub);
+      const discAmtEl = document.getElementById('rcDiscountAmt');
+      if (discAmtEl) discAmtEl.textContent = discount ? '-' + money(discount) : '0';
       document.getElementById('rcTotal').textContent = money(total);
       document.getElementById('rcOtherTotal').textContent = money(othersTotal);
-      document.getElementById('rcGrandTotal').textContent = money(sub + othersTotal);
+      document.getElementById('rcGrandTotal').textContent = money(net + othersTotal);
       document.getElementById('rcIssueDate').textContent = localISO();
       const dateVal = (document.getElementById('rcDate') || {}).value || '';
       document.getElementById('rcOtherEventName').textContent = (document.getElementById('rcEventName').value || '-') || '-';
@@ -4949,6 +4957,7 @@ ${discountBlock}
       set('rcBevQty', numValue(firstValue(v.bevQty, v.beverageQty)));
       const freeEl = document.getElementById('rcBevFree');
       if (freeEl) freeEl.checked = firstValue(v.bevFree, v.beverageFree, true) !== false;
+      set('rcDiscount', numValue(v.discount) || '');
       set('rcDeposit', numValue(v.deposit));
       set('rcPaidDate', localISO());
       const others = (Array.isArray(v.others) ? v.others : [])
@@ -5016,6 +5025,7 @@ ${discountBlock}
         bevQty: c ? firstValue(c.bevQty, c.beverageQty, b.bevQty) : b.bevQty,
         bevFree: c ? firstValue(c.bevFree, c.beverageFree, b.bevFree, true) : firstValue(b.bevFree, true),
         deposit: c ? firstValue(c.deposit, b.deposit) : b.deposit,
+        discount: c ? firstValue(c.discount, b.discount) : b.discount,
         others: (c && Array.isArray(c.others) && c.others.length) ? c.others : (Array.isArray(b.others) ? b.others : []),
         service: b.service
       }, found ? found.key : 'bk:' + b.id);
@@ -5049,6 +5059,7 @@ ${discountBlock}
         bevUnit: firstValue(d.bevUnit, d.beverageUnit),
         bevQty: firstValue(d.bevQty, d.beverageQty),
         bevFree: firstValue(d.bevFree, d.beverageFree, true),
+        discount: d.discount,
         deposit: d.deposit,
         others: Array.isArray(d.others) ? d.others : [],
         service: d.service
@@ -5350,7 +5361,7 @@ ${discountBlock}
       document.getElementById('adultCountInput').value = 60;
       document.getElementById('childCount').value = 5;
       document.getElementById('adultPrice').value = 49000;
-      document.getElementById('childPrice').value = 20000;
+      document.getElementById('childPrice').value = 27000;
       document.getElementById('rentalFee').value = 250000;
       document.getElementById('decoFee').value = '350000';
       document.getElementById('decoFeeCustom').value = '';
@@ -5804,7 +5815,7 @@ ${discountBlock}
 
     // 영수증
     ['rcEventName', 'rcDate', 'rcHall', 'rcGuests', 'rcBufAUnit', 'rcBufAQty', 'rcBufCUnit', 'rcBufCQty',
-      'rcAlcUnit', 'rcAlcQty', 'rcBevUnit', 'rcBevQty', 'rcDeposit', 'rcVatRate', 'rcPaidDate'].forEach(id => {
+      'rcAlcUnit', 'rcAlcQty', 'rcBevUnit', 'rcBevQty', 'rcDiscount', 'rcDeposit', 'rcVatRate', 'rcPaidDate'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => { receiptTouched = true; renderReceipt(); });
@@ -5891,7 +5902,7 @@ ${discountBlock}
       set('rcBufCUnit', 27000); set('rcBufCQty', 0);
       set('rcAlcUnit', 5000); set('rcAlcQty', 0);
       set('rcBevUnit', 1000); set('rcBevQty', 0);
-      set('rcVatRate', 10); set('rcDeposit', 200000); set('rcGuests', 30);
+      set('rcVatRate', 10); set('rcDiscount', 0); set('rcDeposit', 200000); set('rcGuests', 30);
       const freeEl = document.getElementById('rcBevFree');
       if (freeEl) freeEl.checked = true;
       set('rcPaidDate', localISO());
