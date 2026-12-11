@@ -230,6 +230,10 @@
   .mobile-cta.show{transform:translateY(0);opacity:1;pointer-events:auto}
   .mobile-cta .btn{flex:1;padding:12px 10px;font-size:13.5px}
 
+  @media (max-width:479px){
+    /* 홀 이름과 상차림이 잘리지 않도록 날짜·홀 줄만 한 칸으로 */
+    .row-hall{grid-template-columns:1fr}
+  }
   @media (max-width:430px){
     .nav-in{height:58px;gap:9px}
     .nav-logo{width:30px;height:30px}
@@ -458,7 +462,7 @@
                   <button type="button" data-v="기업·단체" aria-pressed="false">기업 · 단체</button>
                 </div>
               </div>
-              <div class="row2">
+              <div class="row2 row-hall">
                 <div class="field">
                   <label for="hDate">희망 날짜</label>
                   <input type="date" id="hDate" />
@@ -467,10 +471,10 @@
                   <label for="hHall">희망 홀</label>
                   <select id="hHall">
                     <option value="recommend">미정 — 추천해 주세요</option>
-                    <option value="aria">아리아홀 (30~80석)</option>
-                    <option value="violet">바이올렛홀 (최대 100석)</option>
-                    <option value="green">그린로즈홀 (50~100석)</option>
-                    <option value="gold">골드엔젤홀 (70~125석)</option>
+                    <option value="aria">아리아홀 · 전통상차림 (30~80석)</option>
+                    <option value="violet">바이올렛홀 · 현대식상차림 (최대 100석)</option>
+                    <option value="green">그린로즈홀 · 전통상차림 (50~100석)</option>
+                    <option value="gold">골드엔젤홀 · 현대식상차림 (70~125석)</option>
                     <option value="combo">골드+그린 통합홀 (120~200명)</option>
                   </select>
                 </div>
@@ -876,10 +880,10 @@
 
   /* ── 데이터 ── */
   var HALLS = {
-    aria:  {name:'아리아홀',   en:'ARIA',      cap:'30~80석',  min:30,  max:80,  rent:250000, desc:'고풍스러운 목재 마감 · 소규모 가족 모임에 알맞은 아늑한 홀', img:'assets/hall-aria.webp'},
-    violet:{name:'바이올렛홀', en:'VIOLET',    cap:'최대 100석',min:50,  max:100, rent:250000, desc:'심플하고 단아한 연출 · 돌잔치와 생신연회에 가장 많이 선택되는 홀', img:'assets/hall-violet.webp'},
-    green: {name:'그린로즈홀', en:'GREEN ROSE',cap:'50~100석', min:50,  max:100, rent:250000, desc:'단정한 그린 계열 인테리어 · 무대와 스크린이 있어 단체 행사에 편안한 홀', img:'assets/hall-green.webp'},
-    gold:  {name:'골드엔젤홀', en:'GOLD ANGEL',cap:'70~125석', min:70,  max:125, rent:250000, desc:'샹들리에와 골드 인테리어 · 100명 안팎 행사를 위한 메인 홀', img:'assets/hall-gold.webp'},
+    aria:  {name:'아리아홀',   en:'ARIA',      cap:'30~80석',  min:30,  max:80,  rent:250000, desc:'전통상차림 · 고풍스러운 목재 마감 · 소규모 가족 모임에 알맞은 아늑한 홀', img:'assets/hall-aria.webp'},
+    violet:{name:'바이올렛홀', en:'VIOLET',    cap:'최대 100석',min:50,  max:100, rent:250000, desc:'현대식상차림 · 심플하고 단아한 연출 · 돌잔치와 생신연회에 가장 많이 선택되는 홀', img:'assets/hall-violet.webp'},
+    green: {name:'그린로즈홀', en:'GREEN ROSE',cap:'50~100석', min:50,  max:100, rent:250000, desc:'전통상차림 · 단정한 그린 계열 인테리어 · 무대와 스크린이 있어 단체 행사에 편안한 홀', img:'assets/hall-green.webp'},
+    gold:  {name:'골드엔젤홀', en:'GOLD ANGEL',cap:'70~125석', min:70,  max:125, rent:250000, desc:'현대식상차림 · 샹들리에와 골드 인테리어 · 100명 안팎 행사를 위한 메인 홀', img:'assets/hall-gold.webp'},
     combo: {name:'골드+그린 통합홀', en:'GOLD + GREEN', cap:'120~200명', min:120, max:200, rent:250000, desc:'두 홀을 이어 쓰는 대형 연회 · 200명까지 한자리에서 진행', img:'assets/hall-wide.webp'}
   };
   var PHOTOS = [
