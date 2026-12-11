@@ -134,6 +134,9 @@
   .field:last-child{margin-bottom:0}
   .field > label,.field > .lab{display:block;font-size:12.5px;font-weight:800;color:#5c5344;margin-bottom:7px;letter-spacing:.01em}
   .field .hint{font-weight:500;color:var(--muted);font-size:11.5px;margin-left:5px}
+  .field .fhint{margin:6px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .tr3{display:grid;grid-template-columns:1.1fr .75fr 1fr;gap:8px}
+  .tr3 input{padding-left:10px;padding-right:10px;font-size:14px}
   input[type="date"],input[type="text"],input[type="number"],select{width:100%;border:1px solid #ddd6c7;background:#fdfcf8;border-radius:12px;padding:12px 13px;font-size:15px;color:var(--ink);font-family:inherit;appearance:none}
   select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237b828c' stroke-width='2.4'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
   input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,106,.18)}
@@ -427,6 +430,11 @@
                   </select>
                 </div>
               </div>
+              <div class="field">
+                <label for="hRent">홀 대관료 <span class="hint">2시간 30분 · 원</span></label>
+                <input type="number" id="hRent" min="0" max="20000000" step="10000" value="250000" inputmode="numeric" />
+                <p class="fhint">홀을 고르면 기본 대관료(250,000원)가 채워집니다. 필요하면 직접 고쳐 주세요.</p>
+              </div>
               <div class="row2">
                 <div class="field">
                   <label for="hAdult">성인 인원 <span class="hint">명</span></label>
@@ -452,6 +460,20 @@
                   <option value="550000">풀 패키지 상차림 (550,000원)</option>
                   <option value="0">사용 안 함</option>
                 </select>
+              </div>
+              <div class="field">
+                <label for="hSoundSel">음향장비</label>
+                <div class="row2">
+                  <select id="hSoundSel">
+                    <option value="0">기본 음향·조명 포함</option>
+                    <option value="norae">노래방 기기</option>
+                    <option value="mic">음향·마이크 추가</option>
+                    <option value="etc">기타 장비</option>
+                    <option value="none">사용 안 함</option>
+                  </select>
+                  <input type="number" id="hSoundFee" min="0" max="20000000" step="10000" value="0" placeholder="사용료 (원)" inputmode="numeric" />
+                </div>
+                <p class="fhint">추가 장비 사용료를 적어 주세요. 0원이면 기본 음향·조명·무대만 포함됩니다.</p>
               </div>
               <div class="field" style="margin-bottom:0">
                 <label for="hBanner">현수막</label>
@@ -481,12 +503,44 @@
                 <label for="cMenu">메뉴 구성</label>
                 <select id="cMenu"></select>
               </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="cDrink">음료 <span class="hint">1인 기준</span></label>
+                  <select id="cDrink">
+                    <option value="0">미포함</option>
+                    <option value="2000">음료 포함 (1인 2,000원)</option>
+                    <option value="3000">탄산·생수 무제한 (1인 3,000원)</option>
+                    <option value="7000">주류·음료 종합 (1인 7,000원)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cSoundSel">음향장비 <span class="hint">대여료 · 원</span></label>
+                  <div class="row2" style="gap:8px">
+                    <select id="cSoundSel">
+                      <option value="0">미사용</option>
+                      <option value="mic">음향·마이크</option>
+                      <option value="norae">노래방 기기</option>
+                      <option value="etc">기타 장비</option>
+                    </select>
+                    <input type="number" id="cSoundFee" min="0" max="20000000" step="10000" value="0" placeholder="사용료" inputmode="numeric" />
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cAlc1Name">주류 1 <span class="hint">이름 · 수량(병) · 단가(원)</span></label>
+                <div class="tr3">
+                  <input type="text" id="cAlc1Name" placeholder="예: 소주" autocomplete="off" />
+                  <input type="number" id="cAlc1Qty" min="0" max="2000" step="1" value="0" placeholder="수량" inputmode="numeric" />
+                  <input type="number" id="cAlc1Unit" min="0" max="1000000" step="500" value="5000" placeholder="단가" inputmode="numeric" />
+                </div>
+              </div>
               <div class="field" style="margin-bottom:0">
-                <label for="cDrink">음료</label>
-                <select id="cDrink">
-                  <option value="0">미포함</option>
-                  <option value="2000">음료 포함 (1인 2,000원)</option>
-                </select>
+                <label for="cAlc2Name">주류 2 <span class="hint">이름 · 수량(병) · 단가(원)</span></label>
+                <div class="tr3">
+                  <input type="text" id="cAlc2Name" placeholder="예: 맥주" autocomplete="off" />
+                  <input type="number" id="cAlc2Qty" min="0" max="2000" step="1" value="0" placeholder="수량" inputmode="numeric" />
+                  <input type="number" id="cAlc2Unit" min="0" max="1000000" step="500" value="5000" placeholder="단가" inputmode="numeric" />
+                </div>
               </div>
             </div>
           </div>
@@ -837,6 +891,8 @@
     var b = e.target.closest('button[data-hall]');
     if(!b) return;
     $('hHall').value = b.dataset.hall;
+    var picked = HALLS[b.dataset.hall];
+    if(picked && picked.rent) $('hRent').value = picked.rent;
     switchTab('hall');
     render();
     if(window.pinToEstimate) window.pinToEstimate();
@@ -898,6 +954,31 @@
     return HALLS.combo;
   }
 
+  /* ── 음향장비 · 주류 칸 읽기 ── */
+  var SOUND_NAME = { norae:'노래방 기기', mic:'음향·마이크', etc:'기타 장비' };
+  function soundInfo(selId, feeId){
+    var el = $(selId);
+    var v = el ? el.value : '0';
+    var fee = Math.max(0, Math.round(num($(feeId))));
+    return {
+      none: v === 'none',
+      name: SOUND_NAME[v] || '',
+      fee: fee
+    };
+  }
+  function soundText(s, baseLabel){
+    if(s.none) return '사용 안 함';
+    if(s.fee > 0) return (s.name ? s.name + ' ' : '') + won(s.fee) + '원';
+    return s.name ? s.name + ' — 별도 상담' : baseLabel;
+  }
+  function alcInfo(i){
+    var nameEl = $('cAlc' + i + 'Name');
+    var name = nameEl ? (nameEl.value || '').trim() : '';
+    var qty = Math.max(0, Math.round(num($('cAlc' + i + 'Qty'))));
+    var unit = Math.max(0, Math.round(num($('cAlc' + i + 'Unit'))));
+    return { name:name, label:'주류 ' + i, qty:qty, unit:unit, total: qty * unit };
+  }
+
   function render(){
     var totalEl = $('rTotal'), perEl = $('rPer'), linesEl = $('rLines'), perksEl = $('rPerks'), noteEl = $('rNote');
     var lines = [], total = 0, per = 0, perks = [], note = '';
@@ -909,17 +990,20 @@
       var h = hallFor(guests);
       var drink = num($('hDrink'));
       var deco = num($('hDeco'));
+      var rent = Math.max(0, Math.round(num($('hRent'))));
+      var sound = soundInfo('hSoundSel', 'hSoundFee');
       var banner = $('hBanner').value;
       var mealA = a * ADULT, mealC = c * CHILD;
 
-      total = mealA + mealC + h.rent + deco + drink * guests;
+      total = mealA + mealC + rent + deco + sound.fee + drink * guests;
       per = guests ? Math.round(total / guests / 100) * 100 : 0;
 
       lines.push(['뷔페 성인 ' + a + '명 × ' + won(ADULT) + '원', won(mealA) + '원']);
       if(c) lines.push(['소인 ' + c + '명 × ' + won(CHILD) + '원', won(mealC) + '원']);
-      lines.push([h.name + ' 대관료 (2시간 30분)', won(h.rent) + '원']);
+      lines.push(['홀 대관료 (2시간 30분)', won(rent) + '원']);
       if(deco) lines.push(['상차림 · 포토존', won(deco) + '원']);
       lines.push([drink ? '음료·주류 ' + guests + '명 × ' + won(drink) + '원' : '음료·주류', drink ? won(drink * guests) + '원' : '현장 정산']);
+      lines.push([sound.name ? '음향장비 · ' + sound.name : '음향장비', soundText(sound, '기본 포함')]);
       if(banner === 'ask') lines.push(['현수막', '별도 상담']);
 
       perks = ['뷔페 130여 가지', '음향·조명·무대', '무료 주차'];
@@ -937,7 +1021,9 @@
         '· 행사: ' + eventType + ($('hDate').value ? ' · ' + $('hDate').value : '') + '\n' +
         '· 인원: 성인 ' + a + '명' + (c ? ' / 소인 ' + c + '명' : '') + '\n' +
         '· 희망 홀: ' + (h.name) + ' (' + h.cap + ')' + ($('hHall').value === 'recommend' ? ' — 추천' : '') + '\n' +
+        '· 홀 대관료: ' + won(rent) + '원 (2시간 30분)\n' +
         '· 음료·주류: ' + ($('hDrink').selectedOptions[0].textContent) + '\n' +
+        '· 음향장비: ' + soundText(sound, '기본 음향·조명 포함') + '\n' +
         '· 상차림: ' + ($('hDeco').selectedOptions[0].textContent) + '\n' +
         '· 현수막: ' + (banner === 'ask' ? '사용' : '사용 안 함') + '\n' +
         '· 예상 금액: ' + won(total) + '원 (VAT 포함, 예상)\n' +
@@ -946,13 +1032,20 @@
       var g = Math.max(0, Math.round(num($('cGuests'))));
       var m = MENUS.filter(function(x){ return x.v === cMenu.value; })[0] || MENUS[3];
       var cd = num($('cDrink'));
+      var alc1 = alcInfo(1), alc2 = alcInfo(2);
+      var sound = soundInfo('cSoundSel', 'cSoundFee');
       var food = m.p * g;
-      total = food + cd * g;
-      per = m.p + cd;
+      var drinkTotal = cd * g;
+      total = food + drinkTotal + alc1.total + alc2.total + sound.fee;
+      per = g ? Math.round(total / g / 100) * 100 : 0;
 
       lines.push(['뷔페 ' + won(m.p) + '원 × ' + g + '명', won(food) + '원']);
-      if(cd) lines.push(['음료 ' + won(cd) + '원 × ' + g + '명', won(cd * g) + '원']);
+      if(drinkTotal) lines.push(['음료 ' + won(cd) + '원 × ' + g + '명', won(drinkTotal) + '원']);
       else lines.push(['음료', '미포함']);
+      [alc1, alc2].forEach(function(x){
+        lines.push([x.label + (x.name ? ' · ' + x.name : '') + (x.qty ? ' ' + x.qty + '병 × ' + won(x.unit) + '원' : ''), x.total ? won(x.total) + '원' : '미포함']);
+      });
+      lines.push([sound.name ? '음향장비 · ' + sound.name : '음향장비', sound.fee ? won(sound.fee) + '원' : '미사용']);
       lines.push(['출장 · 운반비', '거리별 별도']);
       lines.push(['현장 세팅비', '현장 조건에 따라 별도']);
 
@@ -966,6 +1059,9 @@
         '· 인원: ' + g + '명\n' +
         '· 메뉴: ' + m.n + ' (' + m.d + ')\n' +
         '· 음료: ' + (cd ? '포함 (1인 ' + won(cd) + '원)' : '미포함') + '\n' +
+        '· 주류 1: ' + (alc1.total ? (alc1.name || alc1.label) + ' ' + alc1.qty + '병 × ' + won(alc1.unit) + '원' : '미포함') + '\n' +
+        '· 주류 2: ' + (alc2.total ? (alc2.name || alc2.label) + ' ' + alc2.qty + '병 × ' + won(alc2.unit) + '원' : '미포함') + '\n' +
+        '· 음향장비: ' + (sound.fee ? (sound.name ? sound.name + ' ' : '') + won(sound.fee) + '원' : (sound.name ? sound.name + ' — 상담' : '미사용')) + '\n' +
         '· 예상 금액: ' + won(total) + '원 (VAT 포함, 예상 · 출장비 별도)\n' +
         '문의: 02-978-6677';
     }
@@ -973,18 +1069,29 @@
     totalEl.innerHTML = won(total) + '<small>원</small>';
     perEl.innerHTML = '1인 기준 약<br><b style="color:#f4e7c9">' + won(per) + '원</b>';
     linesEl.innerHTML = lines.map(function(l){
-      return '<li' + (l[1] === '현장 정산' || l[1] === '별도 상담' || l[1] === '거리별 별도' || l[1] === '현장 조건에 따라 별도' || l[1] === '미포함' ? ' class="sub"' : '') + '><span>' + l[0] + '</span><span>' + l[1] + '</span></li>';
+      return '<li' + (l[1] === '현장 정산' || l[1] === '별도 상담' || l[1] === '거리별 별도' || l[1] === '현장 조건에 따라 별도' || l[1] === '미포함' || l[1] === '미사용' || l[1] === '사용 안 함' || l[1] === '기본 포함' ? ' class="sub"' : '') + '><span>' + l[0] + '</span><span>' + l[1] + '</span></li>';
     }).join('');
     perksEl.innerHTML = perks.map(function(p){ return '<li>' + p + '</li>'; }).join('');
     noteEl.textContent = note;
   }
 
-  ['hAdult','hChild','hDrink','hDeco','hBanner','hHall','hDate','cGuests','cDate','cPlace','cMenu','cDrink'].forEach(function(id){
+  ['hAdult','hChild','hDrink','hDeco','hBanner','hHall','hDate','hRent','hSoundSel','hSoundFee','cGuests','cDate','cPlace','cMenu','cDrink','cSoundSel','cSoundFee','cAlc1Name','cAlc1Qty','cAlc1Unit','cAlc2Name','cAlc2Qty','cAlc2Unit'].forEach(function(id){
     var el = $(id);
     if(!el) return;
     el.addEventListener('input', render);
     el.addEventListener('change', render);
   });
+
+  /* 홀을 바꾸면 그 홀의 기본 대관료를 대관료 칸에 채운다 (직접 고칠 수 있음) */
+  (function(){
+    var sel = $('hHall'), rentEl = $('hRent');
+    if(!sel || !rentEl) return;
+    sel.addEventListener('change', function(){
+      var h = sel.value === 'recommend' ? null : HALLS[sel.value];
+      rentEl.value = (h && h.rent) ? h.rent : 250000;
+      render();
+    });
+  })();
 
   /* ── 복사 ── */
   $('btnCopy').addEventListener('click', function(){
