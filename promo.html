@@ -11,6 +11,8 @@
 <meta property="og:description" content="4개 단독홀 · 130여 가지 프리미엄 뷔페 · 묵동자이 무료 주차 · 자체 의상실. 원하는 조건만 고르면 예상 견적이 바로 나옵니다." />
 <meta property="og:image" content="https://bosslmj66-lab.github.io/quote/assets/food-zone.webp" />
 <link rel="preload" as="image" href="assets/food-zone.webp" />
+<link rel="preload" as="image" href="assets/hero-catering.webp" />
+<link rel="preload" as="image" href="assets/hero-buffet.webp" />
 <style>
   :root{
     --charcoal:#14161a; --charcoal-2:#1b1e24; --charcoal-3:#23272f;
@@ -48,14 +50,30 @@
 
   /* ── hero (대문) ── */
   .hero{position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(540px,80svh,700px);padding:44px 0 46px;color:var(--ivory);text-align:center;overflow:hidden;background:#14100c}
-  .hero-bg{position:absolute;inset:0;z-index:0;background:url("assets/food-zone.webp") center 55%/cover no-repeat}
-  .hero-bg::after{content:"";position:absolute;inset:0;background:
+  .hero-media{position:absolute;inset:0;z-index:0;overflow:hidden;background:#14100c}
+  .hero-shot{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;background-position:center;background-size:cover;background-repeat:no-repeat;will-change:opacity}
+  .hero-shot.is-on{opacity:1}
+  .hero-shot::after{content:"";position:absolute;inset:0;background:
     radial-gradient(105% 78% at 50% 38%,rgba(8,6,4,.52) 0%,rgba(8,6,4,.26) 46%,rgba(8,6,4,0) 72%),
     radial-gradient(118% 88% at 50% 40%,rgba(0,0,0,0) 34%,rgba(0,0,0,.34) 100%),
     linear-gradient(180deg,rgba(14,11,8,.90) 0%,rgba(22,16,11,.60) 22%,rgba(28,21,14,.46) 43%,rgba(24,18,12,.44) 62%,rgba(16,12,9,.74) 88%,#14100c 100%)}
+  .hero-shot.s1{background-image:url("assets/food-zone.webp");background-position:center 55%}
+  .hero-shot.s2{background-image:url("assets/hero-catering.webp");background-position:center 40%}
+  .hero-shot.s3{background-image:url("assets/hero-buffet.webp");background-position:center 52%}
+  .hero-shot.s3::after{background:
+    radial-gradient(96% 70% at 50% 42%,rgba(8,6,4,.62) 0%,rgba(8,6,4,.34) 52%,rgba(8,6,4,0) 78%),
+    linear-gradient(180deg,rgba(14,11,8,.90) 0%,rgba(22,16,11,.62) 24%,rgba(28,21,14,.46) 46%,rgba(24,18,12,.46) 64%,rgba(16,12,9,.78) 90%,#14100c 100%)}
   .hero-in{position:relative;z-index:1;width:100%;max-width:860px;margin:0 auto;padding:0 20px}
+  .hero-stack{display:grid}
+  .hero-copy{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s ease}
+  .hero-copy.is-on{opacity:1;visibility:visible}
+  .hero-copy .hero-title{font-family:var(--serif);font-weight:700;margin:16px 0 0;font-size:clamp(27px,7.1vw,60px);line-height:1.2;letter-spacing:-.015em;filter:drop-shadow(0 4px 18px rgba(0,0,0,.55));text-wrap:balance}
+  .hero-copy.is-wide .hero-title{font-size:clamp(23px,6.2vw,54px)}
+  .hero-dots{display:flex;justify-content:center;gap:8px;margin:20px 0 0;padding:0}
+  .hero-dots button{position:relative;width:9px;height:9px;padding:0;border:0;border-radius:999px;background:rgba(247,236,214,.34);box-shadow:0 0 0 1px rgba(0,0,0,.22);transition:width .35s ease,background .35s ease}
+  .hero-dots button::after{content:"";position:absolute;inset:-11px}
+  .hero-dots button.is-on{width:24px;background:linear-gradient(180deg,#f2dcab 0%,#ddbf85 45%,#c8a364 100%)}
   .hero-eyebrow{margin:0;font-size:clamp(11.5px,2.9vw,14.5px);font-weight:600;letter-spacing:.01em;color:#f2e2c2;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 20px rgba(0,0,0,.55)}
-  .hero h1.hero-title{font-family:var(--serif);font-weight:700;margin:16px 0 0;font-size:clamp(27px,7.1vw,60px);line-height:1.2;letter-spacing:-.015em;filter:drop-shadow(0 4px 18px rgba(0,0,0,.55))}
   .hero-title span{display:block;color:#eedcba}
   @supports ((-webkit-background-clip:text) or (background-clip:text)){
     .hero-title span{background:linear-gradient(177deg,#fffaed 0%,#f8e7c2 32%,#e9cb98 60%,#cda66a 88%,#bf9455 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#e7d3a8}
@@ -249,7 +267,7 @@
     .hero{min-height:clamp(600px,74vh,780px);padding:82px 0 74px}
     .hero-in{max-width:940px}
     .hero-eyebrow{font-size:15px}
-    .hero h1.hero-title{margin-top:18px}
+    .hero-copy .hero-title{margin-top:18px}
     .hero-lead{font-size:16.5px;margin-top:20px}
     .hero-badges{gap:10px;margin-top:26px}
     .hero-badges li{padding:9px 18px;font-size:14px}
@@ -293,14 +311,38 @@
 <main>
   <!-- HERO -->
   <section class="hero" id="top">
-    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-media" aria-hidden="true">
+      <div class="hero-shot s1 is-on"></div>
+      <div class="hero-shot s2"></div>
+      <div class="hero-shot s3"></div>
+    </div>
     <div class="wrap hero-in">
-      <p class="hero-eyebrow">중랑구 묵동 · 먹골역 1번 출구 인근 · 단독홀 &amp; 출장 케이터링</p>
-      <h1 class="hero-title">
-        <span>품격 있는 연회장에서,</span>
-        <span>원하시는 출장파티까지</span>
-      </h1>
-      <p class="hero-lead">프라이빗 단독홀 연회부터 기업·단체·웨딩 출장 케이터링까지.<br>130여 종 뷔페와 넉넉한 무료 주차를 한자리에서,<br>조건만 고르시면 예상 견적이 바로 나옵니다.</p>
+      <div class="hero-stack">
+        <div class="hero-copy is-on">
+          <p class="hero-eyebrow">중랑구 묵동 · 먹골역 1번 출구 인근 · 단독홀 &amp; 출장 케이터링</p>
+          <h1 class="hero-title">
+            <span>품격 있는 연회장에서,</span>
+            <span>원하시는 출장파티까지</span>
+          </h1>
+          <p class="hero-lead">프라이빗 단독홀 연회부터 기업·단체·웨딩 출장 케이터링까지.<br>130여 종 뷔페와 넉넉한 무료 주차를 한자리에서,<br>조건만 고르시면 예상 견적이 바로 나옵니다.</p>
+        </div>
+        <div class="hero-copy is-wide" aria-hidden="true">
+          <p class="hero-eyebrow">원하시는 장소에서 원하시는 최고급 파티를</p>
+          <p class="hero-title">
+            <span>원하시는 가격으로 인생 최고의 순간을</span>
+            <span>선물하는 케이터링 서비스</span>
+          </p>
+          <p class="hero-lead">호텔급 셰프 라이브 카빙부터 온장고 세팅·테이블 데코까지,<br>원하시는 공간에 그대로 차려 드립니다.</p>
+        </div>
+        <div class="hero-copy" aria-hidden="true">
+          <p class="hero-eyebrow">130여 종 셰프 직조리 프리미엄 뷔페</p>
+          <p class="hero-title">
+            <span>눈으로 먼저 반하고,</span>
+            <span>입으로 기억하는 만찬</span>
+          </p>
+          <p class="hero-lead">즉석 갈비찜과 신선한 제철 과일, 정갈한 한식·중식·양식·일식까지.<br>어르신부터 아이까지 모두가 만족하는 뷔페를 준비합니다.</p>
+        </div>
+      </div>
       <ul class="hero-badges">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M4 21V10m16 11V10M2 10l10-6 10 6M8 21v-6m4 6v-6m4 6v-6"/></svg>단독홀 &amp; 출장 세팅</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5a4.5 4.5 0 1 0 0 9"/><path d="M12 7.5v9"/></svg>130여 종 뷔페</li>
@@ -311,6 +353,11 @@
         <a class="btn btn-ghost" href="tel:029786677">예약실 02-978-6677</a>
       </div>
       <p class="hero-foot"><b>돌잔치 · 가족연 · 기업행사 · 결혼식 피로연 · 출장 케이터링</b> 전문</p>
+      <div class="hero-dots" role="group" aria-label="대문 사진 선택">
+        <button type="button" class="is-on" aria-label="연회장·푸드존 사진" aria-pressed="true"></button>
+        <button type="button" aria-label="야외 출장 케이터링 사진" aria-pressed="false"></button>
+        <button type="button" aria-label="뷔페 대표 요리 사진" aria-pressed="false"></button>
+      </div>
     </div>
   </section>
 
@@ -651,6 +698,60 @@
   <a class="btn btn-line" href="#estimate">예상 견적</a>
   <a class="btn btn-gold" href="tel:029786677">📞 02-978-6677</a>
 </div>
+
+<script>
+/* ── 대문 3컷 슬라이드 ──
+   배경 사진과 소제목·타이틀·설명을 함께 4.5초 간격으로 크로스페이드하고,
+   배지·버튼·하단 문구는 고정한다. 점 3개로 직접 넘길 수 있다. */
+(function(){
+  "use strict";
+  var hero = document.querySelector('.hero');
+  if(!hero) return;
+  var shots = [].slice.call(hero.querySelectorAll('.hero-shot'));
+  var copies = [].slice.call(hero.querySelectorAll('.hero-copy'));
+  var dots = [].slice.call(hero.querySelectorAll('.hero-dots button'));
+  var n = Math.min(shots.length, copies.length);
+  if(n < 2) return;
+
+  var DELAY = 4500, cur = 0, timer = 0, paused = false;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function show(k){
+    cur = (k % n + n) % n;
+    for(var i = 0; i < n; i++){
+      var on = i === cur;
+      shots[i].classList.toggle('is-on', on);
+      copies[i].classList.toggle('is-on', on);
+      if(on) copies[i].removeAttribute('aria-hidden');
+      else copies[i].setAttribute('aria-hidden', 'true');
+      if(dots[i]){
+        dots[i].classList.toggle('is-on', on);
+        dots[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+  }
+  function stop(){ if(timer){ clearInterval(timer); timer = 0; } }
+  function start(){
+    stop();
+    if(paused || (reduce && reduce.matches)) return;
+    timer = setInterval(function(){ show(cur + 1); }, DELAY);
+  }
+
+  dots.forEach(function(d, k){
+    d.addEventListener('click', function(){ show(k); start(); });
+  });
+  hero.addEventListener('mouseenter', function(){ paused = true; stop(); });
+  hero.addEventListener('mouseleave', function(){ paused = false; start(); });
+  hero.addEventListener('focusin', function(){ paused = true; stop(); });
+  hero.addEventListener('focusout', function(){ paused = false; start(); });
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ stop(); } else { start(); }
+  });
+
+  show(0);
+  start();
+})();
+</script>
 
 <script>
 /* 대문(첫 화면)에서는 하단 고정바를 숨기고, 스크롤로 대문이 지나간 뒤에만 보이게 한다 */
