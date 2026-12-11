@@ -713,8 +713,9 @@
   var n = Math.min(shots.length, copies.length);
   if(n < 2) return;
 
-  var DELAY = 4500, cur = 0, timer = 0, paused = false;
+  var DELAY = 4500, cur = 0, timer = 0, overHero = false, focusIn = false;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   function show(k){
     cur = (k % n + n) % n;
@@ -733,17 +734,20 @@
   function stop(){ if(timer){ clearInterval(timer); timer = 0; } }
   function start(){
     stop();
-    if(paused || (reduce && reduce.matches)) return;
+    if(overHero || focusIn) return;
+    if(reduce && reduce.matches) return;
     timer = setInterval(function(){ show(cur + 1); }, DELAY);
   }
 
   dots.forEach(function(d, k){
     d.addEventListener('click', function(){ show(k); start(); });
   });
-  hero.addEventListener('mouseenter', function(){ paused = true; stop(); });
-  hero.addEventListener('mouseleave', function(){ paused = false; start(); });
-  hero.addEventListener('focusin', function(){ paused = true; stop(); });
-  hero.addEventListener('focusout', function(){ paused = false; start(); });
+  if(canHover){
+    hero.addEventListener('mouseenter', function(){ overHero = true; stop(); });
+    hero.addEventListener('mouseleave', function(){ overHero = false; start(); });
+  }
+  hero.addEventListener('focusin', function(){ focusIn = true; stop(); });
+  hero.addEventListener('focusout', function(){ focusIn = false; start(); });
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){ stop(); } else { start(); }
   });
