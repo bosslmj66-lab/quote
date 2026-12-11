@@ -2655,10 +2655,9 @@
       $('qKakaoBtn').addEventListener('click', () => copyText(kakaoText()));
       $('qPrintBtn').addEventListener('click', () => { renderQuotePrint(); printDoc('quote'); });
       $('qToContractBtn').addEventListener('click', () => {
-        const q = quoteData();
-        if (!q.customer) { toast('고객명을 먼저 입력해 주세요.'); $('qCustomer').focus(); return; }
+        // 발주자 성명을 아직 안 적었어도 메뉴·인원·금액은 계약서로 넘긴다(영수증까지 이어서 볼 수 있게)
         applyQuoteToContract(false);
-        toast('계약서로 넘겼습니다. 내용을 확인하고 저장하세요.');
+        toast(val('ctCustomer') ? '계약서로 넘겼습니다. 내용을 확인하고 저장하세요.' : '계약서로 넘겼습니다. 발주자 성명을 넣은 뒤 저장하세요.');
       });
       // 💾 백업 모달
       $('backupOpenBtn').addEventListener('click', openBackupModal);
