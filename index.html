@@ -967,31 +967,30 @@
       </div>
     </div>
 
-    <div class="no-print rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-2">
+    <div class="no-print rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-sm font-bold text-amber-900">📂 견적서 보관 폴더에서 불러오기</h3>
-        <span class="text-[11px] text-amber-800/70">저장해 둔 견적서를 골라 계약서로 채웁니다</span>
+        <h3 class="text-sm font-bold text-amber-900">📖 저장해 둔 견적서 · 예약 장부에서 불러오기</h3>
+        <span class="text-[11px] text-amber-800/70">이미 저장된 건을 골라 계약서를 채웁니다</span>
       </div>
-      <p class="text-xs text-amber-800/80"><b>1. 10초 견적서</b>에서 저장한 견적서를 고르면 날짜·시간·홀·고객명·연락처·대인·소인 인원과 단가·주류·음료·대관료·상차림·할인·부대품목이 계약서에 그대로 들어갑니다.</p>
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="ctQuoteSelect" class="min-w-0 flex-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none">
-          <option value="">-- 보관된 견적서에서 고르세요 --</option>
-        </select>
-        <button id="ctLoadQuoteBtn" type="button" class="rounded-xl bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">견적서 불러오기</button>
+      <div class="space-y-1.5">
+        <p class="text-xs font-semibold text-amber-900">📂 견적서 보관 폴더</p>
+        <p class="text-[11px] leading-relaxed text-amber-800/80"><b>1. 10초 견적서</b>에서 저장한 견적서를 고르면 날짜·시간·홀·고객명·연락처·대인·소인 인원과 단가·주류·음료·대관료·상차림·할인·부대품목이 계약서에 그대로 들어갑니다.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="ctQuoteSelect" class="min-w-0 flex-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none">
+            <option value="">-- 보관된 견적서에서 고르세요 --</option>
+          </select>
+          <button id="ctLoadQuoteBtn" type="button" class="rounded-xl bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">견적서 불러오기</button>
+        </div>
       </div>
-    </div>
-
-    <div class="no-print rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-sm font-bold text-slate-900">📖 예약 장부에서 불러와 수정</h3>
-        <span class="text-[11px] text-slate-400">월별 예약현황(홀 예약 장부)의 예약·계약을 계약서로 엽니다</span>
-      </div>
-      <p class="text-xs text-slate-500">예약을 골라 <b>불러오기/수정</b>을 누르고 고친 뒤 <b>계약 수정 저장</b>을 누르면 구글 시트 예약장부의 같은 행이 갱신됩니다(새 행이 생기지 않습니다).</p>
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="ctBookingSelect" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none">
-          <option value="">-- 예약 장부에서 고르세요 --</option>
-        </select>
-        <button id="ctLoadBookingBtn" type="button" class="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">불러오기/수정</button>
+      <div class="space-y-1.5 border-t border-amber-200/70 pt-2.5">
+        <p class="text-xs font-semibold text-slate-800">📖 예약 장부 (홀 예약현황)</p>
+        <p class="text-[11px] leading-relaxed text-slate-600">예약을 골라 <b>불러오기/수정</b>을 누르고 고친 뒤 <b>계약 수정 저장</b>을 누르면 구글 시트 예약장부의 같은 행이 갱신됩니다(새 행이 생기지 않습니다).</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="ctBookingSelect" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none">
+            <option value="">-- 예약 장부에서 고르세요 --</option>
+          </select>
+          <button id="ctLoadBookingBtn" type="button" class="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">불러오기/수정</button>
+        </div>
       </div>
     </div>
 
