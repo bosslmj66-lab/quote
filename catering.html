@@ -2416,6 +2416,7 @@
         const all = Array.isArray(data.bookings) ? data.bookings : [];
         ledger = all.filter((b) => b.hall === '출장' || String(b.type || '').indexOf('출장') >= 0);
         renderLedger();
+        renderQuoteBookingSelect();
         if ($('lgSyncLabel')) $('lgSyncLabel').textContent = '구글 예약장부 연동 · 전체 ' + all.length + '건 중 출장 ' + ledger.length + '건 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 기준';
         if (!quiet) toast('출장 일정 ' + ledger.length + '건을 불러왔습니다.');
       } catch (err) {
