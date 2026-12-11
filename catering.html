@@ -421,6 +421,17 @@
       <p id="ctSheetNote" class="mt-2 hidden rounded-xl bg-emerald-50 px-3 py-2 text-[11px] leading-relaxed text-emerald-700"></p>
     </div>
 
+    <div class="no-print mb-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
+      <p class="text-xs font-bold text-amber-900">📂 보관된 출장 견적서에서 불러오기</p>
+      <p class="mt-0.5 text-[11px] leading-relaxed text-amber-800/80"><b>1. 견적서</b>에서 저장한 출장 견적서를 고르면 고객명·연락처·일정·장소·메뉴·인원·운송·세팅·기타가 계약서에 그대로 들어갑니다.</p>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        <select id="ctQuoteSelect" class="min-w-0 flex-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none">
+          <option value="">— 보관된 출장 견적서를 고르세요 —</option>
+        </select>
+        <button id="ctLoadQuoteBtn" type="button" class="rounded-xl bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">견적서 불러오기</button>
+      </div>
+    </div>
+
     <div id="printableContract" class="doc print-box mx-auto max-w-[210mm] bg-white p-5 text-[12px] leading-relaxed text-slate-900 sm:rounded-2xl sm:border sm:border-slate-200 sm:p-7">
       <div class="flex items-start justify-between gap-3 border-b-2 border-slate-800 pb-2">
         <div class="flex items-center gap-2">
@@ -1218,6 +1229,7 @@
           (on ? 'bg-white font-semibold text-slate-900 shadow-sm' : 'font-medium text-slate-600 hover:text-slate-900');
       });
       if (tab === 'ledger') renderLedger();
+      if (tab === 'contract') renderCtQuoteSelect();
       if (tab === 'receipt') { renderReceiptContractSelect(); autoFillReceiptOnOpen(); }
       if (tab === 'quote') { renderQuoteBookingSelect(); if (!ledger.length) pullLedger(true); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1507,6 +1519,19 @@
       editingQuoteId = q.id;
       saveQuotes(); renderQuoteArchive();
       toast('견적서를 저장했습니다. (이 기기에 보관)');
+    }
+
+    // ── 📂 보관된 출장 견적서 → 계약서 ──────────────────────
+    function renderCtQuoteSelect() {
+      const sel = $('ctQuoteSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = quotes.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))
+        || String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
+      sel.innerHTML = '<option value="">— 보관된 출장 견적서를 고르세요 —</option>' + list.map((x) => '<option value="' + esc(x.id) + '">'
+        + esc(x.date || '일정 미정') + (x.time ? ' ' + esc(x.time) : '') + ' · ' + esc(x.customer || '이름 없음')
+        + ' · ' + esc(x.menuName || '메뉴 미선택') + ' · ' + won(x.total) + '</option>').join('');
+      if (prev && list.some((x) => String(x.id) === String(prev))) sel.value = prev;
     }
 
     function applyQuoteToForm(q) {
@@ -2652,6 +2677,15 @@
 
       // 견적 저장/복사/계약 연결
       $('qSaveBtn').addEventListener('click', saveQuote);
+      const ctLoadQuoteBtn = $('ctLoadQuoteBtn');
+      if (ctLoadQuoteBtn) ctLoadQuoteBtn.addEventListener('click', () => {
+        const id = $('ctQuoteSelect') ? $('ctQuoteSelect').value : '';
+        const q = quotes.find((x) => String(x.id) === String(id));
+        if (!q) { toast('보관된 출장 견적서를 먼저 골라 주세요.'); return; }
+        applyQuoteToForm(q);
+        applyQuoteToContract(false);
+        toast('보관된 견적서로 계약서를 채웠습니다.');
+      });
       $('qKakaoBtn').addEventListener('click', () => copyText(kakaoText()));
       $('qPrintBtn').addEventListener('click', () => { renderQuotePrint(); printDoc('quote'); });
       $('qToContractBtn').addEventListener('click', () => {
@@ -2812,7 +2846,7 @@
       $('ctSignDate').value = todayISO();
       bindEvents();
       renderMenuGrid(); renderMenuDetail(); renderMenuAdmin(); recalcQuote();
-      renderQuoteArchive(); renderCanceledQuotes(); renderContractArchive(); renderReceiptContractSelect();
+      renderQuoteArchive(); renderCanceledQuotes(); renderContractArchive(); renderReceiptContractSelect(); renderCtQuoteSelect();
       newContract();
       switchTab('quote');
       startLock();

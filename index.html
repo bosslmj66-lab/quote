@@ -967,6 +967,20 @@
       </div>
     </div>
 
+    <div class="no-print rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-amber-900">📂 견적서 보관 폴더에서 불러오기</h3>
+        <span class="text-[11px] text-amber-800/70">저장해 둔 견적서를 골라 계약서로 채웁니다</span>
+      </div>
+      <p class="text-xs text-amber-800/80"><b>1. 10초 견적서</b>에서 저장한 견적서를 고르면 날짜·시간·홀·고객명·연락처·대인·소인 인원과 단가·주류·음료·대관료·상차림·할인·부대품목이 계약서에 그대로 들어갑니다.</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="ctQuoteSelect" class="min-w-0 flex-1 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none">
+          <option value="">-- 보관된 견적서에서 고르세요 --</option>
+        </select>
+        <button id="ctLoadQuoteBtn" type="button" class="rounded-xl bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">견적서 불러오기</button>
+      </div>
+    </div>
+
     <div class="no-print rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-sm font-bold text-slate-900">📖 예약 장부에서 불러와 수정</h3>
@@ -3696,6 +3710,7 @@ ${discountBlock}
           </div>
         </div>`).join('');
       renderCtBookingSelect();
+      renderCtQuoteSelect();
     }
 
     // ── ❌ 계약 취소 · 📁 취소된 행사 폴더 ────────────────────────
@@ -3930,6 +3945,28 @@ ${discountBlock}
         document.getElementById('ctSourceLabel').textContent = '예약 장부의 ' + b.date + ' ' + b.slot + ' ' + b.customer + '님 예약을 계약서로 열었습니다. 고친 뒤 [계약 체결(확정) · 장부 기입]을 누르면 시트의 같은 행이 갱신됩니다.';
       }
       renderContractArchive();
+    }
+
+    function renderCtQuoteSelect() {
+      const sel = document.getElementById('ctQuoteSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = savedQuotes.slice().sort((a, b) =>
+        String(b.eventDateISO || b.eventDateText || '').localeCompare(String(a.eventDateISO || a.eventDateText || ''))
+        || String(b.savedAt || '').localeCompare(String(a.savedAt || ''))
+      );
+      sel.innerHTML = '<option value="">-- 보관된 견적서에서 고르세요 --</option>' + list.map(q => {
+        const when = q.eventDateText || q.eventDateISO || '일정 미정';
+        return `<option value="${esc(q.id)}">${esc(when)}${q.slot ? ' ' + esc(q.slot) : ''} · ${esc(q.hallName || '')} · ${esc(q.customerName || '이름 없음')} · ${money(q.finalTotal)}원</option>`;
+      }).join('');
+      if (prev && list.some(q => String(q.id) === String(prev))) sel.value = prev;
+    }
+
+    function openContractFromQuoteSelect() {
+      const sel = document.getElementById('ctQuoteSelect');
+      const id = sel ? sel.value : '';
+      if (!id) { showToast('보관된 견적서를 먼저 골라 주세요.'); return; }
+      openContractFromSavedQuote(id);
     }
 
     function renderCtBookingSelect() {
@@ -5674,6 +5711,7 @@ ${discountBlock}
       showToast('예약 장부의 내용을 계약서로 열었습니다. 고친 뒤 저장하세요.');
     });
     document.getElementById('newContractBtn').addEventListener('click', () => newContractForm(true));
+    document.getElementById('ctLoadQuoteBtn').addEventListener('click', openContractFromQuoteSelect);
     document.getElementById('ctArchiveList').addEventListener('click', e => {
       const loadBtn = e.target.closest('button[data-ct-load]');
       if (loadBtn) { loadContractFromArchive(loadBtn.dataset.ctLoad); return; }
@@ -5930,6 +5968,7 @@ ${discountBlock}
     renderBookings();
     renderContractArchive();
     renderCtBookingSelect();
+    renderCtQuoteSelect();
     renderReceiptSourceList();
     renderReceipt();
     renderTasting();
