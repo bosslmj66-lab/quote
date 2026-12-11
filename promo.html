@@ -503,28 +503,27 @@
                 <label for="cMenu">메뉴 구성</label>
                 <select id="cMenu"></select>
               </div>
-              <div class="row2">
-                <div class="field">
-                  <label for="cDrink">음료 <span class="hint">1인 기준</span></label>
-                  <select id="cDrink">
-                    <option value="0">미포함</option>
-                    <option value="2000">음료 포함 (1인 2,000원)</option>
-                    <option value="3000">탄산·생수 무제한 (1인 3,000원)</option>
-                    <option value="7000">주류·음료 종합 (1인 7,000원)</option>
+              <div class="field">
+                <label for="cDrink">음료 <span class="hint">1인 기준</span></label>
+                <select id="cDrink">
+                  <option value="0">미포함</option>
+                  <option value="2000">음료 포함 (1인 2,000원)</option>
+                  <option value="3000">탄산·생수 무제한 (1인 3,000원)</option>
+                  <option value="7000">주류·음료 종합 (1인 7,000원)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cSoundSel">음향장비 <span class="hint">현장 대여료 · 원</span></label>
+                <div class="row2">
+                  <select id="cSoundSel">
+                    <option value="0">미사용</option>
+                    <option value="mic">음향·마이크</option>
+                    <option value="norae">노래방 기기</option>
+                    <option value="etc">기타 장비</option>
                   </select>
+                  <input type="number" id="cSoundFee" min="0" max="20000000" step="10000" value="0" placeholder="사용료 (원)" inputmode="numeric" />
                 </div>
-                <div class="field">
-                  <label for="cSoundSel">음향장비 <span class="hint">대여료 · 원</span></label>
-                  <div class="row2" style="gap:8px">
-                    <select id="cSoundSel">
-                      <option value="0">미사용</option>
-                      <option value="mic">음향·마이크</option>
-                      <option value="norae">노래방 기기</option>
-                      <option value="etc">기타 장비</option>
-                    </select>
-                    <input type="number" id="cSoundFee" min="0" max="20000000" step="10000" value="0" placeholder="사용료" inputmode="numeric" />
-                  </div>
-                </div>
+                <p class="fhint">현장에 가져갈 음향장비 대여료를 적어 주세요.</p>
               </div>
               <div class="field">
                 <label for="cAlc1Name">주류 1 <span class="hint">이름 · 수량(병) · 단가(원)</span></label>
