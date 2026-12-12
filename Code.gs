@@ -288,7 +288,7 @@ function doGet(e) {
       var brief = readBriefing_();
       return out_({ ok: true, briefing: brief.sections, savedAt: brief.savedAt, serverTime: new Date().toISOString() });
     }
-    if (action === 'archive') {
+    if (action === 'inquiries') return inqGet_(params); if (action === 'archive') {
       var arch = archiveRead_();
       return out_({ ok: true, archive: arch.archive, savedAt: arch.savedAt, serverTime: new Date().toISOString() });
     }
@@ -319,7 +319,7 @@ function doPost(e) {
         var archSaved = saveArchive_(body.items || {});
         return out_({ ok: true, keys: archSaved.keys, savedAt: archSaved.savedAt });
       }
-      var sh = sheet_();
+      if (action === 'inquiryRead') return inqMark_(body); var sh = sheet_();
       if (action === 'delete') del_(sh, String(body.id || ''));
       else if (action === 'sync') sync_(sh, body.bookings || []);
       else if (action === 'upsert' && body.booking) up_(sh, body.booking);
@@ -382,4 +382,227 @@ function sync_(sh, list) {
   var last = sh.getLastRow();
   if (last > 1) sh.getRange(2, 1, last - 1, HEADERS.length).clearContent();
   if (rows.length) sh.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+}
+// ── 📩 온라인 상담 문의 (홍보 페이지 → 구글 폼 응답 시트) ─────────────────
+// 손님이 promo.html 에서 「이 견적으로 빠른 상담 신청」을 누르면 구글 폼에 응답이 남고,
+// 그 응답이 이 스프레드시트의 「설문지 응답 시트1」 탭으로 들어온다.
+//   GET  ?action=inquiries            → 최근 상담 문의 목록(최신 먼저)
+//   POST {action:'inquiryRead', ids:[...], read:true|false} → 확인 완료(숨김) 표시
+// 확인 상태는 응답 시트를 건드리지 않고 「상담문의_확인」 탭에 따로 적는다.
+var INQ_SHEET_NAMES = ['설문지 응답 시트1', 'Form Responses 1', '상담문의', '온라인상담'];
+var INQ_STATE_SHEET = '상담문의_확인';
+var INQ_STATE_HEADERS = ['응답ID', '확인일시'];
+var INQ_SKIP_SHEETS = ['예약장부', '보관함_백업', '브리핑', INQ_STATE_SHEET];
+var INQ_TEST_NAMES = ['테스트', '채널점검', '알림테스트', 'test'];
+var INQ_LIMIT = 60;
+
+function inqSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  for (var i = 0; i < INQ_SHEET_NAMES.length; i++) {
+    var named = ss.getSheetByName(INQ_SHEET_NAMES[i]);
+    if (named) return named;
+  }
+  var all = ss.getSheets();
+  for (var j = 0; j < all.length; j++) {
+    var s = all[j];
+    if (INQ_SKIP_SHEETS.indexOf(s.getName()) >= 0) continue;
+    var cols = s.getLastColumn();
+    if (!cols) continue;
+    var head = s.getRange(1, 1, 1, cols).getValues()[0].join('|');
+    if (/(성함|이름|name)/i.test(head) && /(연락처|전화|phone)/i.test(head)) return s;
+  }
+  return null;
+}
+
+function inqCheckSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(INQ_STATE_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(INQ_STATE_SHEET);
+    sh.getRange(1, 1, 1, INQ_STATE_HEADERS.length).setValues([INQ_STATE_HEADERS]);
+    sh.setFrozenRows(1);
+    return sh;
+  }
+  if (String(sh.getRange(1, 1).getValue()).trim() !== INQ_STATE_HEADERS[0]) {
+    sh.getRange(1, 1, 1, INQ_STATE_HEADERS.length).setValues([INQ_STATE_HEADERS]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function inqReadMap_() {
+  var sh = inqCheckSheet_();
+  var map = {};
+  var last = sh.getLastRow();
+  if (last < 2) return map;
+  var data = sh.getRange(2, 1, last - 1, INQ_STATE_HEADERS.length).getValues();
+  for (var i = 0; i < data.length; i++) {
+    var id = String(data[i][0] || '').trim();
+    if (id) map[id] = fmtTs_(data[i][1]) || '확인';
+  }
+  return map;
+}
+
+function inqMarkRead_(ids, read) {
+  var want = {};
+  var n = 0;
+  for (var i = 0; i < ids.length; i++) {
+    var id = String(ids[i] || '').trim();
+    if (id) { want[id] = true; n++; }
+  }
+  if (!n) return 0;
+  var sh = inqCheckSheet_();
+  var now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  var keep = [];
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var old = sh.getRange(2, 1, last - 1, INQ_STATE_HEADERS.length).getValues();
+    for (var k = 0; k < old.length; k++) {
+      var oid = String(old[k][0] || '').trim();
+      if (!oid) continue;
+      if (want[oid]) continue;               // 이번에 바뀌는 건 뺀다
+      keep.push([oid, old[k][1]]);
+    }
+    sh.getRange(2, 1, last - 1, INQ_STATE_HEADERS.length).clearContent();
+  }
+  var rows = keep;
+  if (read !== false) {
+    for (var id2 in want) {
+      if (Object.prototype.hasOwnProperty.call(want, id2)) rows.push([id2, now]);
+    }
+  }
+  if (rows.length) sh.getRange(2, 1, rows.length, INQ_STATE_HEADERS.length).setValues(rows);
+  return n;
+}
+
+function inqHash_(text) {
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(text), Utilities.Charset.UTF_8);
+  var hex = '';
+  for (var i = 0; i < 8; i++) {
+    var b = (raw[i] + 256) % 256;
+    hex += (b < 16 ? '0' : '') + b.toString(16);
+  }
+  return hex;
+}
+
+// 「2026. 12. 12 오후 5:22:34」 같은 문자열도 Date 도 'YYYY-MM-DD HH:mm' 로 맞춘다
+function inqStamp_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+  var s = String(v || '').trim();
+  if (!s) return '';
+  var m = /(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/.exec(s);
+  if (!m) return s.slice(0, 16);
+  var h = 0, mi = 0;
+  var t = /(\d{1,2}):(\d{2})/.exec(s);
+  if (t) { h = Number(t[1]); mi = Number(t[2]); }
+  if (/오후|PM/i.test(s) && h < 12) h += 12;
+  if (/오전|AM/i.test(s) && h === 12) h = 0;
+  return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) + ' ' + ('0' + h).slice(-2) + ':' + ('0' + mi).slice(-2);
+}
+
+// 「· 항목: 값」 줄을 [항목, 값] 로 뽑는다
+function inqLines_(text) {
+  var rows = [];
+  String(text || '').split('\n').forEach(function (line) {
+    line = String(line).replace(/^\s*[·•ㆍ\-]\s*/, '').trim();
+    if (!line) return;
+    var i = line.indexOf(':');
+    if (i <= 0) return;
+    var k = line.slice(0, i).trim(), v = line.slice(i + 1).trim();
+    if (k && v) rows.push([k, v]);
+  });
+  return rows;
+}
+
+function inqNum_(v) {
+  var m = String(v == null ? '' : v).replace(/,/g, '').match(/\d+/);
+  return m ? Number(m[0]) : 0;
+}
+
+function inqIsoDate_(text) {
+  var m = /(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/.exec(String(text || ''));
+  if (!m) return '';
+  return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+}
+
+function inqBuild_(id, at, name, phone, kind, summary, msg, readAt) {
+  var rows = inqLines_(summary);
+  var f = {};
+  for (var i = 0; i < rows.length; i++) f[rows[i][0]] = rows[i][1];
+  var eventRaw = String(f['행사'] || '');
+  var eventName = eventRaw ? String(eventRaw.split('·')[0]).trim() : '';
+  var dateISO = inqIsoDate_(summary);
+  var guestsTxt = String(f['인원'] || '');
+  var adult = 0, child = 0;
+  var ma = /성인\s*([\d,]+)/.exec(guestsTxt);
+  var mc = /소인\s*([\d,]+)/.exec(guestsTxt);
+  if (ma) adult = inqNum_(ma[1]);
+  if (mc) child = inqNum_(mc[1]);
+  if (!adult && !child) adult = inqNum_(guestsTxt);
+  var hallRaw = String(f['희망 홀'] || '');
+  var hall = hallRaw ? String(hallRaw.split('(')[0]).replace(/홀\s*$/, '').trim() : '';
+  var menuRaw = String(f['메뉴'] || '');
+  var menuPrice = inqNum_(menuRaw);
+  var menuName = menuRaw ? String(menuRaw.split('(')[0]).trim() : '';
+  var amount = inqNum_(f['예상 금액'] || '');
+  var kindTxt = String(kind || '');
+  var type = /출장|케이터링/.test(kindTxt) ? 'catering'
+    : /홀|연회/.test(kindTxt) ? 'hall'
+    : (/출장|케이터링/.test(summary) ? 'catering' : 'hall');
+  var test = INQ_TEST_NAMES.indexOf(String(name).trim()) >= 0
+    || String(phone).indexOf('010-0000') === 0
+    || /무시하세요|점검용/.test(String(msg) + ' ' + String(summary));
+  return {
+    id: id, at: at, name: name, phone: phone, kind: kindTxt, type: type,
+    date: dateISO, eventName: eventName, adult: adult, child: child,
+    guests: adult + child, hall: hall,
+    rental: inqNum_(f['홀 대관료'] || ''), deco: inqNum_(f['상차림'] || ''),
+    menu: menuName, menuPrice: menuPrice, amount: amount,
+    rows: rows, summary: String(summary || ''), msg: String(msg || ''),
+    test: !!test, read: !!readAt, readAt: readAt || ''
+  };
+}
+
+function inqList_() {
+  var sh = inqSheet_();
+  if (!sh) return [];
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var cols = Math.max(sh.getLastColumn(), 5);
+  var head = sh.getRange(1, 1, 1, cols).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  function colIdx(re, dflt) {
+    for (var i = 0; i < head.length; i++) { if (re.test(head[i])) return i; }
+    return dflt;
+  }
+  var iTs = colIdx(/타임스탬프|timestamp|날짜|시간/i, 0);
+  var iName = colIdx(/성함|이름|name/i, 1);
+  var iPhone = colIdx(/연락처|전화|phone/i, 2);
+  var iKind = colIdx(/구분/, 3);
+  var iSum = colIdx(/견적/, 4);
+  var iMsg = colIdx(/문의|추가/, -1);
+  var data = sh.getRange(2, 1, last - 1, cols).getValues();
+  var readMap = inqReadMap_();
+  var list = [];
+  for (var i = data.length - 1; i >= 0; i--) {
+    var r = data[i];
+    var name = String(r[iName] == null ? '' : r[iName]).trim();
+    var phone = String(r[iPhone] == null ? '' : r[iPhone]).trim();
+    var summary = String(r[iSum] == null ? '' : r[iSum]);
+    var msg = iMsg >= 0 ? String(r[iMsg] == null ? '' : r[iMsg]) : '';
+    if (!name && !phone && !summary) continue;
+    var at = inqStamp_(r[iTs]);
+    var kind = String(r[iKind] == null ? '' : r[iKind]).trim();
+    var id = 'q' + inqHash_([at, name, phone].join('|'));
+    list.push(inqBuild_(id, at, name, phone, kind, summary, msg, readMap[id]));
+    if (list.length >= INQ_LIMIT) break;
+  }
+  return list;
+} function inqGet_(params) {
+  var inqSh = inqSheet_();
+  return out_({ ok: true, inquiries: inqList_(), sheet: inqSh ? inqSh.getName() : '', serverTime: new Date().toISOString() });
+}
+
+function inqMark_(body) {
+  var marked = inqMarkRead_(body.ids || [], body.read !== false);
+  return out_({ ok: true, updated: marked, inquiries: inqList_(), serverTime: new Date().toISOString() });
 }
