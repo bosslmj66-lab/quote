@@ -330,10 +330,24 @@
   .ms-note{margin:8px 0 0;font-size:11px;color:#8a7c63;line-height:1.55}
   .ms-note.en{margin-top:1px;font-size:10px;color:#a49a86}
   .ms-empty{margin:0;font-size:11.5px;color:var(--muted)}
-  .ms.big{position:fixed;inset:0;z-index:120;margin:0;border-radius:0;padding:18px 16px 30px;overflow:auto;background:#fffdf8}
-  .ms.big .ms-table{font-size:14px}
-  .ms.big .ms-table th{width:30%}
-  .ms.big .ms-name{font-size:16px}
+  .ms-head-sub{margin-left:5px;font-size:10.5px;font-weight:600;color:#9c9179}
+  .ms-figure{display:block;width:100%;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;cursor:zoom-in}
+  .ms-figure img{display:block;width:100%;height:auto}
+  .ms-zoomhint{margin:6px 0 0;font-size:10.5px;font-weight:600;color:#a49a86;text-align:right}
+  .ms-more{margin-top:10px;border-top:1px dashed #e7e0d1;padding-top:8px}
+  .ms-more summary{cursor:pointer;font-size:11.5px;font-weight:700;color:#6b5a33;list-style:none;padding:2px 0}
+  .ms-more summary::-webkit-details-marker{display:none}
+  .ms-more summary::before{content:'▸ ';color:var(--gold)}
+  .ms-more[open] summary::before{content:'▾ '}
+  .ms-more .ms-scroll{margin-top:6px}
+  .mslb{position:fixed;inset:0;z-index:140;background:#100f0d;display:none;flex-direction:column}
+  .mslb.on{display:flex}
+  .mslb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:#1b1917;color:#f1e8d6;flex:0 0 auto}
+  .mslb-cap{margin:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mslb-tools{display:flex;gap:6px;flex:0 0 auto}
+  .mslb-tools button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:700;line-height:1;display:grid;place-items:center}
+  .mslb-body{flex:1 1 auto;overflow:auto;padding:8px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+  .mslb-body img{display:block;width:100%;height:auto;max-width:none;border-radius:6px;margin:0 auto}
   @media (max-width:430px){
     .ms{padding:11px 10px}
     .ms-table{font-size:11.5px}
@@ -636,8 +650,8 @@
               </div>
               <div class="ms" id="cMenuSheet" aria-live="polite">
                 <div class="ms-head">
-                  <b>선택한 메뉴표</b>
-                  <button class="ms-big" id="cMenuBig" type="button" aria-expanded="false">크게 보기</button>
+                  <b>선택한 메뉴판<span class="ms-head-sub">원본 그대로</span></b>
+                  <button class="ms-big" id="cMenuBig" type="button" aria-expanded="false">🔍 크게 보기</button>
                 </div>
                 <div id="cMenuTable"></div>
               </div>
@@ -783,6 +797,18 @@
     <img id="lbImg" alt="" />
     <figcaption id="lbCap"></figcaption>
   </figure>
+</div>
+
+<div class="mslb" id="msLb" role="dialog" aria-modal="true" aria-label="원본 메뉴판 크게 보기" aria-hidden="true">
+  <div class="mslb-bar">
+    <p class="mslb-cap" id="msLbCap"></p>
+    <div class="mslb-tools">
+      <button type="button" id="msLbOut" aria-label="축소">−</button>
+      <button type="button" id="msLbIn" aria-label="확대">＋</button>
+      <button type="button" id="msLbClose" aria-label="닫기">✕</button>
+    </div>
+  </div>
+  <div class="mslb-body" id="msLbBody"><img id="msLbImg" alt="" /></div>
 </div>
 
 <div class="mobile-cta" id="mobileCta">
@@ -1025,6 +1051,20 @@
     {v:"g60", p:60000, n:"Buffet Menu 60,000원 (부가세 별도)", d:"소 갈비찜 · 닭날개 오븐구이 · 육회 · 초밥 3종", g:"일반 5종", vat:false, note:"※ 상기 메뉴는 계절에 따라 변경될 수 있습니다. (부가세별도)", noteEn:"Menu items are subject to change depending on the season.", groups:[{title:"샐러드 (Salad)", items:["양상추 야채 샐러드","연어 샐러드","단호박 샐러드","꽃맛살 샐러드","과일 샐러드","드레싱 2종"]},{title:"스시 (Sushi)", items:["훈제연어","한치초밥","문어 초밥"]},{title:"찬 음식 (Cold Food)", items:["신선한 소고기 육회","해파리 냉채","궁중 잡채","양념게장","모듬영양김밥","토마토카프라제","무쌈말이","포기김치"]},{title:"따뜻한 음식 (Hot Food)", items:["소 갈비찜","북경탕수육","닭날개 오븐구이","깐쇼새우","팔보채","해물 볶음밥","잔치국수","호박죽","흰밥"]},{title:"후식 (Dessert)", items:["메론","파인애플","포도","모듬제과","인절미","모찌떡","삼색경단"]},{title:"차 (Tea & Beverage)", items:["원두커피","맥심커피","식혜","수정과","주스 2종"]}]},
     {v:"g70", p:70000, n:"Buffet Menu 70,000원 (부가세 별도)", d:"LA 갈비구이 · 한방 도가니탕 · 문어회 · 초밥 5종", g:"일반 5종", vat:false, note:"※ 상기 메뉴는 계절에 따라 변경될 수 있습니다. (부가세별도)", noteEn:"Menu items are subject to change depending on the season.", groups:[{title:"샐러드 (Salad)", items:["양상추 야채 샐러드","연어 샐러드","단호박 샐러드","꽃맛살 샐러드","과일 샐러드","드레싱 2종"]},{title:"스시 (Sushi)", items:["훈제연어","문어회","한치초밥","가리비 초밥","문어 초밥"]},{title:"찬 음식 (Cold Food)", items:["신선한 소고기 육회","해파리 냉채","궁중 잡채","양념게장","모듬영양김밥","크로와상 샌드위치","토마토카프라제","무쌈말이","포기김치"]},{title:"따뜻한 음식 (Hot Food)", items:["LA 갈비구이","소 갈비찜","한방 도가니탕","북경탕수육","깐쇼새우","팔보채","해물 볶음밥","잔치국수","호박죽","흰밥"]},{title:"후식 (Dessert)", items:["수박","파인애플","메론","오렌지","치즈케익","모듬제과","인절미","두텁떡","삼색경단"]},{title:"차 (Tea & Beverage)", items:["원두커피","맥심커피","식혜","수정과","주스 3종"]}]}
   ];
+  /* 공식 메뉴판 원본 이미지 (2026-12-12 보내 주신 PDF 3종 11쪽을 그대로 이미지로 뽑음) */
+  var MENU_SHEET = {
+    d20: 'assets/menus/d20.webp', d30: 'assets/menus/d30.webp', d40: 'assets/menus/d40.webp',
+    w50a: 'assets/menus/w50a.webp', w60b: 'assets/menus/w60b.webp', w70c: 'assets/menus/w70c.webp',
+    g30: 'assets/menus/g30.webp', g40: 'assets/menus/g40.webp', g50: 'assets/menus/g50.webp',
+    g60: 'assets/menus/g60.webp', g70: 'assets/menus/g70.webp'
+  };
+  var MENU_SHEET_SIZE = {
+    d20: [1681, 2494], d30: [1681, 2494], d40: [1681, 2494],
+    w50a: [3124, 2162], w60b: [3124, 2162], w70c: [3124, 2162],
+    g30: [2187, 1501], g40: [2187, 1501], g50: [2187, 1501], g60: [2187, 1501], g70: [2187, 1501]
+  };
+  function menuSheetOf(id){ return MENU_SHEET[id] || ''; }
+
   var ADULT = 49000, CHILD = 27000;
 
   function won(n){ return (Math.round(n)||0).toLocaleString('ko-KR'); }
@@ -1299,11 +1339,13 @@
   }
   function menuSnapshotOf(m){
     if(!m) return null;
+    var sz = MENU_SHEET_SIZE[m.v] || null;
     return {
       id: m.v, name: m.n, price: m.p, cat: m.g,
       vatIncluded: m.vat !== false,
       vatLabel: m.vat === false ? '부가세 별도' : 'VAT 포함',
       note: m.note || '', noteEn: m.noteEn || '',
+      sheet: menuSheetOf(m.v), sheetW: sz ? sz[0] : 0, sheetH: sz ? sz[1] : 0,
       sections: (m.groups || []).map(function(g){ return { title: g.title, items: (g.items || []).slice() }; })
     };
   }
@@ -1335,30 +1377,96 @@
       return;
     }
     var s = menuSnapshot;
+    var sheet = s.sheet || menuSheetOf(s.id);
+    var sz = MENU_SHEET_SIZE[s.id] || [s.sheetW || 0, s.sheetH || 0];
     var rows = (s.sections || []).map(function(g){
       return '<tr><th scope="row">' + escHtml(g.title) + '</th><td>' +
         (g.items || []).map(escHtml).join(' <span class="ms-dot">·</span> ') + '</td></tr>';
     }).join('');
+    var nameLine =
+      '<p class="ms-name">' + escHtml(s.name) +
+        (String(s.name || '').indexOf('부가세 별도') >= 0 ? '' : ' <span class="ms-badge' + (s.vatIncluded ? '' : ' vat-ex') + '">' + escHtml(s.vatLabel) + '</span>') + '</p>';
+    var sheetHtml = sheet
+      ? '<button type="button" class="ms-figure" data-ms-src="' + escHtml(sheet) + '" data-ms-cap="' + escHtml(s.name) + '" aria-label="' + escHtml(s.name) + ' 원본 메뉴판 크게 보기">' +
+          '<img src="' + escHtml(sheet) + '" alt="' + escHtml(s.name) + ' 원본 메뉴판"' +
+          (sz[0] && sz[1] ? ' width="' + sz[0] + '" height="' + sz[1] + '"' : '') +
+          ' loading="lazy" decoding="async" />' +
+        '</button><p class="ms-zoomhint">메뉴판을 누르면 크게 볼 수 있습니다</p>'
+      : '';
+    var tableHtml =
+      '<div class="ms-scroll"><table class="ms-table"><tbody>' + rows + '</tbody>' +
+        '<tfoot><tr><th scope="row">1인 단가</th><td><b>' + won(s.price) + '원</b> ' +
+        '<span class="ms-vat">' + (s.vatIncluded ? 'VAT 포함' : '부가세 별도') + '</span></td></tr></tfoot>' +
+      '</table></div>' +
+      (s.note ? '<p class="ms-note">' + escHtml(s.note) + '</p>' : '') +
+      (s.noteEn ? '<p class="ms-note en">' + escHtml(s.noteEn) + '</p>' : '');
     box.innerHTML =
-      '<div class="ms-card">' +
-        '<p class="ms-name">' + escHtml(s.name) +
-          (String(s.name || '').indexOf('부가세 별도') >= 0 ? '' : ' <span class="ms-badge' + (s.vatIncluded ? '' : ' vat-ex') + '">' + escHtml(s.vatLabel) + '</span>') + '</p>' +
-        '<div class="ms-scroll"><table class="ms-table"><tbody>' + rows + '</tbody>' +
-          '<tfoot><tr><th scope="row">1인 단가</th><td><b>' + won(s.price) + '원</b> ' +
-          '<span class="ms-vat">' + (s.vatIncluded ? 'VAT 포함' : '부가세 별도') + '</span></td></tr></tfoot>' +
-        '</table></div>' +
-        (s.note ? '<p class="ms-note">' + escHtml(s.note) + '</p>' : '') +
-        (s.noteEn ? '<p class="ms-note en">' + escHtml(s.noteEn) + '</p>' : '') +
+      '<div class="ms-card">' + nameLine + sheetHtml +
+        (sheet
+          ? '<details class="ms-more"><summary>메뉴 항목 글자로 보기</summary>' + tableHtml + '</details>'
+          : tableHtml) +
       '</div>';
+  }
+
+  /* ── 원본 메뉴판 크게 보기 (전체화면, 확대·축소) ── */
+  var msZoom = 1;
+  function setMsZoom(z){
+    msZoom = Math.max(1, Math.min(5, z));
+    var img = $('msLbImg');
+    if(img) img.style.width = (msZoom * 100) + '%';
+  }
+  function openMsLb(src, cap){
+    var lb = $('msLb');
+    if(!lb || !src) return;
+    $('msLbImg').src = src;
+    $('msLbImg').alt = (cap || '메뉴판') + ' 원본 메뉴판';
+    $('msLbCap').textContent = cap || '메뉴판';
+    setMsZoom(1);
+    var body = $('msLbBody');
+    if(body) body.scrollTop = 0;
+    lb.classList.add('on');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if($('msLbClose')) $('msLbClose').focus();
+  }
+  function closeMsLb(){
+    var lb = $('msLb');
+    if(!lb) return;
+    lb.classList.remove('on');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if($('cMenuBig')){ $('cMenuBig').setAttribute('aria-expanded', 'false'); }
+  }
+  function currentSheet(){
+    if(!menuSnapshot) return null;
+    return { src: menuSnapshot.sheet || menuSheetOf(menuSnapshot.id), cap: menuSnapshot.name };
   }
   if($('cMenuBig')){
     $('cMenuBig').addEventListener('click', function(){
-      var sheet = $('cMenuSheet');
-      var on = sheet.classList.toggle('big');
-      this.textContent = on ? '접기' : '크게 보기';
-      this.setAttribute('aria-expanded', on ? 'true' : 'false');
+      var cur = currentSheet();
+      if(!cur || !cur.src){ return; }
+      openMsLb(cur.src, cur.cap);
+      this.setAttribute('aria-expanded', 'true');
     });
   }
+  if($('cMenuTable')){
+    $('cMenuTable').addEventListener('click', function(e){
+      var b = e.target.closest('[data-ms-src]');
+      if(!b) return;
+      openMsLb(b.getAttribute('data-ms-src'), b.getAttribute('data-ms-cap'));
+      if($('cMenuBig')) $('cMenuBig').setAttribute('aria-expanded', 'true');
+    });
+  }
+  if($('msLbClose')) $('msLbClose').addEventListener('click', closeMsLb);
+  if($('msLbIn')) $('msLbIn').addEventListener('click', function(){ setMsZoom(msZoom + 0.5); });
+  if($('msLbOut')) $('msLbOut').addEventListener('click', function(){ setMsZoom(msZoom - 0.5); });
+  if($('msLb')) $('msLb').addEventListener('click', function(e){ if(e.target === this) closeMsLb(); });
+  document.addEventListener('keydown', function(e){
+    if(!$('msLb') || !$('msLb').classList.contains('on')) return;
+    if(e.key === 'Escape') closeMsLb();
+    else if(e.key === '+' || e.key === '=') setMsZoom(msZoom + 0.5);
+    else if(e.key === '-') setMsZoom(msZoom - 0.5);
+  });
   cMenu.addEventListener('change', function(){
     selectMenuForQuote(cMenu.value);
     render();
@@ -1455,6 +1563,10 @@
     var saved = null;
     try{ saved = JSON.parse(localStorage.getItem(MENU_SNAP_KEY) || 'null'); }catch(e){ saved = null; }
     if(saved && saved.id && saved.sections && MENUS.some(function(m){ return m.v === saved.id; })){
+      /* 예전에 저장된 스냅샷에는 원본 메뉴판 경로가 없을 수 있어 지금 기준으로 채워 준다 */
+      saved.sheet = menuSheetOf(saved.id) || saved.sheet || '';
+      var sz = MENU_SHEET_SIZE[saved.id];
+      if(sz){ saved.sheetW = sz[0]; saved.sheetH = sz[1]; }
       cMenu.value = saved.id;
       saveMenuSnapshot(saved);
     }else{

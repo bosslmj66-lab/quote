@@ -54,6 +54,24 @@
     @media screen {
       #qMenuGrid { max-height: none; }
     }
+
+    /* ── 원본 메뉴판 이미지 (2026-12-12 보내 주신 PDF 3종 11쪽) ── */
+    .ms-sheet-btn { display: block; width: 100%; margin: 0; padding: 0; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; overflow: hidden; cursor: zoom-in; }
+    .ms-sheet-btn img { display: block; width: 100%; height: auto; }
+    .ms-sheet-thumb img { width: 100%; height: 118px; object-fit: contain; background: #f8fafc; }
+    .ms-sheet-zoom { border: 1px solid #fecdd3; background: #fff; color: #be123c; border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+    .ms-sheet-card { margin-bottom: 12px; border: 1px solid #fed7aa; border-radius: 16px; background: #fffbeb; padding: 12px; }
+    .mslb { position: fixed; inset: 0; z-index: 9998; background: #0b1120; display: none; flex-direction: column; }
+    .mslb.on { display: flex; }
+    .mslb-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; background: #111827; color: #f1f5f9; flex: 0 0 auto; }
+    .mslb-cap { margin: 0; font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mslb-tools { display: flex; gap: 6px; flex: 0 0 auto; }
+    .mslb-tools button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 16px; font-weight: 700; line-height: 1; display: grid; place-items: center; }
+    .mslb-body { flex: 1 1 auto; overflow: auto; padding: 8px; -webkit-overflow-scrolling: touch; }
+    .mslb-body img { display: block; width: 100%; height: auto; max-width: none; border-radius: 6px; margin: 0 auto; background: #fff; }
+    @media print {
+      .ms-sheet-btn, .ms-sheet-card, .mslb, .ms-sheet-zoom, .ms-sheet-head { display: none !important; }
+    }
   </style>
   <style id="pdfStageStyle">
     /* ── PDF 저장·공유용 A4 스테이지 (화면 밖에서 A4 폭 794px로 렌더) ── */
@@ -146,6 +164,18 @@
     </div>
   </div>
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
+
+  <div id="msLb" class="mslb no-print" role="dialog" aria-modal="true" aria-label="원본 메뉴판 크게 보기" aria-hidden="true">
+    <div class="mslb-bar">
+      <p class="mslb-cap" id="msLbCap"></p>
+      <div class="mslb-tools">
+        <button type="button" id="msLbOut" aria-label="축소">−</button>
+        <button type="button" id="msLbIn" aria-label="확대">＋</button>
+        <button type="button" id="msLbClose" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="mslb-body" id="msLbBody"><img id="msLbImg" alt="" /></div>
+  </div>
 
   <!-- ── 💾 보관 데이터 백업 · 복원 ── -->
   <div id="backupModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
@@ -424,6 +454,15 @@
       </div>
     </div>
 
+    <div id="ctMenuSheetCard" class="ms-sheet-card no-print hidden">
+      <div class="flex flex-wrap items-baseline justify-between gap-1">
+        <p class="text-xs font-bold text-slate-800">🖼️ 선택한 메뉴판 원본</p>
+        <button type="button" id="ctMenuSheetZoom" class="ms-sheet-zoom">🔍 크게 보기</button>
+      </div>
+      <button type="button" id="ctMenuSheetOpen" class="ms-sheet-btn mt-2"><img id="ctMenuSheetThumb" alt="선택한 메뉴판 원본" loading="lazy" decoding="async" /></button>
+      <p class="mt-1.5 text-[10.5px] leading-relaxed text-slate-500">계약서 본문에는 같은 내용이 표로 들어가고, 손님께는 이 원본 메뉴판을 그대로 보여 주실 수 있습니다.</p>
+    </div>
+
     <div id="printableContract" class="doc print-box mx-auto max-w-[210mm] bg-white p-5 text-[12px] leading-relaxed text-slate-900 sm:rounded-2xl sm:border sm:border-slate-200 sm:p-7">
       <div class="flex items-start justify-between gap-3 border-b-2 border-slate-800 pb-2">
         <div class="flex items-center gap-2">
@@ -665,6 +704,15 @@
         <div><p class="text-[11px] font-semibold text-slate-500">영수번호</p><p id="rcNoLabel" class="text-base font-bold text-slate-700">—</p></div>
       </div>
       <p id="rcNote" class="mt-2 text-[11px] text-slate-400">총 계약 금액은 불러온 계약서 기준이며, 직접 입력한 경우에도 계산됩니다.</p>
+    </div>
+
+    <div id="rcMenuSheetCard" class="ms-sheet-card no-print hidden">
+      <div class="flex flex-wrap items-baseline justify-between gap-1">
+        <p class="text-xs font-bold text-slate-800">🖼️ 계약 메뉴판 원본</p>
+        <button type="button" id="rcMenuSheetZoom" class="ms-sheet-zoom">🔍 크게 보기</button>
+      </div>
+      <button type="button" id="rcMenuSheetOpen" class="ms-sheet-btn mt-2"><img id="rcMenuSheetThumb" alt="계약 메뉴판 원본" loading="lazy" decoding="async" /></button>
+      <p class="mt-1.5 text-[10.5px] leading-relaxed text-slate-500">영수증 본문에는 같은 내용이 표로 들어갑니다.</p>
     </div>
 
     <div id="printableReceipt" class="doc print-box mx-auto max-w-[190mm] bg-white p-5 text-[12px] leading-relaxed text-slate-900 sm:rounded-2xl sm:border sm:border-slate-200 sm:p-7">
@@ -990,6 +1038,19 @@
     const RC_KEY = 'hn_ct_receipts_v1';
     const CQ_KEY = 'hn_ct_canceled_quotes_v1';
     const CUSTOM_TYPE = '__custom__';
+    // 공식 메뉴판 원본 이미지 — 2026-12-12 보내 주신 PDF 3종 11쪽을 그대로 뽑았다.
+    const MENU_SHEET = {
+      d20: 'assets/menus/d20.webp', d30: 'assets/menus/d30.webp', d40: 'assets/menus/d40.webp',
+      w50a: 'assets/menus/w50a.webp', w60b: 'assets/menus/w60b.webp', w70c: 'assets/menus/w70c.webp',
+      g30: 'assets/menus/g30.webp', g40: 'assets/menus/g40.webp', g50: 'assets/menus/g50.webp',
+      g60: 'assets/menus/g60.webp', g70: 'assets/menus/g70.webp'
+    };
+    const MENU_SHEET_SIZE = {
+      d20: [1681, 2494], d30: [1681, 2494], d40: [1681, 2494],
+      w50a: [3124, 2162], w60b: [3124, 2162], w70c: [3124, 2162],
+      g30: [2187, 1501], g40: [2187, 1501], g50: [2187, 1501], g60: [2187, 1501], g70: [2187, 1501]
+    };
+    const sheetOf = (m) => (m && (m.sheetImg || MENU_SHEET[m.id])) || '';
     const DRINK_LABEL = { '0': '음료 없음', '3000': '탄산·생수 무제한', '7000': '주류·음료 종합' };
 
     const DEFAULT_MENUS = [
@@ -1135,6 +1196,8 @@
         menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
         saveJSON(MENU_KEY, menus);
       }
+      // 공식 11종에는 원본 메뉴판 이미지를 붙여 둔다(이미 다른 이미지를 넣은 메뉴는 그대로 둔다).
+      menus.forEach((m) => { if (m && MENU_SHEET[m.id]) m.sheetImg = m.sheetImg || MENU_SHEET[m.id]; });
       quotes = loadJSON(QUOTE_KEY, []);
       contracts = loadJSON(CT_KEY, []);
       canceled = loadJSON(CX_KEY, []);
@@ -1181,11 +1244,13 @@
     let selectedMenuSnapshot = null;
     function snapshotOf(m) {
       if (!m) return null;
+      const sz = MENU_SHEET_SIZE[m.id] || null;
       return {
         id: m.id, name: m.name, price: Number(m.price) || 0, cat: m.cat || '',
         vatIncluded: m.vatIncluded !== false,
         vatLabel: m.vatIncluded === false ? '부가세 별도' : 'VAT 포함',
         note: m.note || '', noteEn: m.noteEn || '',
+        sheetImg: sheetOf(m), sheetW: sz ? sz[0] : 0, sheetH: sz ? sz[1] : 0,
         sections: (m.groups || []).map((g) => ({ title: g.title, items: (g.items || []).slice() }))
       };
     }
@@ -1209,8 +1274,18 @@
       const th = 'border border-slate-300 bg-slate-50 px-1.5 py-1 text-left font-semibold align-top';
       const td = 'border border-slate-300 px-1.5 py-1 align-top';
       const vatTxt = snap.vatIncluded ? 'VAT 포함' : '부가세 별도';
+      const sz = MENU_SHEET_SIZE[snap.id] || [snap.sheetW || 0, snap.sheetH || 0];
+      const sheetImg = sheetOf(snap) || snap.sheetImg || '';
+      const sheetBlock = (!compact && sheetImg)
+        ? '<div class="ms-sheet-head mt-0"><p>원본 메뉴판 · 보내 주신 그대로</p>'
+          + '<button type="button" class="ms-sheet-zoom" data-ms-src="' + esc(sheetImg) + '" data-ms-cap="' + esc(snap.name) + '">🔍 원본 크게 보기</button></div>'
+          + '<button type="button" class="ms-sheet-btn mt-1.5" data-ms-src="' + esc(sheetImg) + '" data-ms-cap="' + esc(snap.name) + '">'
+          + '<img src="' + esc(sheetImg) + '" alt="' + esc(snap.name) + ' 원본 메뉴판"'
+          + (sz[0] && sz[1] ? ' width="' + sz[0] + '" height="' + sz[1] + '"' : '') + ' loading="lazy" decoding="async" /></button>'
+        : '';
       return '<div class="' + (compact ? 'mt-2' : 'mt-1') + '">'
-        + '<p class="' + (compact ? 'text-[9.5px]' : 'text-xs') + ' font-bold text-slate-900">선택 메뉴표 · ' + esc(snap.name)
+        + sheetBlock
+        + '<p class="' + (compact ? 'text-[9.5px]' : 'text-xs') + ' font-bold text-slate-900' + (sheetBlock ? ' mt-2' : '') + '">선택 메뉴표 · ' + esc(snap.name)
         + (String(snap.name || '').indexOf('부가세 별도') >= 0 ? '' : ' <span class="font-normal text-slate-500">(' + vatTxt + ')</span>') + '</p>'
         + '<table class="mt-1 w-full border-collapse ' + t + '"><colgroup><col style="width:' + (compact ? '20%' : '26%') + '" /><col /></colgroup><tbody>'
         + (snap.sections || []).map((g) => '<tr><th class="' + th + '">' + esc(g.title) + '</th><td class="' + td + '">'
@@ -1283,12 +1358,15 @@
       if (!box) return;
       box.innerHTML = menus.map((m) => {
         const total = (m.groups || []).reduce((a, g) => a + (g.items || []).length, 0);
+        const sheet = sheetOf(m);
         return '<div class="rounded-xl border border-slate-200 p-3">'
           + '<div class="flex flex-wrap items-baseline justify-between gap-1">'
           + '<b class="text-sm text-slate-900">' + esc(m.name) + '</b>'
           + '<span class="text-sm font-bold text-rose-700">' + money(m.price) + '원</span></div>'
           + '<p class="mt-0.5 text-[11px] text-slate-500">' + esc(m.cat || '') + (m.rec ? ' · ' + esc(m.rec) : '') + ' · ' + total + '가지 구성</p>'
+          + (sheet ? '<button type="button" class="ms-sheet-btn ms-sheet-thumb mt-2" data-ms-src="' + esc(sheet) + '" data-ms-cap="' + esc(m.name) + '"><img src="' + esc(sheet) + '" alt="' + esc(m.name) + ' 원본 메뉴판" loading="lazy" decoding="async" /></button>' : '')
           + '<div class="mt-2 flex flex-wrap gap-1.5">'
+          + '<button type="button" data-menu-view="' + esc(m.id) + '" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">👀 구성 보기</button>'
           + '<button type="button" data-menu-edit="' + esc(m.id) + '" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-50">✏️ 수정</button>'
           + '<button type="button" data-menu-del="' + esc(m.id) + '" class="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-rose-50 hover:text-rose-600">🗑 삭제</button>'
           + '</div></div>';
@@ -2058,6 +2136,20 @@
     }
 
     let ctMenuSnapshot = null;
+    function syncMenuSheetCard(cardId, thumbId, snap) {
+      const card = $(cardId), thumb = $(thumbId);
+      if (!card || !thumb) return;
+      const sheet = snap ? (sheetOf(snap) || '') : '';
+      if (sheet) {
+        if (thumb.getAttribute('src') !== sheet) thumb.setAttribute('src', sheet);
+        thumb.setAttribute('alt', (snap.name || '메뉴판') + ' 원본 메뉴판');
+        const sz = MENU_SHEET_SIZE[snap.id] || [snap.sheetW || 0, snap.sheetH || 0];
+        if (sz[0] && sz[1]) { thumb.setAttribute('width', sz[0]); thumb.setAttribute('height', sz[1]); }
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    }
     function renderContractMenuSheet() {
       const box = $('ctMenuSheet');
       if (!box) return;
@@ -2067,6 +2159,7 @@
         ctMenuSnapshot = byName ? snapshotOf(byName) : null;
       }
       box.innerHTML = ctMenuSnapshot ? menuSheetHTML(ctMenuSnapshot, { compact: true }) : '';
+      syncMenuSheetCard('ctMenuSheetCard', 'ctMenuSheetThumb', ctMenuSnapshot);
     }
 
     function applyQuoteToContract(quiet) {
@@ -2592,6 +2685,7 @@
       if (!box) return;
       const snap = (rcContract && rcContract.menuSnapshot) || null;
       box.innerHTML = snap ? menuSheetHTML(snap, { compact: true }) : '';
+      syncMenuSheetCard('rcMenuSheetCard', 'rcMenuSheetThumb', snap);
     }
 
     function numberOr(v) { const n = Number(String(v == null ? '' : v).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : 0; }
@@ -2848,10 +2942,80 @@
       $('mnModalCancel').addEventListener('click', closeMenuEditor);
       $('mnModalSave').addEventListener('click', saveMenuEditor);
       $('mnList').addEventListener('click', (e) => {
+        const vw = e.target.closest('[data-menu-view]');
         const ed = e.target.closest('[data-menu-edit]');
         const dl = e.target.closest('[data-menu-del]');
+        if (vw) {
+          selectedMenuId = vw.dataset.menuView;
+          switchTab('quote');
+          renderMenuGrid(); renderMenuDetail(); recalcQuote();
+          const det = $('qMenuDetail');
+          if (det) det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
         if (ed) openMenuEditor(ed.dataset.menuEdit);
         if (dl) deleteMenu(dl.dataset.menuDel);
+      });
+
+      // ── 원본 메뉴판 크게 보기 (전체화면 · 확대/축소) ──
+      let msZoom = 1;
+      const setMsZoom = (z) => {
+        msZoom = Math.max(1, Math.min(5, z));
+        const img = $('msLbImg');
+        if (img) img.style.width = (msZoom * 100) + '%';
+      };
+      const openMenuSheet = (src, cap) => {
+        const lb = $('msLb');
+        if (!lb || !src) return;
+        $('msLbImg').setAttribute('src', src);
+        $('msLbImg').setAttribute('alt', (cap || '메뉴판') + ' 원본 메뉴판');
+        $('msLbCap').textContent = cap || '메뉴판';
+        setMsZoom(1);
+        const body = $('msLbBody');
+        if (body) body.scrollTop = 0;
+        lb.classList.add('on');
+        lb.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        if ($('msLbClose')) $('msLbClose').focus();
+      };
+      const closeMenuSheet = () => {
+        const lb = $('msLb');
+        if (!lb) return;
+        lb.classList.remove('on');
+        lb.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      };
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-ms-src]');
+        if (!b) return;
+        e.preventDefault();
+        openMenuSheet(b.dataset.msSrc, b.dataset.msCap);
+      });
+      if ($('msLbClose')) $('msLbClose').addEventListener('click', closeMenuSheet);
+      if ($('msLbIn')) $('msLbIn').addEventListener('click', () => setMsZoom(msZoom + 0.5));
+      if ($('msLbOut')) $('msLbOut').addEventListener('click', () => setMsZoom(msZoom - 0.5));
+      if ($('msLb')) $('msLb').addEventListener('click', (e) => { if (e.target === $('msLb')) closeMenuSheet(); });
+      document.addEventListener('keydown', (e) => {
+        const lb = $('msLb');
+        if (!lb || !lb.classList.contains('on')) return;
+        if (e.key === 'Escape') closeMenuSheet();
+        else if (e.key === '+' || e.key === '=') setMsZoom(msZoom + 0.5);
+        else if (e.key === '-') setMsZoom(msZoom - 0.5);
+      });
+      ['ctMenuSheetZoom', 'ctMenuSheetOpen'].forEach((id) => {
+        const el = $(id);
+        if (el) el.addEventListener('click', () => {
+          const sheet = ctMenuSnapshot ? sheetOf(ctMenuSnapshot) : '';
+          openMenuSheet(sheet, ctMenuSnapshot ? ctMenuSnapshot.name : '');
+        });
+      });
+      ['rcMenuSheetZoom', 'rcMenuSheetOpen'].forEach((id) => {
+        const el = $(id);
+        if (el) el.addEventListener('click', () => {
+          const snap = (rcContract && rcContract.menuSnapshot) || null;
+          if (!snap) return;
+          openMenuSheet(sheetOf(snap), snap.name);
+        });
       });
     }
 
