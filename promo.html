@@ -227,6 +227,8 @@
   .inq-sum li>span:first-child{flex:0 0 auto;white-space:nowrap;color:#cfc7b7}
   .inq-sum li>span:last-child{flex:0 1 auto;min-width:0;color:#fff;font-weight:700;text-align:right;overflow-wrap:anywhere}
   .inq-sum .inq-total{display:flex;justify-content:space-between;gap:12px;margin-top:9px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.18);font-size:13px;color:#f4e7c9}
+  .inq-more{display:none;width:100%;margin:7px 0 0;padding:7px 0 1px;border:0;border-top:1px dashed rgba(255,255,255,.14);background:transparent;color:#c9a86a;font-size:11.5px;font-weight:800;text-align:left}
+  .inq-more.on{display:block}
   .inq-sum .inq-total b{font-size:16px;color:#fff}
   .inq .field{margin-bottom:11px}
   .inq .field:last-of-type{margin-bottom:13px}
@@ -857,6 +859,7 @@
       <div class="inq-sum">
         <p>신청하시는 견적</p>
         <ul id="inqSumList"></ul>
+        <button class="inq-more" id="inqSumMore" type="button"></button>
         <div class="inq-total"><span>예상 금액</span><b id="inqSumTotal">0원</b></div>
       </div>
 
@@ -1720,13 +1723,29 @@
       '\n· 예상 금액: ' + (r.total || '상담 후 안내') +
       '\n· 신청 경로: 홍보 페이지(bosslmj66-lab.github.io/quote/promo.html)';
   }
-  function inqFillSummary(){
-    var r = inqRows(), list = $('inqSumList'), tot = $('inqSumTotal');
-    var skip = { '미포함':1, '미사용':1, '사용 안 함':1 };
-    var show = r.rows.filter(function(x){ return !skip[x[1]]; });
-    if(list) list.innerHTML = show.map(function(x){
+  var inqMoreRows = [], inqExpanded = false;
+  function renderInqList(){
+    var list = $('inqSumList'), more = $('inqSumMore');
+    if(!list) return;
+    var LIMIT = 4;
+    var show = inqExpanded ? inqMoreRows : inqMoreRows.slice(0, LIMIT);
+    var hidden = inqMoreRows.length - show.length;
+    list.innerHTML = show.map(function(x){
       return '<li><span>' + escHtml(x[0]) + '</span><span>' + escHtml(x[1]) + '</span></li>';
     }).join('');
+    if(more){
+      more.classList.toggle('on', hidden > 0 || inqExpanded);
+      more.textContent = inqExpanded
+        ? '접기'
+        : '+' + hidden + '개 항목 더 보기';
+    }
+  }
+  function inqFillSummary(){
+    var r = inqRows(), tot = $('inqSumTotal');
+    var skip = { '미포함':1, '미사용':1, '사용 안 함':1 };
+    inqMoreRows = r.rows.filter(function(x){ return !skip[x[1]]; });
+    inqExpanded = false;
+    renderInqList();
     if(tot) tot.textContent = r.total || '상담 후 안내';
   }
   function inqShow(on){
@@ -1866,6 +1885,11 @@
     var m = $('inqModal');
     if(m && m.scrollTo) try{ m.scrollTo(0, 0); }catch(e){}
   }
+
+  if($('inqSumMore')) $('inqSumMore').addEventListener('click', function(){
+    inqExpanded = !inqExpanded;
+    renderInqList();
+  });
 
   if($('btnInquiry')) $('btnInquiry').addEventListener('click', openInq);
   if($('inqClose')) $('inqClose').addEventListener('click', function(){ inqShow(false); });
