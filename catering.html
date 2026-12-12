@@ -342,6 +342,19 @@
             </label>
           </div>
         </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-900">6) 계약금 (선금)</h2>
+            <button type="button" id="qDepositAutoBtn" class="rounded-xl border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100">10% 자동</button>
+          </div>
+          <p class="mt-0.5 text-xs text-slate-500">공급가액의 10%가 일반적입니다. 덜 받을 때는 금액을 직접 적어 주세요. (비워 두면 10% 자동)</p>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <input id="qDepositInput" type="text" inputmode="numeric" placeholder="자동 (공급가액 10%)" class="w-44 rounded-xl border border-slate-200 px-3 py-2 text-right text-sm font-semibold focus:border-rose-400 focus:outline-none" />
+            <span class="text-sm font-semibold text-slate-600">원</span>
+            <span id="qDepositHint" class="text-[11px] text-slate-500"></span>
+          </div>
+        </div>
       </div>
 
       <aside class="space-y-3 lg:sticky lg:top-20 lg:self-start">
@@ -354,7 +367,7 @@
               <span id="qTotal" class="whitespace-nowrap text-xl font-bold text-rose-700">0원</span>
             </div>
             <div class="mt-1 flex items-center justify-between text-xs text-rose-700/80">
-              <span id="qDepositLabel">계약금 (30%)</span>
+              <span id="qDepositLabel">계약금 (10%)</span>
               <span id="qDeposit" class="font-semibold">0원</span>
             </div>
           </div>
@@ -1560,7 +1573,13 @@
       const setup = num('qSetup');
       const other = num('qOtherFee');
       const total = base + drink + travel + setup + other;
-      return { guests, menu: m, unit, base, drinkPer, drink, travel, setup, other, otherLabel: val('qOtherLabel'), total, deposit: Math.round(total * 0.3) };
+      // 계약금: 비우면 공급가액의 10% 자동, 숫자를 적으면 그 금액(0도 가능) 그대로.
+      const depRaw = val('qDepositInput');
+      const depositManual = depRaw !== '';
+      const deposit = depositManual
+        ? Math.max(0, Math.round(Number(String(depRaw).replace(/[^0-9]/g, '')) || 0))
+        : Math.round(total * 0.1);
+      return { guests, menu: m, unit, base, drinkPer, drink, travel, setup, other, otherLabel: val('qOtherLabel'), total, deposit, depositManual };
     }
 
     function recalcQuote() {
@@ -1586,7 +1605,12 @@
       }
       if ($('qVatTitle')) $('qVatTitle').textContent = vatEx ? '(부가세 별도)' : '(VAT 포함)';
       if ($('qTotalLabel')) $('qTotalLabel').textContent = vatEx ? '총 견적 금액 (공급가액)' : '총 견적 금액';
-      if ($('qDepositLabel')) $('qDepositLabel').textContent = vatEx ? '계약금 (30% · 공급가액 기준)' : '계약금 (30%)';
+      if ($('qDepositLabel')) $('qDepositLabel').textContent = c.depositManual
+        ? '계약금 (직접 입력)'
+        : (vatEx ? '계약금 (10% · 공급가액 기준)' : '계약금 (10%)');
+      if ($('qDepositHint')) $('qDepositHint').textContent = c.depositManual
+        ? '직접 입력한 금액으로 계산합니다.'
+        : ('자동 계산 ' + won(Math.round(c.total * 0.1)) + ' (공급가액 10%)');
       if ($('qVatBox')) $('qVatBox').classList.toggle('hidden', !vatEx);
       if ($('qSupply')) $('qSupply').textContent = won(c.total);
       if ($('qVatAmt')) $('qVatAmt').textContent = won(vatAmt);
@@ -1608,7 +1632,7 @@
         menuSnapshot: c.menu ? snapshotOf(c.menu) : selectedMenuSnapshot,
         unit: c.unit, base: c.base, drinkPer: c.drinkPer, drink: c.drink,
         travel: c.travel, setup: c.setup, otherLabel: c.otherLabel, other: c.other,
-        total: c.total, deposit: c.deposit
+        total: c.total, deposit: c.deposit, depositManual: c.depositManual
       };
     }
 
@@ -1659,6 +1683,7 @@
         $('qSetup').value = c.setup || '';
         $('qOtherLabel').value = c.otherLabel || '';
         $('qOtherFee').value = c.other || '';
+        if ($('qDepositInput')) $('qDepositInput').value = (c.deposit || c.deposit === 0) ? String(c.deposit) : '';
       }
       pinMenuIfHidden();
       alignMenuFilterToSelectedMenu();
@@ -1721,6 +1746,7 @@
       $('qSetup').value = q.setup || '';
       $('qOtherLabel').value = q.otherLabel || '';
       $('qOtherFee').value = q.other || '';
+      if ($('qDepositInput')) $('qDepositInput').value = q.depositManual ? money(q.deposit || 0) : '';
       editingQuoteId = q.id;
       pinMenuIfHidden();
       alignMenuFilterToSelectedMenu();
@@ -1931,7 +1957,7 @@
       const when = time ? (dateText + ' ' + time) : dateText;
       const lines = [];
       lines.push(customer + '님, 안녕하세요!');
-      lines.push('하늘정원더파티 출장 케이터링 담당 곽혜영입니다. 😊');
+      lines.push('하늘정원더파티 출장 케이터링 담당 이명주입니다. 😊');
       lines.push('');
       lines.push('지난번 보내드린 [' + when + (place ? ' / ' + place : '') + '] 출장 견적서를 잘 받아 보셨는지요?');
       lines.push('비교해 보시느라 바쁘실 것 같아, 놓치신 부분이 없도록 다시 한 번 인사드립니다.');
@@ -1953,7 +1979,7 @@
       lines.push('날짜만 먼저 정해 주시면 그 날짜는 가예약으로 잡아 두겠습니다.');
       lines.push('');
       lines.push('편하실 때 답장 주세요.');
-      lines.push('☎ 상담 곽혜영 · 02-978-6677');
+      lines.push('☎ 상담 이명주 · 02-978-6677');
       lines.push('하늘정원더파티 출장 케이터링 · 서울 중랑구 숙선옹주로 6-9 묵동자이 101동 지하 1층');
       return lines.join('\n');
     }
@@ -2083,14 +2109,15 @@
       if (c.other) lines.push('· 기타(' + (c.otherLabel || '') + ') : ' + won(c.other));
       const qVatEx = !!(c.menu && c.menu.vatIncluded === false);
       const qVatAmt = qVatEx ? Math.round(c.total * 0.1) : 0;
+      const qDepLabel = c.depositManual ? '계약금(직접 입력)' : '계약금(10%)';
       if (qVatEx) {
         lines.push('· 공급가액 : ' + won(c.total) + ' (부가세 별도)');
         lines.push('· 부가세(VAT 10%) : ' + won(qVatAmt));
         lines.push('· 총 견적 : ' + won(c.total + qVatAmt) + ' (VAT 포함)');
-        lines.push('· 계약금(30%) : ' + won(c.deposit) + ' (공급가액 기준)');
+        lines.push('· ' + qDepLabel + ' : ' + won(c.deposit) + (c.depositManual ? '' : ' (공급가액 기준)'));
       } else {
         lines.push('· 총 견적 : ' + won(c.total) + ' (VAT 포함)');
-        lines.push('· 계약금(30%) : ' + won(c.deposit));
+        lines.push('· ' + qDepLabel + ' : ' + won(c.deposit));
       }
       lines.push('무료 포함 : 테이블보·데코 / 식기·차핑디쉬 / 전문 서빙 스태프');
       lines.push('');
@@ -2138,6 +2165,7 @@
       const vatAmt = vatEx ? Math.round(c.total * 0.1) : 0;
       const vatTotal = c.total + vatAmt;
       const vatWord = vatEx ? 'VAT 별도' : 'VAT 포함';
+      const depLabel = c.depositManual ? '계약금 (직접 입력)' : (vatEx ? '계약금 (10% · 공급가액 기준)' : '계약금 (10%)');
 
       const fb = [];
       fb.push(['기본 식사 (뷔페식 코스)', c.guests + '명', money(c.unit), money(c.base), (q.menuName || '메뉴 미선택') + ' · 1인 기준']);
@@ -2216,9 +2244,9 @@
         + '<tr><th class="' + head + ' bg-slate-50">공급가액 (소계)</th><td class="' + cell + ' text-right">' + money(c.total) + '원</td>'
         + (vatEx
           ? '<th class="' + head + ' bg-slate-50">부가세 (VAT 10%)</th><td class="' + cell + ' text-right">' + money(vatAmt) + '원</td>'
-          : '<th class="' + head + ' bg-slate-50">계약금 (30%)</th><td class="' + cell + ' text-right">' + money(c.deposit) + '원</td>') + '</tr>'
+          : '<th class="' + head + ' bg-slate-50">' + depLabel + '</th><td class="' + cell + ' text-right">' + money(c.deposit) + '원</td>') + '</tr>'
         + (vatEx
-          ? '<tr><th class="' + head + ' bg-slate-50">계약금 (30% · 공급가액 기준)</th>'
+          ? '<tr><th class="' + head + ' bg-slate-50">' + depLabel + '</th>'
             + '<td colspan="3" class="' + cell + ' text-right">' + money(c.deposit) + '원</td></tr>'
           : '')
         + '<tr><th class="border border-slate-400 bg-amber-50 px-1.5 py-1.5 text-left">총 견적 합계</th>'
@@ -2260,6 +2288,7 @@
     }
 
     let ctMenuSnapshot = null;
+    let ctDepositAuto = true;   // true면 계약서 계약금도 총액의 10% 자동
     function syncMenuSheetCard(cardId, thumbId, snap) {
       const card = $(cardId), thumb = $(thumbId);
       if (!card || !thumb) return;
@@ -2307,7 +2336,8 @@
       $('ctSetup').value = q.setup || 0;
       $('ctOtherLabel').value = q.otherLabel || '';
       $('ctOtherFee').value = q.other || 0;
-      $('ctDeposit').value = '';
+      ctDepositAuto = !q.depositManual;
+      $('ctDeposit').value = q.depositManual ? money(q.deposit) : '';
       $('ctNote').value = '';
       if (!$('ctDate').value) $('ctDate').value = todayISO();
       if (!$('ctSignDate').value) $('ctSignDate').value = todayISO();
@@ -2339,8 +2369,13 @@
       const setup = num('ctSetup');
       const other = num('ctOtherFee');
       const total = food + drink + travel + setup + other;
-      let deposit = num('ctDeposit');
-      if (!deposit && total) { deposit = Math.round(total * 0.3); $('ctDeposit').value = money(deposit); }
+      let deposit;
+      if (ctDepositAuto) {
+        deposit = total ? Math.round(total * 0.1) : 0;
+        if ($('ctDeposit')) $('ctDeposit').value = deposit ? money(deposit) : '';
+      } else {
+        deposit = Math.max(0, Math.round(num('ctDeposit')));
+      }
       const balance = Math.max(0, total - deposit);
       renderContractMenuSheet();
       if ($('ctTotalVatNote')) {
@@ -2445,7 +2480,8 @@
       $('ctNote').value = r.note || '';
       $('ctDate').value = r.contractDate || r.savedAt.slice(0, 10) || todayISO();
       $('ctSignDate').value = r.signDate || r.contractDate || todayISO();
-      $('ctDeposit').value = r.deposit ? money(r.deposit) : '';
+      ctDepositAuto = false;
+      $('ctDeposit').value = (r.deposit || r.deposit === 0) ? money(r.deposit) : '';
       recalcContract();
       formatMoneyFields();
       $('ctSourceLabel').textContent = '보관된 계약서(' + (r.no || r.savedAt) + ')를 불러왔습니다 · ' + (r.place || '');
@@ -2459,6 +2495,7 @@
       ['ctCustomer', 'ctSignCustomer', 'ctPhone', 'ctEventName', 'ctEventType', 'ctDate2', 'ctPlace', 'ctFloor', 'ctParking', 'ctSiteNote', 'ctMenu', 'ctUnit', 'ctGuests', 'ctDrinkLabel', 'ctOtherLabel', 'ctNote'].forEach((id) => { const e = $(id); if (e) e.value = ''; });
       ['ctTravel', 'ctSetup', 'ctOtherFee'].forEach((id) => { const e = $(id); if (e) e.value = 0; });
       ['ctChkElev', 'ctChkUnload', 'ctChkParking'].forEach((id) => { const e = $(id); if (e) e.checked = false; });
+      ctDepositAuto = true;
       $('ctDeposit').value = '';
       $('ctDate').value = todayISO();
       $('ctSignDate').value = todayISO();
@@ -2916,6 +2953,19 @@
       // 음료 / 부대비용
       document.querySelectorAll('input[name="qDrink"]').forEach((r) => r.addEventListener('change', recalcQuote));
       ['qTravel', 'qSetup', 'qOtherFee', 'qOtherLabel'].forEach((id) => { const e = $(id); if (e) e.addEventListener('input', recalcQuote); });
+      if ($('qDepositInput')) $('qDepositInput').addEventListener('input', recalcQuote);
+      if ($('qDepositInput')) $('qDepositInput').addEventListener('blur', () => {
+        const raw = val('qDepositInput');
+        if (raw === '') { recalcQuote(); return; }
+        const n = Math.max(0, Math.round(Number(String(raw).replace(/[^0-9]/g, '')) || 0));
+        $('qDepositInput').value = money(n);
+        recalcQuote();
+      });
+      if ($('qDepositAutoBtn')) $('qDepositAutoBtn').addEventListener('click', () => {
+        if ($('qDepositInput')) $('qDepositInput').value = '';
+        recalcQuote();
+        toast('계약금을 공급가액의 10% 자동 계산으로 되돌렸습니다.');
+      });
 
       // 견적 저장/복사/계약 연결
       $('qSaveBtn').addEventListener('click', saveQuote);
@@ -2982,10 +3032,12 @@
       }));
 
       // 계약서
+      if ($('ctDeposit')) $('ctDeposit').addEventListener('input', () => { ctDepositAuto = false; });
       ['ctUnit', 'ctGuests', 'ctTravel', 'ctSetup', 'ctOtherFee', 'ctDeposit', 'ctTime'].forEach((id) => { const e = $(id); if (e) e.addEventListener('input', recalcContract); });
       ['ctUnit', 'ctTravel', 'ctSetup', 'ctOtherFee', 'ctDeposit'].forEach((id) => {
         const e = $(id); if (!e) return;
         e.addEventListener('blur', () => {
+          if (id === 'ctDeposit' && String(e.value).trim() === '') { ctDepositAuto = true; recalcContract(); return; }
           const n = num(id);
           e.value = n ? money(n) : (id === 'ctUnit' ? '' : '0');
           recalcContract();
@@ -3180,7 +3232,7 @@
       if (!p) return false;
       const KEYS = ['customer', 'name', 'phone', 'tel', 'eventType', 'type', 'eventName', 'title',
         'date', 'time', 'guests', 'people', 'menu', 'menuId', 'venue', 'place', 'memo', 'drink',
-        'travel', 'setup', 'other', 'otherLabel'];
+        'travel', 'setup', 'other', 'otherLabel', 'deposit', 'downPayment'];
       if (!KEYS.some((k) => p.has(k))) return false;
       urlPrefillDone = true;
 
@@ -3245,6 +3297,9 @@
       });
       const otherLabel = pickParam(p, ['otherLabel', 'otherName']);
       if (otherLabel && $('qOtherLabel')) $('qOtherLabel').value = otherLabel;
+      // deposit=0 도 "직접 0원"으로 존중한다(빈 값이면 10% 자동).
+      const depParam = String(pickParam(p, ['deposit', 'downPayment']) || '').replace(/[^0-9]/g, '');
+      if (depParam !== '' && $('qDepositInput')) $('qDepositInput').value = depParam;
 
       recalcQuote();
       return true;
