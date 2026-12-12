@@ -287,6 +287,34 @@
   @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
   body{padding-bottom:0}
   @media (max-width:899px){body{padding-bottom:64px}}
+  /* ── 선택 메뉴표 (공식 메뉴 11종 스냅샷) ── */
+  .ms{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:#fdfbf6;padding:12px 13px}
+  .ms-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .ms-head b{font-size:13px;color:var(--ink)}
+  .ms-big{border:1px solid var(--gold-line);background:#fff;color:#8a6d33;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;line-height:1.4}
+  .ms-name{margin:0 0 8px;font-size:13.5px;font-weight:800;color:#6f2b2b}
+  .ms-badge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:rgba(201,168,106,.18);color:#7d6122;font-size:10.5px;font-weight:800;vertical-align:middle}
+  .ms-badge.vat-ex{background:rgba(180,60,60,.10);color:#a53434}
+  .ms-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .ms-table{width:100%;border-collapse:collapse;font-size:12px}
+  .ms-table th,.ms-table td{border-bottom:1px dashed #e7e0d1;padding:6px 4px;text-align:left;vertical-align:top;line-height:1.6}
+  .ms-table th{width:34%;font-weight:700;color:#6b5a33;white-space:nowrap;padding-right:8px}
+  .ms-table td{color:#3b4048}
+  .ms-dot{color:var(--gold)}
+  .ms-table tfoot th,.ms-table tfoot td{border-bottom:0;border-top:1px solid var(--line);padding-top:8px;font-size:12.5px;color:var(--ink)}
+  .ms-vat{font-size:11px;color:var(--muted);font-weight:600}
+  .ms-note{margin:8px 0 0;font-size:11px;color:#8a7c63;line-height:1.55}
+  .ms-note.en{margin-top:1px;font-size:10px;color:#a49a86}
+  .ms-empty{margin:0;font-size:11.5px;color:var(--muted)}
+  .ms.big{position:fixed;inset:0;z-index:120;margin:0;border-radius:0;padding:18px 16px 30px;overflow:auto;background:#fffdf8}
+  .ms.big .ms-table{font-size:14px}
+  .ms.big .ms-table th{width:30%}
+  .ms.big .ms-name{font-size:16px}
+  @media (max-width:430px){
+    .ms{padding:11px 10px}
+    .ms-table{font-size:11.5px}
+    .ms-table th{width:38%;white-space:normal}
+  }
 </style>
 </head>
 <body>
@@ -384,7 +412,7 @@
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18h16M6 18V9a6 6 0 0 1 12 0v9M9 6V4M15 6V4M2 22h20"/></svg>
           </div>
           <h3>서울·경기 출장 케이터링</h3>
-          <p>1인 3만 원대 실속 뷔페부터 17만 원대 VIP 정찬 코스까지 <b>11가지 구성</b>. 같은 주방에서 조리해 행사 장소로 직접 찾아갑니다.</p>
+          <p>2만 원대 다과 메뉴부터 7만 원대 웨딩·일반 뷔페까지 <b>11가지 구성</b>. 같은 주방에서 조리해 행사 장소로 직접 찾아갑니다.</p>
         </article>
         <article class="point">
           <div class="point-ic" aria-hidden="true">
@@ -440,7 +468,7 @@
       <div class="sec-head">
         <p class="eyebrow" style="color:#a8874b">Quick Estimate</p>
         <h2 class="serif">10초 예상 견적</h2>
-        <p>조건만 고르시면 예상 금액이 바로 계산됩니다. 표시되는 금액은 부가세 포함 예상치이며, 실제 견적은 예약실 상담으로 확정됩니다.</p>
+        <p>조건만 고르시면 예상 금액이 바로 계산됩니다. 표시되는 금액은 예상치이며, 일반행사 메뉴는 부가세(VAT 10%) 별도 금액입니다. 실제 견적은 예약실 상담으로 확정됩니다.</p>
       </div>
 
       <div class="est">
@@ -551,6 +579,14 @@
               <div class="field">
                 <label for="cMenu">메뉴 구성</label>
                 <select id="cMenu"></select>
+                <p class="fhint" id="cMenuVatHint"></p>
+              </div>
+              <div class="ms" id="cMenuSheet" aria-live="polite">
+                <div class="ms-head">
+                  <b>선택한 메뉴표</b>
+                  <button class="ms-big" id="cMenuBig" type="button" aria-expanded="false">크게 보기</button>
+                </div>
+                <div id="cMenuTable"></div>
               </div>
               <div class="field">
                 <label for="cDrink">음료 <span class="hint">1인 기준</span></label>
@@ -597,7 +633,7 @@
           <div class="result" id="result" aria-live="polite">
             <div class="r-top">
               <div>
-                <div class="lab">예상 총액 (VAT 포함)</div>
+                <div class="lab" id="rVatLab">예상 총액 (VAT 포함)</div>
                 <div class="total" id="rTotal">0<small>원</small></div>
               </div>
               <div class="per" id="rPer"></div>
@@ -924,17 +960,17 @@
     {f:'dressing-2',    cat:'dress', cap:'자체 의상실 · 한복 피팅', w:900, h:675}
   ];
   var MENUS = [
-    {v:'30000-m30', p:30000, n:'실속 연회 뷔페 30,000원', d:'소규모 모임 · 세미나 · 동호회', g:'실속'},
-    {v:'30000-md30',p:30000, n:'다과 · 리셉션 30,000원',  d:'다과회 · 리셉션 · 간담회 (60명 기준)', g:'다과'},
-    {v:'40000-m40', p:40000, n:'표준 연회 뷔페 40,000원', d:'동호회 · 일반 단체행사', g:'표준'},
-    {v:'50000-m50', p:50000, n:'기본 뷔페 50,000원',      d:'기업 행사 · 정기총회 · 연회', g:'기본'},
-    {v:'50000-m50s',p:50000, n:'실속 뷔페 50,000원',      d:'가족 모임 · 실속 연회', g:'기본'},
-    {v:'50000-a50', p:50000, n:'코스형 뷔페 A 50,000원',  d:'가족 연회 · 기업 워크숍', g:'기본'},
-    {v:'70000-m70', p:70000, n:'프리미엄 뷔페 70,000원',  d:'웨딩 리셉션 · 기업 송년회', g:'프리미엄'},
-    {v:'70000-b70', p:70000, n:'코스형 뷔페 B 70,000원',  d:'프리미엄 기업 리셉션', g:'프리미엄'},
-    {v:'90000-m90', p:90000, n:'VIP 뷔페 90,000원',       d:'결혼식 피로연 · 창립기념일', g:'VIP'},
-    {v:'90000-c90', p:90000, n:'코스형 뷔페 C 90,000원',  d:'VIP 초청연회 · 고급 행사', g:'VIP'},
-    {v:'170000-sp', p:170000,n:'스페셜 양식 정찬 170,000원', d:'VIP 만찬 · 프리미엄 웨딩', g:'VIP 정찬'}
+    {v:"d20", p:20000, n:"다과 메뉴 20,000원", d:"크로와상 샌드위치 · 카나페 2종 · 미니 샌드위치 · 계절과일 · 원두커피", g:"다과 3종", vat:true, note:"※ 본 메뉴는 계절에 따라 다소 변경될 수 있습니다.", noteEn:"Menu items may vary slightly depending on the season.", groups:[{title:"다과 (Refreshments)", items:["크로와상 샌드위치","카나페 2종","미니 샌드위치","미니브리오슈","계절과일","원두커피"]}]},
+    {v:"d30", p:30000, n:"다과 메뉴 30,000원", d:"훈제연어 카나페 · 크로와상 샌드위치 · 토마토카프라제 · 계절과일 · 주스 2종", g:"다과 3종", vat:true, note:"※ 본 메뉴는 계절에 따라 다소 변경될 수 있습니다.", noteEn:"Menu items may vary slightly depending on the season.", groups:[{title:"다과 (Refreshments)", items:["훈제연어 카나페","크로와상 샌드위치","토마토카프라제","미니 샌드위치","미니브리오슈","계절과일","원두커피","주스 2종"]}]},
+    {v:"d40", p:40000, n:"다과 메뉴 40,000원", d:"모둠초밥 2종 · 모둠김밥 · 소시지 베이컨말이 · 치즈케익 · 모둠제과 2종", g:"다과 3종", vat:true, note:"※ 본 메뉴는 계절에 따라 다소 변경될 수 있습니다.", noteEn:"Menu items may vary slightly depending on the season.", groups:[{title:"다과 (Refreshments)", items:["모듬초밥 2종","크로와상 샌드위치","까나페 2종","소시지 베이컨말이","모듬김밥","토마토카프라제","치즈케익","미니 브리오슈","모듬제과 2종","계절과일 3종","원두커피","주스3종"]}]},
+    {v:"w50a", p:50000, n:"웨딩 뷔페 A코스 50,000원", d:"한방 소갈비 찜 · 사천식 팔보채 · 회·초밥 코너 · 과일·제과 후식", g:"웨딩 3종", vat:true, note:"※ 상기 메뉴는 계절에 따라 변동 될 수 있습니다.", noteEn:"Menu items are subject to change depending on the season.", groups:[{title:"샐러드류 (Salads)", items:["연어 샐러드","복코치니 샐러드","싱싱 맛살 샐러드","단호박 샐러드","과일 샐러드"]},{title:"더운 음식 (Hot Dishes)", items:["한방 소갈비 찜","북경식 소고기 탕수육","사천식 팔보채","깐쇼 새우","훈제 오리구이","허브치킨","오곡 영양밥"]},{title:"차가운 음식 (Cold Dishes)", items:["연어말이","양장피","홍합그라탕","갑오징어 숙회","토마토 카프라제","무쌈말이","모듬야채김밥"]},{title:"후식류 (Desserts & Beverages)", items:["포도","파인애플","오렌지","열대과일","모듬제과","미니롤 케익","인절미","삼색경단","원두커피","믹스커피","주스2종"]},{title:"한 식 (Korean Traditional)", items:["소고기 육회","해파리 새우냉채","궁중식 잡채","홍어무침","양념게장","포기 김치"]},{title:"드레싱류 (Dressings)", items:["키위 드레싱","다우젠 아일랜드 드레싱","오리엔탈 드레싱","참깨 드레싱"]},{title:"스 시 (Sushi)", items:["연어 초밥","한치 초밥","가리비 초밥","문어 초밥"]}]},
+    {v:"w60b", p:60000, n:"웨딩 뷔페 B코스 60,000원", d:"즉석 LA갈비 코너 · 회코너 · 한방 도가니탕 · 초밥 6종", g:"웨딩 3종", vat:true, note:"※ 상기 메뉴는 계절에 따라 변동 될 수 있습니다.", noteEn:"Menu items are subject to change depending on the season.", groups:[{title:"즉석코너 (Live Station)", items:["LA 갈비구이","새우튀김","고구마튀김","호박전","김치전","잔치국수","호박죽"]},{title:"샐러드류 (Salads)", items:["케이준 샐러드","연어 샐러드","복코치니 샐러드","싱싱 맛살 샐러드","단호박 샐러드","과일 샐러드"]},{title:"더운 음식 (Hot Dishes)", items:["한방 소갈비 찜","북경식 소고기 탕수육","사천식 팔보채","깐쇼 새우","한방 도가니탕","훈제 오리구이","허브치킨","오곡 영양밥"]},{title:"차가운 음식 (Cold Dishes)", items:["홍합그라탕","양장피","쭈꾸미숙회","갑오징어 숙회","토마토 카프라제","무쌈말이","캘리포니아롤","모듬야채김밥"]},{title:"후식류 (Desserts & Beverages)", items:["메론","파인애플","오렌지","포도","열대과일","치즈 케익","미니롤 케익","인절미","모찌떡","삼색경단","원두커피","믹스커피","주스2종","식혜"]},{title:"회코너 (Sashimi Corner)", items:["연어회","문어회"]},{title:"한 식 (Korean Traditional)", items:["해파리 새우냉채","마 & 연근 & 수삼","유자청무침","궁중식 잡채","소고기 육회","홍어회","양념게장","포기 김치"]},{title:"드레싱류 (Dressings)", items:["키위 드레싱","다우젠 아일랜드 드레싱","오리엔탈 드레싱","참깨 드레싱"]},{title:"스 시 (Sushi)", items:["연어 초밥","새우 초밥","한치 초밥","이게조아 초밥","가리비 초밥","문어 초밥"]}]},
+    {v:"w70c", p:70000, n:"웨딩 뷔페 C코스 70,000원", d:"즉석코너 10종 · 도미회 · 연어스테이크 · 초밥 7종 · 후식 18종", g:"웨딩 3종", vat:true, note:"※ 상기 메뉴는 계절에 따라 변동 될 수 있습니다.", noteEn:"Menu items are subject to change depending on the season.", groups:[{title:"즉석코너 (Live Station)", items:["LA 갈비구이","낙지볶음","새우튀김","고구마튀김","호박전","소고기전","동태전","잔치국수","호박죽","스파게티"]},{title:"샐러드류 (Salads)", items:["케이준 샐러드","연어 샐러드","복코치니 샐러드","싱싱 맛살 샐러드","단호박 샐러드","과일 샐러드","은행마늘 샐러드"]},{title:"더운 음식 (Hot Dishes)", items:["한방 소갈비 찜","북경식 소고기 탕수육","연어스테이크","닭봉 오븐구이","깐쇼 새우","한방 도가니탕","훈제 오리구이","오곡 영양밥"]},{title:"차가운 음식 (Cold Dishes)", items:["연어말이","양장피","쭈꾸미숙회","중화새우찜","토마토 카프라제","월남쌈","양배추말이","캘리포니아롤","모듬야채김밥"]},{title:"후식류 (Desserts & Beverages)", items:["메론","수박","파인애플","포도","오렌지","열대과일","치즈 케익","블루베리케익","머핀","미니롤 케익","인절미","두텁떡","삼색경단","원두커피","믹스커피","주스3종","식혜","수정과"]},{title:"회코너 (Sashimi Corner)", items:["연어회","문어회","도미"]},{title:"한 식 (Korean Traditional)", items:["해파리 새우냉채","마 & 연근 & 수삼","유자청무침","궁중식 잡채","소고기 육회","홍어회","양념게장","생 새우장","호두정과","포기 김치","겉절이"]},{title:"드레싱류 (Dressings)", items:["키위 드레싱","다우젠 아일랜드 드레싱","오리엔탈 드레싱","참깨 드레싱"]},{title:"스 시 (Sushi)", items:["연어 초밥","한치 초밥","이게조아 초밥","가리비 초밥","문어 초밥","새우 초밥","계란말이 초밥"]}]},
+    {v:"g30", p:30000, n:"Buffet Menu 30,000원 (부가세 별도)", d:"소 불고기 · 양념 닭강정 · 해물볶음밥 · 과일 후식", g:"일반 5종", vat:false, note:"※ 상기 메뉴는 계절에 따라 변경될 수 있습니다. (부가세별도)", noteEn:"Menu items are subject to change depending on the season.", groups:[{title:"샐러드 (Salad)", items:["양상추 야채 샐러드","연어샐러드","드레싱 2종"]},{title:"찬 음식 (Cold Food)", items:["궁중잡채","해파리 냉채","모듬영양김밥","무쌈말이","포기김치"]},{title:"따뜻한 음식 (Hot Food)", items:["소 불고기","양념 닭강정","해물볶음밥","호박죽","흰밥"]},{title:"후식 (Dessert)", items:["파인애플","오렌지","떡"]},{title:"차 (Tea & Beverage)", items:["원두커피","맥심커피"]}]},
+    {v:"g40", p:40000, n:"Buffet Menu 40,000원 (부가세 별도)", d:"모둠초밥 2종 · 소 불고기 · 북경탕수육 · 팔보채", g:"일반 5종", vat:false, note:"※ 상기 메뉴는 계절에 따라 변경될 수 있습니다. (부가세별도)", noteEn:"Menu items are subject to change depending on the season.", groups:[{title:"샐러드 (Salad)", items:["양상추 야채 샐러드","연어샐러드","단호박 샐러드","드레싱 2종"]},{title:"찬 음식 (Cold Food)", items:["모듬초밥 2종","궁중잡채","해파리 냉채","모듬영양김밥","토마토카프라제","무쌈말이","포기김치"]},{title:"따뜻한 음식 (Hot Food)", items:["소 불고기","북경탕수육","팔보채","잔치국수","호박죽","흰밥"]},{title:"후식 (Dessert)", items:["파인애플","포도","오렌지","인절미","삼색경단"]},{title:"차 (Tea & Beverage)", items:["원두커피","맥심커피","주스 2종"]}]},
+    {v:"g50", p:50000, n:"Buffet Menu 50,000원 (부가세 별도)", d:"소 갈비찜 · 깐쇼새우 · 육회 · 초밥·스시 코너", g:"일반 5종", vat:false, note:"※ 상기 메뉴는 계절에 따라 변경될 수 있습니다. (부가세별도)", noteEn:"Menu items are subject to change depending on the season.", groups:[{title:"샐러드 (Salad)", items:["양상추 야채 샐러드","연어 샐러드","단호박 샐러드","꽃맛살 샐러드","드레싱 2종"]},{title:"스시 (Sushi)", items:["훈제연어","새우 초밥","문어 초밥"]},{title:"찬 음식 (Cold Food)", items:["신선한 소고기 육회","해파리 냉채","궁중 잡채","양념게장","모듬영양김밥","토마토카프라제","무쌈말이","포기김치"]},{title:"따뜻한 음식 (Hot Food)", items:["소 갈비찜","북경탕수육","깐쇼새우","팔보채","해물 볶음밥","잔치국수","호박죽","흰밥"]},{title:"후식 (Dessert)", items:["포도","파인애플","오렌지","인절미","두텁떡","삼색경단"]},{title:"차 (Tea & Beverage)", items:["원두커피","맥심커피","주스 3종"]}]},
+    {v:"g60", p:60000, n:"Buffet Menu 60,000원 (부가세 별도)", d:"소 갈비찜 · 닭날개 오븐구이 · 육회 · 초밥 3종", g:"일반 5종", vat:false, note:"※ 상기 메뉴는 계절에 따라 변경될 수 있습니다. (부가세별도)", noteEn:"Menu items are subject to change depending on the season.", groups:[{title:"샐러드 (Salad)", items:["양상추 야채 샐러드","연어 샐러드","단호박 샐러드","꽃맛살 샐러드","과일 샐러드","드레싱 2종"]},{title:"스시 (Sushi)", items:["훈제연어","한치초밥","문어 초밥"]},{title:"찬 음식 (Cold Food)", items:["신선한 소고기 육회","해파리 냉채","궁중 잡채","양념게장","모듬영양김밥","토마토카프라제","무쌈말이","포기김치"]},{title:"따뜻한 음식 (Hot Food)", items:["소 갈비찜","북경탕수육","닭날개 오븐구이","깐쇼새우","팔보채","해물 볶음밥","잔치국수","호박죽","흰밥"]},{title:"후식 (Dessert)", items:["메론","파인애플","포도","모듬제과","인절미","모찌떡","삼색경단"]},{title:"차 (Tea & Beverage)", items:["원두커피","맥심커피","식혜","수정과","주스 2종"]}]},
+    {v:"g70", p:70000, n:"Buffet Menu 70,000원 (부가세 별도)", d:"LA 갈비구이 · 한방 도가니탕 · 문어회 · 초밥 5종", g:"일반 5종", vat:false, note:"※ 상기 메뉴는 계절에 따라 변경될 수 있습니다. (부가세별도)", noteEn:"Menu items are subject to change depending on the season.", groups:[{title:"샐러드 (Salad)", items:["양상추 야채 샐러드","연어 샐러드","단호박 샐러드","꽃맛살 샐러드","과일 샐러드","드레싱 2종"]},{title:"스시 (Sushi)", items:["훈제연어","문어회","한치초밥","가리비 초밥","문어 초밥"]},{title:"찬 음식 (Cold Food)", items:["신선한 소고기 육회","해파리 냉채","궁중 잡채","양념게장","모듬영양김밥","크로와상 샌드위치","토마토카프라제","무쌈말이","포기김치"]},{title:"따뜻한 음식 (Hot Food)", items:["LA 갈비구이","소 갈비찜","한방 도가니탕","북경탕수육","깐쇼새우","팔보채","해물 볶음밥","잔치국수","호박죽","흰밥"]},{title:"후식 (Dessert)", items:["수박","파인애플","메론","오렌지","치즈케익","모듬제과","인절미","두텁떡","삼색경단"]},{title:"차 (Tea & Beverage)", items:["원두커피","맥심커피","식혜","수정과","주스 3종"]}]}
   ];
   var ADULT = 49000, CHILD = 27000;
 
@@ -1025,12 +1061,12 @@
       groups[g].forEach(function(m){
         var o = document.createElement('option');
         o.value = m.v;
-        o.textContent = m.n + ' — ' + m.d;
+        o.textContent = m.n;
         og.appendChild(o);
       });
       cMenu.appendChild(og);
     });
-    cMenu.value = '50000-m50';
+    cMenu.value = 'g50';
   })();
 
   /* ── 탭 ── */
@@ -1145,7 +1181,9 @@
         '문의: 02-978-6677';
     }else{
       var g = Math.max(0, Math.round(num($('cGuests'))));
-      var m = MENUS.filter(function(x){ return x.v === cMenu.value; })[0] || MENUS[3];
+      var m = MENUS.filter(function(x){ return x.v === cMenu.value; })[0] || MENUS[0];
+      var vatEx = m.vat === false;
+      if($('rVatLab')) $('rVatLab').textContent = vatEx ? '예상 공급가액 (VAT 별도)' : '예상 총액 (VAT 포함)';
       var cd = num($('cDrink'));
       var alc1 = alcInfo(1), alc2 = alcInfo(2);
       var sound = soundInfo('cSoundSel', 'cSoundFee');
@@ -1164,20 +1202,25 @@
       lines.push(['출장 · 운반비', '거리별 별도']);
       lines.push(['현장 세팅비', '현장 조건에 따라 별도']);
 
+      if(vatEx) lines.push(['부가세 (VAT 10%)', '별도']);
+
       perks = ['현장 조리 · 세팅', '테이블 웨어', '잔반 수거'];
       note = '출장·운반비와 현장 세팅비는 장소와 조건에 따라 별도로 안내해 드립니다. 최소 인원과 메뉴 구성은 예약실 상담으로 확정됩니다.';
+      note += vatEx
+        ? ' 선택하신 일반행사 메뉴는 부가세 별도 금액이라 위 금액에 부가세 10%가 더해집니다.'
+        : ' 위 금액은 부가세(VAT) 포함 금액입니다.';
 
       var place = ($('cPlace').value || '').trim();
       state.sum = '[하늘정원더파티 중랑점 상담 요청]\n' +
         '· 구분: 출장 케이터링\n' +
         '· 행사: ' + ($('cDate').value || '날짜 미정') + (place ? ' · ' + place : '') + '\n' +
         '· 인원: ' + g + '명\n' +
-        '· 메뉴: ' + m.n + ' (' + m.d + ')\n' +
+        '· 메뉴: ' + m.n + ' (' + m.d + ') · ' + (vatEx ? '부가세 별도' : 'VAT 포함') + '\n' +
         '· 음료: ' + (cd ? '포함 (1인 ' + won(cd) + '원)' : '미포함') + '\n' +
         '· 주류 1: ' + (alc1.total ? (alc1.name || alc1.label) + ' ' + alc1.qty + '병 × ' + won(alc1.unit) + '원' : '미포함') + '\n' +
         '· 주류 2: ' + (alc2.total ? (alc2.name || alc2.label) + ' ' + alc2.qty + '병 × ' + won(alc2.unit) + '원' : '미포함') + '\n' +
         '· 음향장비: ' + (sound.fee ? (sound.name ? sound.name + ' ' : '') + won(sound.fee) + '원' : (sound.name ? sound.name + ' — 상담' : '미사용')) + '\n' +
-        '· 예상 금액: ' + won(total) + '원 (VAT 포함, 예상 · 출장비 별도)\n' +
+        '· 예상 금액: ' + won(total) + '원 (' + (vatEx ? 'VAT 별도 · 10% 추가, 예상' : 'VAT 포함, 예상') + ' · 출장비 별도)\n' +
         '문의: 02-978-6677';
     }
 
@@ -1188,7 +1231,85 @@
     }).join('');
     perksEl.innerHTML = perks.map(function(p){ return '<li>' + p + '</li>'; }).join('');
     noteEl.textContent = note;
+    if(tab === 'hall' && $('rVatLab')) $('rVatLab').textContent = '예상 총액 (VAT 포함)';
   }
+
+
+  /* ── 선택 메뉴표 (선택한 메뉴 스냅샷) ───────────────── */
+  var MENU_SNAP_KEY = 'SELECTED_MENU_SNAPSHOT';
+  var menuSnapshot = null;
+
+  function escHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function menuSnapshotOf(m){
+    if(!m) return null;
+    return {
+      id: m.v, name: m.n, price: m.p, cat: m.g,
+      vatIncluded: m.vat !== false,
+      vatLabel: m.vat === false ? '부가세 별도' : 'VAT 포함',
+      note: m.note || '', noteEn: m.noteEn || '',
+      sections: (m.groups || []).map(function(g){ return { title: g.title, items: (g.items || []).slice() }; })
+    };
+  }
+  function saveMenuSnapshot(snap){
+    menuSnapshot = snap;
+    state.menuSnapshot = snap;
+    try{
+      if(snap) localStorage.setItem(MENU_SNAP_KEY, JSON.stringify(snap));
+      else localStorage.removeItem(MENU_SNAP_KEY);
+    }catch(e){}
+  }
+  function selectMenuForQuote(menuId){
+    var m = null;
+    for(var i = 0; i < MENUS.length; i++){ if(MENUS[i].v === menuId){ m = MENUS[i]; break; } }
+    saveMenuSnapshot(menuSnapshotOf(m));
+    renderSelectedMenuTable();
+    return m;
+  }
+  function renderSelectedMenuTable(){
+    var box = $('cMenuTable'), hint = $('cMenuVatHint');
+    if(hint){
+      hint.textContent = menuSnapshot
+        ? '1인 ' + won(menuSnapshot.price) + '원 · ' + (menuSnapshot.vatIncluded ? 'VAT 포함' : '부가세 별도 (VAT 10% 별도)')
+        : '';
+    }
+    if(!box) return;
+    if(!menuSnapshot){
+      box.innerHTML = '<p class="ms-empty">메뉴를 고르면 선택한 메뉴표가 여기에 그대로 표시됩니다.</p>';
+      return;
+    }
+    var s = menuSnapshot;
+    var rows = (s.sections || []).map(function(g){
+      return '<tr><th scope="row">' + escHtml(g.title) + '</th><td>' +
+        (g.items || []).map(escHtml).join(' <span class="ms-dot">·</span> ') + '</td></tr>';
+    }).join('');
+    box.innerHTML =
+      '<div class="ms-card">' +
+        '<p class="ms-name">' + escHtml(s.name) +
+          (String(s.name || '').indexOf('부가세 별도') >= 0 ? '' : ' <span class="ms-badge' + (s.vatIncluded ? '' : ' vat-ex') + '">' + escHtml(s.vatLabel) + '</span>') + '</p>' +
+        '<div class="ms-scroll"><table class="ms-table"><tbody>' + rows + '</tbody>' +
+          '<tfoot><tr><th scope="row">1인 단가</th><td><b>' + won(s.price) + '원</b> ' +
+          '<span class="ms-vat">' + (s.vatIncluded ? 'VAT 포함' : '부가세 별도 (VAT 10% 별도)') + '</span></td></tr></tfoot>' +
+        '</table></div>' +
+        (s.note ? '<p class="ms-note">' + escHtml(s.note) + '</p>' : '') +
+        (s.noteEn ? '<p class="ms-note en">' + escHtml(s.noteEn) + '</p>' : '') +
+      '</div>';
+  }
+  if($('cMenuBig')){
+    $('cMenuBig').addEventListener('click', function(){
+      var sheet = $('cMenuSheet');
+      var on = sheet.classList.toggle('big');
+      this.textContent = on ? '접기' : '크게 보기';
+      this.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+  }
+  cMenu.addEventListener('change', function(){
+    selectMenuForQuote(cMenu.value);
+    render();
+  });
 
   ['hAdult','hChild','hDrink','hDeco','hBanner','hHall','hDate','hRent','hSoundSel','hSoundFee','cGuests','cDate','cPlace','cMenu','cDrink','cSoundSel','cSoundFee','cAlc1Name','cAlc1Qty','cAlc1Unit','cAlc2Name','cAlc2Qty','cAlc2Unit'].forEach(function(id){
     var el = $(id);
@@ -1274,6 +1395,19 @@
     var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     var t = new Date().toISOString().slice(0, 10);
     ['hDate','cDate'].forEach(function(id){ var el = $(id); el.value = iso; el.min = t; });
+  })();
+
+  /* 저장된 선택 메뉴 스냅샷 복원 (새로고침해도 메뉴표 유지) */
+  (function restoreSelectedMenu(){
+    var saved = null;
+    try{ saved = JSON.parse(localStorage.getItem(MENU_SNAP_KEY) || 'null'); }catch(e){ saved = null; }
+    if(saved && saved.id && saved.sections && MENUS.some(function(m){ return m.v === saved.id; })){
+      cMenu.value = saved.id;
+      saveMenuSnapshot(saved);
+    }else{
+      saveMenuSnapshot(menuSnapshotOf(MENUS.filter(function(m){ return m.v === cMenu.value; })[0]));
+    }
+    renderSelectedMenuTable();
   })();
 
   render();
