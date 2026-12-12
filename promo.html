@@ -208,6 +208,59 @@
   .copybox-btns{display:flex;gap:8px;margin-top:12px}
   .copybox-btns .btn{flex:1}
 
+  /* ── 빠른 상담 신청 (온라인 문의 모달) ── */
+  .cta3 .btn-ghost{background:transparent;color:#f3eee4}
+  .cta3 .btn-inq{display:block;white-space:normal;padding:15px 14px;font-weight:800;line-height:1.35;text-align:center}
+  .cta3 .btn-inq span{display:block;margin-top:3px;font-size:11px;font-weight:700;color:#4a3a1d;opacity:.9;letter-spacing:0}
+  .inq{position:fixed;inset:0;z-index:130;background:rgba(10,11,13,.9);display:none;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .inq.on{display:block}
+  .inq-in{width:100%;max-width:520px;margin:0 auto;background:var(--charcoal);color:var(--ivory);border:1px solid rgba(201,168,106,.45);border-radius:20px;padding:18px;box-shadow:0 30px 80px -30px #000}
+  .inq-head{display:flex;align-items:flex-start;gap:10px}
+  .inq-head h3{margin:0;flex:1;min-width:0;font-family:var(--serif);font-size:19px;line-height:1.35;color:#f6e9cb}
+  .inq-x{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:transparent;color:#e9e2d3;font-size:14px;line-height:1;display:grid;place-items:center}
+  .inq-x:hover{background:rgba(255,255,255,.08)}
+  .inq-sub{margin:7px 0 13px;font-size:12.5px;line-height:1.6;color:#b8b0a0}
+  .inq-sum{border:1px solid rgba(201,168,106,.32);background:rgba(201,168,106,.10);border-radius:14px;padding:12px 13px;margin:0 0 14px}
+  .inq-sum>p{margin:0 0 7px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800}
+  .inq-sum ul{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.55;color:#ded7c9}
+  .inq-sum li{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:3px 0}
+  .inq-sum li>span:first-child{flex:0 0 auto;white-space:nowrap;color:#cfc7b7}
+  .inq-sum li>span:last-child{flex:0 1 auto;min-width:0;color:#fff;font-weight:700;text-align:right;overflow-wrap:anywhere}
+  .inq-sum .inq-total{display:flex;justify-content:space-between;gap:12px;margin-top:9px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.18);font-size:13px;color:#f4e7c9}
+  .inq-sum .inq-total b{font-size:16px;color:#fff}
+  .inq .field{margin-bottom:11px}
+  .inq .field:last-of-type{margin-bottom:13px}
+  .inq label{display:block;margin-bottom:5px;font-size:12.5px;font-weight:800;color:#e3cb9c}
+  .inq .hint{color:#9c9483;font-weight:600}
+  .inq .req{color:#e79b8b}
+  .inq input[type=text],.inq input[type=tel],.inq textarea{width:100%;border:1px solid #3c4149;background:#1b1e24;color:#f7f2e8;border-radius:12px;padding:12px;font-family:inherit;font-size:16px;line-height:1.5}
+  .inq textarea{min-height:68px;font-size:15px;resize:vertical}
+  .inq input::placeholder,.inq textarea::placeholder{color:#7d7668}
+  .inq input:focus,.inq textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,106,.18)}
+  .inq-consent{display:flex;gap:9px;align-items:flex-start;margin:0 0 12px;font-size:12px;line-height:1.55;color:#c8c0af;font-weight:600;cursor:pointer;text-align:left}
+  .inq-consent input{flex:0 0 auto;width:19px;height:19px;margin:1px 0 0;accent-color:#c9a86a}
+  .inq-consent span{flex:1;min-width:0}
+  .inq-err{display:none;margin:0 0 10px;font-size:12.5px;color:#f2a99a;font-weight:700}
+  .inq-err.on{display:block}
+  .inq .btn{width:100%}
+  .inq .btn-line{background:transparent;border-color:rgba(201,168,106,.55);color:#f4e7c9}
+  .inq .btn-ghost{background:transparent;border-color:rgba(255,255,255,.28);color:#ded7c9}
+  .inq .btn-line:hover,.inq .btn-ghost:hover{background:rgba(255,255,255,.08)}
+  .inq-submit{padding:15px;font-weight:800}
+  .inq-alt{margin:10px 0 0;font-size:12px;color:#a9a294;text-align:center}
+  .inq-alt a{color:#e3cb9c;font-weight:800}
+  .inq-done{text-align:center;padding:4px 0 0}
+  .inq-done .ok{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:rgba(201,168,106,.16);border:1px solid rgba(201,168,106,.5);color:#f4e7c9}
+  .inq-done h4{margin:0 0 8px;font-family:var(--serif);font-size:18px;line-height:1.4;color:#f6e9cb}
+  .inq-done p{margin:0 0 14px;font-size:12.5px;line-height:1.65;color:#c2baa9}
+  .inq-done .btn{margin-bottom:8px}
+  .inq-note{min-height:16px;margin:8px 0 0;font-size:11.5px;color:#8ed6a6}
+  .inq-note.warn{color:#e6c07a}
+  @media (max-width:430px){
+    .inq{padding:10px}
+    .inq-in{padding:16px}
+  }
+
   /* ── visit ── */
   .visit{display:grid;gap:16px}
   .visit-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
@@ -277,6 +330,7 @@
     .halls{grid-template-columns:1fr 1fr}
     .cta3{grid-template-columns:1fr 1fr}
     .cta3 .btn:first-child{grid-column:1 / -1}
+    .cta3 .btn-map{grid-column:1 / -1}
     .visit{grid-template-columns:1.05fr .95fr}
   }
   @media (min-width:1024px){
@@ -710,9 +764,10 @@
             <p class="note" id="rNote"></p>
 
             <div class="cta3">
-              <button class="btn btn-gold" id="btnCopy" type="button">📋 이 견적으로 상담 문구 복사</button>
+              <button class="btn btn-gold btn-inq" id="btnInquiry" type="button">✉️ 이 견적으로 빠른 상담 신청<span>성함·연락처만 남기면 예약실에서 연락드립니다</span></button>
+              <button class="btn btn-ghost" id="btnCopy" type="button">📋 이 견적으로 상담 문구 복사</button>
               <a class="btn btn-ghost" href="tel:029786677">📞 예약실 바로 전화</a>
-              <a class="btn btn-ghost" href="https://map.naver.com/p/search/%ED%95%98%EB%8A%98%EC%A0%95%EC%9B%90%EB%8D%94%ED%8C%8C%ED%8B%B0%20%EC%A4%91%EB%9E%91%EC%A0%90" target="_blank" rel="noopener">📍 오시는 길</a>
+              <a class="btn btn-ghost btn-map" href="https://map.naver.com/p/search/%ED%95%98%EB%8A%98%EC%A0%95%EC%9B%90%EB%8D%94%ED%8C%8C%ED%8B%B0%20%EC%A4%91%EB%9E%91%EC%A0%90" target="_blank" rel="noopener">📍 오시는 길</a>
             </div>
             <div class="copy-ok" id="copyOk">상담 문구를 복사했습니다. 예약실에 붙여 넣어 주세요.</div>
           </div>
@@ -785,6 +840,57 @@
     <div class="copybox-btns">
       <button class="btn btn-line" id="copySelect" type="button">전체 선택</button>
       <button class="btn btn-dark" id="copyClose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 빠른 상담 신청 (온라인 문의) -->
+<div class="inq" id="inqModal" role="dialog" aria-modal="true" aria-labelledby="inqTitle" aria-hidden="true">
+  <div class="inq-in">
+    <div class="inq-head">
+      <h3 class="serif" id="inqTitle">이 견적으로 빠른 상담 신청</h3>
+      <button class="inq-x" id="inqClose" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <form id="inqForm" novalidate>
+      <p class="inq-sub">성함과 연락처만 남겨 주시면 예약실에서 확인 후 바로 연락드립니다.<br>아래 견적 내용이 함께 전달됩니다.</p>
+      <div class="inq-sum">
+        <p>신청하시는 견적</p>
+        <ul id="inqSumList"></ul>
+        <div class="inq-total"><span>예상 금액</span><b id="inqSumTotal">0원</b></div>
+      </div>
+
+      <div class="field">
+        <label for="inqName">성함 <span class="req">*</span></label>
+        <input type="text" id="inqName" name="name" autocomplete="name" enterkeyhint="next" placeholder="예: 홍길동" />
+      </div>
+      <div class="field">
+        <label for="inqPhone">연락처 <span class="req">*</span> <span class="hint">010-1234-5678</span></label>
+        <input type="tel" id="inqPhone" name="phone" inputmode="numeric" autocomplete="tel" enterkeyhint="next" maxlength="13" placeholder="010-1234-5678" />
+      </div>
+      <div class="field">
+        <label for="inqMsg">추가 문의사항 <span class="hint">선택</span></label>
+        <textarea id="inqMsg" name="msg" rows="3" placeholder="예: 토요일 저녁도 가능할까요? 시식 일정도 알고 싶습니다."></textarea>
+      </div>
+
+      <label class="inq-consent" for="inqAgree">
+        <input type="checkbox" id="inqAgree" />
+        <span>개인정보 수집·이용에 동의합니다. (성함·연락처·문의 내용은 상담 연락 목적으로만 사용하고, 상담이 끝난 뒤 3개월 뒤 파기합니다.)</span>
+      </label>
+
+      <p class="inq-err" id="inqErr" role="alert"></p>
+      <button class="btn btn-gold inq-submit" id="inqSubmit" type="submit">신청 완료하기</button>
+      <p class="inq-alt">전화가 편하시면 <a href="tel:029786677">02-978-6677</a>로 바로 연락 주셔도 됩니다.</p>
+    </form>
+
+    <div class="inq-done" id="inqDone" hidden>
+      <div class="ok" aria-hidden="true">✓</div>
+      <h4>상담 신청이 접수되었습니다!</h4>
+      <p>예약실(<a href="tel:029786677" style="color:#e3cb9c;font-weight:800">02-978-6677</a>)에서 확인 후 빠르게 연락드리겠습니다.<br>급하시면 아래 카카오톡·전화로 바로 이어 주세요.</p>
+      <button class="btn btn-gold" id="inqKakao" type="button">💬 카카오톡으로도 이 견적 바로 보내기</button>
+      <a class="btn btn-line" href="tel:029786677">📞 예약실 바로 전화 (02-978-6677)</a>
+      <button class="btn btn-ghost" id="inqDoneClose" type="button">닫기</button>
+      <p class="inq-note" id="inqNote"></p>
     </div>
   </div>
 </div>
@@ -1574,6 +1680,263 @@
     }
     renderSelectedMenuTable();
   })();
+
+  /* ── 빠른 상담 신청 (온라인 문의) ────────────────────────────────
+     손님이 성함·연락처만 적고 [신청 완료하기]를 누르면
+       1) 먼저 예약장부 Apps Script 에 action:'inquiry' 로 보내 보고(토큰이 열려 있으면 바로 시트에 기록),
+       2) 안 되면 공개 구글 폼(응답함)으로 접수한다 — 손님 브라우저에는 비밀번호가 없어도 내부에 반드시 남는다.
+       3) 어느 쪽이든 이 브라우저 localStorage('hn_online_inquiries_v1')에도 남긴다. */
+  var INQ_KEY = 'hn_online_inquiries_v1';
+  var INQ_SHEET_API = 'https://script.google.com/macros/s/AKfycbwMUgoEqKv0dVJNqXoBdA59Nn16CC3oPcFsLCOTNGJZGN9Y68w_VjmO-_RTI8K1aAdyQw/exec';
+  var INQ_FORM_POST = 'https://docs.google.com/forms/d/e/1FAIpQLSeXFsa8lr6x1Xh95mEEsb8rrasmuYEZbHJE3QMooqBEz817Uw/formResponse';
+  var INQ_ENTRY = { name:'entry.792934918', phone:'entry.1224285188', kind:'entry.1724610190', summary:'entry.1479677051', memo:'entry.1852929612' };
+  var inqSending = false, inqLast = null;
+
+  function fmtPhone(v){
+    var d = String(v || '').replace(/\D/g, '').slice(0, 11);
+    if(d.length < 4) return d;
+    if(d.length < 8) return d.slice(0, 3) + '-' + d.slice(3);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+
+  /* state.sum(카톡 문구)에서 '· 항목: 값' 줄을 뽑아 쓴다 */
+  function inqRows(){
+    var rows = [], total = '';
+    String(state.sum || '').split('\n').forEach(function(line){
+      line = line.trim();
+      if(line.indexOf('· ') !== 0) return;
+      var body = line.slice(2), i = body.indexOf(': ');
+      if(i < 0) return;
+      var k = body.slice(0, i), v = body.slice(i + 2);
+      if(k === '예상 금액'){ total = v.split(' (')[0]; return; }
+      rows.push([k, v]);
+    });
+    return { rows: rows, total: total };
+  }
+  function inqSummary(){
+    var r = inqRows();
+    var head = r.rows.map(function(x){ return '· ' + x[0] + ': ' + x[1]; }).join('\n');
+    return '[하늘정원더파티 중랑점 온라인 상담 신청]\n' + head +
+      '\n· 예상 금액: ' + (r.total || '상담 후 안내') +
+      '\n· 신청 경로: 홍보 페이지(bosslmj66-lab.github.io/quote/promo.html)';
+  }
+  function inqFillSummary(){
+    var r = inqRows(), list = $('inqSumList'), tot = $('inqSumTotal');
+    var skip = { '미포함':1, '미사용':1, '사용 안 함':1 };
+    var show = r.rows.filter(function(x){ return !skip[x[1]]; });
+    if(list) list.innerHTML = show.map(function(x){
+      return '<li><span>' + escHtml(x[0]) + '</span><span>' + escHtml(x[1]) + '</span></li>';
+    }).join('');
+    if(tot) tot.textContent = r.total || '상담 후 안내';
+  }
+  function inqShow(on){
+    var m = $('inqModal');
+    if(!m) return;
+    m.classList.toggle('on', !!on);
+    m.setAttribute('aria-hidden', on ? 'false' : 'true');
+    document.body.style.overflow = on ? 'hidden' : '';
+  }
+  function inqReset(){
+    var f = $('inqForm');
+    if(f) f.hidden = false;
+    if($('inqDone')) $('inqDone').hidden = true;
+    var err = $('inqErr');
+    if(err){ err.classList.remove('on'); err.textContent = ''; }
+    var note = $('inqNote');
+    if(note){ note.className = 'inq-note'; note.textContent = ''; }
+    var b = $('inqSubmit');
+    if(b){ b.disabled = false; b.textContent = '신청 완료하기'; }
+    inqSending = false;
+  }
+  function openInq(){
+    inqReset();
+    inqFillSummary();
+    inqShow(true);
+    var n = $('inqName');
+    if(n && !n.value) setTimeout(function(){ try{ n.focus(); }catch(e){} }, 80);
+  }
+  function inqError(msg){
+    var el = $('inqErr');
+    if(!el) return;
+    if(!msg){ el.classList.remove('on'); el.textContent = ''; return; }
+    el.textContent = msg;
+    el.classList.add('on');
+  }
+
+  function inqSave(rec){
+    try{
+      var list = [];
+      try{ list = JSON.parse(localStorage.getItem(INQ_KEY) || '[]') || []; }catch(e){ list = []; }
+      if(!(list instanceof Array)) list = [];
+      list.push(rec);
+      if(list.length > 200) list = list.slice(list.length - 200);
+      localStorage.setItem(INQ_KEY, JSON.stringify(list));
+    }catch(e){}
+  }
+  function inqPostScript(rec){
+    if(typeof fetch !== 'function') return Promise.resolve(false);
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 6000) : 0;
+    return fetch(INQ_SHEET_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'inquiry', name: rec.name, phone: rec.phone, msg: rec.msg,
+        kind: rec.kind, summary: rec.summary, createdAt: rec.createdAt
+      }),
+      redirect: 'follow',
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(res){
+      if(!res || !res.ok) return false;
+      return res.json().then(function(d){ return !!(d && d.ok); }, function(){ return false; });
+    }, function(){ return false; }).then(function(ok){
+      if(timer) clearTimeout(timer);
+      return ok;
+    });
+  }
+  function inqPostFormFrame(url, qs){
+    /* 아주 오래된 브라우저용 마지막 수단 */
+    try{
+      var ifr = document.createElement('iframe');
+      ifr.name = 'inqPostFrame'; ifr.style.display = 'none';
+      document.body.appendChild(ifr);
+      var f = document.createElement('form');
+      f.method = 'POST'; f.action = url; f.target = 'inqPostFrame'; f.style.display = 'none';
+      qs.split('&').forEach(function(pair){
+        var i = pair.indexOf('=');
+        if(i < 0) return;
+        var inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = decodeURIComponent(pair.slice(0, i).replace(/\+/g, ' '));
+        inp.value = decodeURIComponent(pair.slice(i + 1).replace(/\+/g, ' '));
+        f.appendChild(inp);
+      });
+      document.body.appendChild(f);
+      f.submit();
+      return true;
+    }catch(e){ return false; }
+  }
+  function inqPostForm(rec){
+    var body = new URLSearchParams();
+    body.append(INQ_ENTRY.name, rec.name);
+    body.append(INQ_ENTRY.phone, rec.phone);
+    body.append(INQ_ENTRY.kind, rec.kind);
+    body.append(INQ_ENTRY.summary, rec.summary + (rec.msg ? '\n· 손님 문의: ' + rec.msg : ''));
+    body.append(INQ_ENTRY.memo, rec.msg || '');
+    var url = INQ_FORM_POST + '?fvv=1&pageHistory=0', qs = body.toString();
+    if(typeof fetch !== 'function') return Promise.resolve(inqPostFormFrame(url, qs));
+    return fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: qs,
+      cache: 'no-store'
+    }).then(function(){ return true; }, function(){ return inqPostFormFrame(url, qs); });
+  }
+  function inqDeliver(rec){
+    return inqPostScript(rec).then(function(ok){
+      if(ok) return 'sheet';
+      return inqPostForm(rec).then(function(){ return 'form'; });
+    }, function(){ return inqPostForm(rec).then(function(){ return 'form'; }); });
+  }
+  function inqCopy(text, note){
+    var ok = false;
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    if(!note) return ok;
+    note.className = ok ? 'inq-note' : 'inq-note warn';
+    note.textContent = ok
+      ? '견적 문구를 복사했습니다. 카카오톡 채팅방에 붙여 넣어 주세요.'
+      : '복사가 막혔습니다. 02-978-6677로 전화 주시면 바로 안내해 드립니다.';
+    return ok;
+  }
+  function inqShowDone(rec){
+    if($('inqForm')) $('inqForm').hidden = true;
+    if($('inqDone')) $('inqDone').hidden = false;
+    var note = $('inqNote');
+    if(note){ note.className = 'inq-note'; note.textContent = ''; }
+    var m = $('inqModal');
+    if(m && m.scrollTo) try{ m.scrollTo(0, 0); }catch(e){}
+  }
+
+  if($('btnInquiry')) $('btnInquiry').addEventListener('click', openInq);
+  if($('inqClose')) $('inqClose').addEventListener('click', function(){ inqShow(false); });
+  if($('inqDoneClose')) $('inqDoneClose').addEventListener('click', function(){ inqShow(false); });
+  if($('inqModal')) $('inqModal').addEventListener('click', function(e){ if(e.target === this) inqShow(false); });
+  if($('inqName')) $('inqName').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); if($('inqPhone')) $('inqPhone').focus(); }
+  });
+  if($('inqPhone')){
+    $('inqPhone').addEventListener('input', function(){ this.value = fmtPhone(this.value); });
+    $('inqPhone').addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); if($('inqMsg')) $('inqMsg').focus(); }
+    });
+  }
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    var m = $('inqModal');
+    if(m && m.classList.contains('on')) inqShow(false);
+  });
+
+  if($('inqForm')) $('inqForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(inqSending) return;
+    var name = String($('inqName').value || '').trim();
+    var phoneD = String($('inqPhone').value || '').replace(/\D/g, '');
+    if(!name){ inqError('성함을 적어 주세요.'); $('inqName').focus(); return; }
+    if(!/^01[016789]\d{7,8}$/.test(phoneD)){
+      inqError('연락처를 정확히 적어 주세요. (예: 010-1234-5678)');
+      $('inqPhone').focus();
+      return;
+    }
+    if(!$('inqAgree').checked){ inqError('개인정보 수집·이용에 동의해 주세요.'); $('inqAgree').focus(); return; }
+    inqError('');
+
+    var rec = {
+      name: name,
+      phone: fmtPhone(phoneD),
+      msg: String($('inqMsg').value || '').trim().slice(0, 500),
+      kind: tab === 'hall' ? '연회장(홀) 행사' : '출장 케이터링',
+      summary: inqSummary(),
+      createdAt: new Date().toISOString()
+    };
+    inqLast = rec;
+    inqSending = true;
+    var b = $('inqSubmit');
+    b.disabled = true; b.textContent = '접수 중…';
+
+    inqDeliver(rec).then(function(via){ return via; }, function(){ return 'local'; }).then(function(via){
+      rec.via = via;
+      inqSave(rec);
+      inqSending = false;
+      inqShowDone(rec);
+    });
+  });
+
+  if($('inqKakao')) $('inqKakao').addEventListener('click', function(){
+    if(!inqLast) return;
+    var note = $('inqNote');
+    var text = inqLast.summary + '\n\n· 성함: ' + inqLast.name + '\n· 연락처: ' + inqLast.phone +
+      (inqLast.msg ? '\n· 문의: ' + inqLast.msg : '');
+    if(navigator.share){
+      navigator.share({ title: '하늘정원더파티 중랑점 상담 신청', text: text }).then(function(){
+        if(note){ note.className = 'inq-note'; note.textContent = '공유 화면에서 카카오톡을 골라 보내 주세요.'; }
+      }, function(err){
+        if(err && err.name === 'AbortError'){ if(note){ note.className = 'inq-note'; note.textContent = ''; } return; }
+        inqCopy(text, note);
+      });
+      return;
+    }
+    inqCopy(text, note);
+  });
 
   render();
 })();
