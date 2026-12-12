@@ -986,6 +986,8 @@
     const MENU_KEY = 'hn_ct_menus_v2';
     const LEGACY_MENU_KEY = 'hn_ct_menus_v1';
     const SNAP_KEY = 'SELECTED_MENU_SNAPSHOT';
+    // 구버전 웹의 기본 메뉴 ID — 저장소 어디에서 왔든(백업 복원 포함) 화면에 다시 나오지 않게 한다.
+    const LEGACY_MENU_IDS = ['m30', 'm40', 'm50', 'm50s', 'md30', 'a50', 'm70', 'b70', 'm90', 'c90', 'sp170'];
     const QUOTE_KEY = 'hn_ct_quotes_v1';
     const CT_KEY = 'hn_ct_contracts_v1';
     const CX_KEY = 'hn_ct_canceled_v1';
@@ -1130,6 +1132,9 @@
     function loadAll() {
       // 공식 메뉴 11종(v2)만 쓴다. 예전 v1 메뉴는 불러오지 않는다.
       menus = loadJSON(MENU_KEY, null);
+      if (Array.isArray(menus) && menus.length) {
+        menus = menus.filter((m) => m && m.id && LEGACY_MENU_IDS.indexOf(m.id) < 0);
+      }
       if (!Array.isArray(menus) || !menus.length) {
         menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
         saveJSON(MENU_KEY, menus);
