@@ -1292,7 +1292,7 @@
           (String(s.name || '').indexOf('부가세 별도') >= 0 ? '' : ' <span class="ms-badge' + (s.vatIncluded ? '' : ' vat-ex') + '">' + escHtml(s.vatLabel) + '</span>') + '</p>' +
         '<div class="ms-scroll"><table class="ms-table"><tbody>' + rows + '</tbody>' +
           '<tfoot><tr><th scope="row">1인 단가</th><td><b>' + won(s.price) + '원</b> ' +
-          '<span class="ms-vat">' + (s.vatIncluded ? 'VAT 포함' : '부가세 별도 (VAT 10% 별도)') + '</span></td></tr></tfoot>' +
+          '<span class="ms-vat">' + (s.vatIncluded ? 'VAT 포함' : '부가세 별도') + '</span></td></tr></tfoot>' +
         '</table></div>' +
         (s.note ? '<p class="ms-note">' + escHtml(s.note) + '</p>' : '') +
         (s.noteEn ? '<p class="ms-note en">' + escHtml(s.noteEn) + '</p>' : '') +
