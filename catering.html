@@ -1301,7 +1301,7 @@
       const sel = $('qMenuFilter');
       if (!sel) return;
       const cats = [];
-      menus.forEach((m) => { const c = m.cat || '기타'; if (cats.indexOf(c) < 0) cats.push(c); });
+      visibleMenus().forEach((m) => { const c = m.cat || '기타'; if (cats.indexOf(c) < 0) cats.push(c); });
       const prev = sel.value;
       sel.innerHTML = '<option value="">전체 분류</option>' + cats.map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
       if (cats.indexOf(prev) >= 0) sel.value = prev;
@@ -1312,7 +1312,7 @@
       const box = $('qMenuGrid');
       if (!box) return;
       const filter = val('qMenuFilter');
-      const list = menus.filter((m) => !filter || (m.cat || '기타') === filter);
+      const list = visibleMenus().filter((m) => !filter || (m.cat || '기타') === filter);
       if (!list.length) {
         box.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">메뉴가 없습니다. [메뉴판] 탭에서 새 메뉴를 추가해 주세요.</div>';
         return;
@@ -1351,6 +1351,58 @@
         + '<p class="text-xs font-bold text-rose-700">1인 ' + money(snap.price) + '원 · ' + (snap.vatIncluded ? 'VAT 포함' : '부가세 별도') + '</p></div>'
         + menuSheetHTML(snap).replace('<div class="mt-1">', '<div class="mt-2">')
         + '</div>';
+    }
+
+    // ── 행사 성격 → 메뉴 분류 자동 연동 ────────────────────
+    // 「결혼식 피로연」이면 웨딩 뷔페 3종(A·B·C코스)만,
+    // 다른 성격이면 웨딩 뷔페를 빼고 다과 3종 + 일반 5종(직접 추가한 일반 메뉴 포함)만 고를 수 있다.
+    // (메뉴판 관리 탭은 예전처럼 전체 11종을 그대로 관리한다)
+    const WEDDING_EVENT_TYPE = '결혼식 피로연';
+    const WEDDING_MENU_CAT = '웨딩 뷔페';
+    const WEDDING_MENU_DEFAULT = 'w50a';
+    const GENERAL_MENU_DEFAULT = 'g50';
+
+    function catOfMenu(m) { return m ? (m.cat || '기타') : ''; }
+    function isWeddingEventType() { return getEventType() === WEDDING_EVENT_TYPE; }
+
+    // 견적서 「3) 메뉴 선택」에 보이는 메뉴만 추린다.
+    function visibleMenus() {
+      const wedding = isWeddingEventType();
+      return menus.filter((m) => (catOfMenu(m) === WEDDING_MENU_CAT) === wedding);
+    }
+
+    // 불러온 견적서·장부의 메뉴가 분류 필터에 가려지지 않게 분류만 맞춘다(메뉴는 바꾸지 않는다).
+    function alignMenuFilterToSelectedMenu() {
+      const sel = $('qMenuFilter');
+      if (!sel) return;
+      const cat = catOfMenu(findMenu(selectedMenuId));
+      renderMenuFilter();   // 지금 행사 성격에서 고를 수 있는 분류로 먼저 다시 채운다
+      const has = !!cat && Array.prototype.some.call(sel.options, (o) => o.value === cat);
+      sel.value = has ? cat : '';
+    }
+
+    // 행사 성격에 맞춰 분류 필터와 선택 메뉴를 맞춘다.
+    // init(첫 로드)과 #qEventType 변경 때만 부른다 — 분류를 손으로 바꾸면 그 선택을 그대로 둔다.
+    function applyEventTypeMenuFilter() {
+      const sel = $('qMenuFilter');
+      if (!sel) return;
+      const wedding = isWeddingEventType();
+      const cur = findMenu(selectedMenuId);
+      if (wedding) {
+        if (!cur || catOfMenu(cur) !== WEDDING_MENU_CAT) {
+          const w = findMenu(WEDDING_MENU_DEFAULT)
+            || menus.find((m) => catOfMenu(m) === WEDDING_MENU_CAT);
+          if (w) selectedMenuId = w.id;
+        }
+      } else if (cur && catOfMenu(cur) === WEDDING_MENU_CAT) {
+        // 웨딩 메뉴가 선택된 채 다른 성격으로 바뀌면 일반 메뉴(g50)로 전환한다.
+        const g = findMenu(GENERAL_MENU_DEFAULT)
+          || menus.find((m) => catOfMenu(m) !== WEDDING_MENU_CAT);
+        if (g) selectedMenuId = g.id;
+      }
+      renderMenuFilter();   // 이 성격에서 고를 수 있는 분류로 드롭다운을 먼저 다시 채운다
+      sel.value = wedding ? WEDDING_MENU_CAT : '';
+      renderMenuGrid(); renderMenuDetail(); recalcQuote();
     }
 
     function renderMenuAdmin() {
@@ -1562,6 +1614,7 @@
         $('qOtherLabel').value = c.otherLabel || '';
         $('qOtherFee').value = c.other || '';
       }
+      alignMenuFilterToSelectedMenu();
       renderMenuGrid(); renderMenuDetail(); recalcQuote();
       const notes = [];
       if (!c) notes.push('연결된 계약서가 없아 장부의 이름·날짜·인원만 채웠습니다');
@@ -1622,6 +1675,7 @@
       $('qOtherLabel').value = q.otherLabel || '';
       $('qOtherFee').value = q.other || '';
       editingQuoteId = q.id;
+      alignMenuFilterToSelectedMenu();
       renderMenuGrid(); renderMenuDetail(); recalcQuote();
     }
 
@@ -2752,7 +2806,10 @@
       $('qEventType').addEventListener('change', () => {
         $('qEventTypeCustom').classList.toggle('hidden', val('qEventType') !== CUSTOM_TYPE);
         if (val('qEventType') === CUSTOM_TYPE) $('qEventTypeCustom').focus();
+        // 결혼식 피로연 ↔ 다른 성격에 따라 메뉴 분류(웨딩 3종 / 전체 11종)를 맞춘다.
+        applyEventTypeMenuFilter();
       });
+      $('qEventTypeCustom').addEventListener('change', applyEventTypeMenuFilter);
 
       // 인원
       $('qGuestsRange').addEventListener('input', () => { $('qGuests').value = $('qGuestsRange').value; recalcQuote(); });
@@ -2948,6 +3005,7 @@
         if (vw) {
           selectedMenuId = vw.dataset.menuView;
           switchTab('quote');
+          alignMenuFilterToSelectedMenu();
           renderMenuGrid(); renderMenuDetail(); recalcQuote();
           const det = $('qMenuDetail');
           if (det) det.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3031,7 +3089,10 @@
       $('ctDate').value = todayISO();
       $('ctSignDate').value = todayISO();
       bindEvents();
-      renderMenuGrid(); renderMenuDetail(); renderMenuAdmin(); recalcQuote();
+      renderMenuAdmin();
+      // 첫 로드의 행사 성격은 「결혼식 피로연」이라 웨딩 뷔페 3종(A코스)으로 시작한다.
+      applyEventTypeMenuFilter();
+      recalcQuote();
       renderQuoteArchive(); renderCanceledQuotes(); renderContractArchive(); renderReceiptContractSelect(); renderCtQuoteSelect();
       newContract();
       switchTab('quote');
