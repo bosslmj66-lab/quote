@@ -204,7 +204,7 @@
         <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-600 text-base font-bold text-white">C</div>
         <div>
           <h1 class="text-base font-bold text-slate-900 sm:text-lg">하늘정원더파티 출장 케이터링</h1>
-          <p class="text-xs text-slate-500">견적 → 계약 → 영수증 → 출장일정 (VAT 포함)</p>
+          <p class="text-xs text-slate-500">견적 → 계약 → 영수증 → 출장일정 (부가세는 선택 메뉴에 따름)</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -357,16 +357,30 @@
 
       <aside class="space-y-3 lg:sticky lg:top-20 lg:self-start">
         <div class="rounded-2xl border border-rose-200 bg-white p-4 shadow-sm">
-          <h2 class="text-sm font-bold text-rose-700">예상 견적 (VAT 포함)</h2>
+          <h2 class="text-sm font-bold text-rose-700">예상 견적 <span id="qVatTitle">(VAT 포함)</span></h2>
           <div id="qSummary" class="mt-3 space-y-1.5 text-sm"></div>
           <div class="mt-3 rounded-xl bg-rose-50 px-3 py-2.5">
-            <div class="flex items-baseline justify-between">
-              <span class="text-xs font-semibold text-rose-700">총 견적 금액</span>
-              <span id="qTotal" class="text-xl font-bold text-rose-700">0원</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="qTotalLabel" class="text-xs font-semibold text-rose-700">총 견적 금액</span>
+              <span id="qTotal" class="whitespace-nowrap text-xl font-bold text-rose-700">0원</span>
             </div>
             <div class="mt-1 flex items-center justify-between text-xs text-rose-700/80">
-              <span>계약금 (30%)</span>
+              <span id="qDepositLabel">계약금 (30%)</span>
               <span id="qDeposit" class="font-semibold">0원</span>
+            </div>
+          </div>
+          <div id="qVatBox" class="mt-2 hidden rounded-xl border border-rose-200 bg-white px-3 py-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-600">공급가액</span>
+              <span id="qSupply" class="font-semibold text-slate-800">0원</span>
+            </div>
+            <div class="mt-1 flex items-center justify-between text-xs">
+              <span class="text-slate-600">부가세 (VAT 10%)</span>
+              <span id="qVatAmt" class="font-semibold text-slate-800">0원</span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between border-t border-slate-200 pt-1.5">
+              <span class="text-xs font-bold text-rose-700">부가세 포함 총액</span>
+              <span id="qVatTotal" class="text-sm font-bold text-rose-700">0원</span>
             </div>
           </div>
           <div class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
@@ -1011,6 +1025,7 @@
       savePin(pin);
       hidePinLock();
       pullLedger(true);
+      if (!urlPrefillDone) applyUrlPrefill();
     }
 
     function startLock() {
@@ -1586,9 +1601,19 @@
           + '<span class="whitespace-nowrap text-xs font-semibold text-slate-800">' + won(r[2]) + '</span></div>').join('')
           + (c.drink ? '' : '<p class="text-[10px] text-slate-400">음료·주류는 현장 별도 정산</p>');
       }
-      if (box && c.menu && c.menu.vatIncluded === false) {
-        box.innerHTML += '<p class="text-[10px] font-semibold text-rose-600">선택한 일반행사 메뉴는 부가세 별도입니다. (VAT 10% 별도)</p>';
+      // 부가세 별도 메뉴(일반행사 5종 등)와 포함 메뉴(웨딩 3종·다과 3종)를 갈라 표기한다.
+      const vatEx = !!(c.menu && c.menu.vatIncluded === false);
+      const vatAmt = vatEx ? Math.round(c.total * 0.1) : 0;
+      if (box && vatEx) {
+        box.innerHTML += '<p class="text-[10px] font-semibold text-rose-600">선택한 일반행사 메뉴는 부가세 별도입니다. (공급가액에 VAT 10% 별도)</p>';
       }
+      if ($('qVatTitle')) $('qVatTitle').textContent = vatEx ? '(부가세 별도)' : '(VAT 포함)';
+      if ($('qTotalLabel')) $('qTotalLabel').textContent = vatEx ? '총 견적 금액 (공급가액)' : '총 견적 금액';
+      if ($('qDepositLabel')) $('qDepositLabel').textContent = vatEx ? '계약금 (30% · 공급가액 기준)' : '계약금 (30%)';
+      if ($('qVatBox')) $('qVatBox').classList.toggle('hidden', !vatEx);
+      if ($('qSupply')) $('qSupply').textContent = won(c.total);
+      if ($('qVatAmt')) $('qVatAmt').textContent = won(vatAmt);
+      if ($('qVatTotal')) $('qVatTotal').textContent = won(c.total + vatAmt);
       if ($('qTotal')) $('qTotal').textContent = won(c.total);
       if ($('qDeposit')) $('qDeposit').textContent = won(c.deposit);
     }
@@ -1924,6 +1949,8 @@
       const place = String(q.place || '').trim();
       const guests = String(q.guests || '').trim();
       const total = Number(q.total) || 0;
+      const vatEx = !!(q.menuSnapshot && q.menuSnapshot.vatIncluded === false);
+      const vatAmt = vatEx ? Math.round(total * 0.1) : 0;
       const when = time ? (dateText + ' ' + time) : dateText;
       const lines = [];
       lines.push(customer + '님, 안녕하세요!');
@@ -1937,7 +1964,8 @@
       if (place) lines.push('· 출장 장소 : ' + place);
       if (q.menuName) lines.push('· 메뉴 구성 : ' + q.menuName);
       if (guests) lines.push('· 예상 인원 : ' + guests + '명');
-      if (total > 0) lines.push('· 견적 금액 : ' + won(total) + ' (VAT 포함)');
+      if (total > 0) lines.push('· 견적 금액 : ' + won(vatEx ? total + vatAmt : total) + ' (VAT 포함)'
+        + (vatEx ? ' — 공급가액 ' + won(total) + ' + 부가세 ' + won(vatAmt) : ''));
       lines.push('');
       lines.push('■ 함께 안내드립니다');
       lines.push('· 현장 확인 : 출장 장소의 주방·전기·엘리베이터 사정을 미리 확인하면 당일 진행이 한결 수월합니다. 방문 일정을 맞춰 드릴 수 있습니다.');
@@ -2070,13 +2098,23 @@
       lines.push('· 장소 : ' + (q.place || '-'));
       if (q.siteMemo) lines.push('· 현장 : ' + q.siteMemo);
       lines.push('· 보증 인원 : ' + q.guests + '명');
-      lines.push('· 메뉴 : ' + (q.menuName || '미선택') + ' (1인 ' + money(q.unit) + '원)');
+      lines.push('· 메뉴 : ' + (q.menuName || '미선택') + ' (1인 ' + money(q.unit) + '원'
+        + (c.menu && c.menu.vatIncluded === false ? ' · 부가세 별도' : '') + ')');
       lines.push('· 음료·주류 : ' + (c.drink ? DRINK_LABEL[String(c.drinkPer)] + ' +' + money(c.drinkPer) + '원/인' : '없음(현장 별도)'));
       if (c.travel) lines.push('· 출장·운반비 : ' + won(c.travel));
       if (c.setup) lines.push('· 현장 세팅비 : ' + won(c.setup));
       if (c.other) lines.push('· 기타(' + (c.otherLabel || '') + ') : ' + won(c.other));
-      lines.push('· 총 견적 : ' + won(c.total) + ' (VAT 포함)');
-      lines.push('· 계약금(30%) : ' + won(c.deposit));
+      const qVatEx = !!(c.menu && c.menu.vatIncluded === false);
+      const qVatAmt = qVatEx ? Math.round(c.total * 0.1) : 0;
+      if (qVatEx) {
+        lines.push('· 공급가액 : ' + won(c.total) + ' (부가세 별도)');
+        lines.push('· 부가세(VAT 10%) : ' + won(qVatAmt));
+        lines.push('· 총 견적 : ' + won(c.total + qVatAmt) + ' (VAT 포함)');
+        lines.push('· 계약금(30%) : ' + won(c.deposit) + ' (공급가액 기준)');
+      } else {
+        lines.push('· 총 견적 : ' + won(c.total) + ' (VAT 포함)');
+        lines.push('· 계약금(30%) : ' + won(c.deposit));
+      }
       lines.push('무료 포함 : 테이블보·데코 / 식기·차핑디쉬 / 전문 서빙 스태프');
       lines.push('');
       lines.push('- 하늘정원더파티 출장 케이터링 · 010-2647-9950');
@@ -2118,6 +2156,11 @@
       const issued = todayISO();
       const until = quoteValidUntil(issued);
       const drinkLabel = c.drink ? DRINK_LABEL[String(c.drinkPer)] : '';
+      // 부가세 처리: 일반행사 5종 등 「부가세 별도」 메뉴와 「VAT 포함」 메뉴를 정확히 가른다.
+      const vatEx = !!(c.menu && c.menu.vatIncluded === false);
+      const vatAmt = vatEx ? Math.round(c.total * 0.1) : 0;
+      const vatTotal = c.total + vatAmt;
+      const vatWord = vatEx ? 'VAT 별도' : 'VAT 포함';
 
       const fb = [];
       fb.push(['기본 식사 (뷔페식 코스)', c.guests + '명', money(c.unit), money(c.base), (q.menuName || '메뉴 미선택') + ' · 1인 기준']);
@@ -2156,7 +2199,7 @@
         + '</tbody></table>'
 
         + '<div class="mt-2 flex items-end justify-between"><h3 class="text-[11px] font-bold text-slate-900">1. 식사 및 음료 내역 (Food &amp; Beverage)</h3>'
-        + '<p class="text-[9px] text-slate-500">단가·금액: 원 (VAT 포함)</p></div>'
+        + '<p class="text-[9px] text-slate-500">단가·금액: 원 (' + vatWord + ')</p></div>'
         + '<table class="mt-1 w-full border-collapse text-[11px]"><colgroup>'
         + '<col style="width:27%" /><col style="width:11%" /><col style="width:16%" /><col style="width:19%" /><col style="width:27%" /></colgroup>'
         + '<thead class="bg-slate-100"><tr>'
@@ -2170,7 +2213,7 @@
           + '<td class="' + cellN + '">' + esc(r[4]) + '</td></tr>').join('')
         + '<tr><td colspan="3" class="' + cell + ' bg-slate-50 text-right font-bold">식사·음료 합계</td>'
         + '<td class="' + cell + ' bg-slate-50 text-right font-bold">' + money(c.base + c.drink) + '</td>'
-        + '<td class="' + cell + ' bg-slate-50 text-[9px] text-slate-500">VAT 포함</td></tr>'
+        + '<td class="' + cell + ' bg-slate-50 text-[9px] text-slate-500">' + vatWord + '</td></tr>'
         + '</tbody></table>'
 
         + '<div class="mt-2 flex items-end justify-between"><h3 class="text-[11px] font-bold text-slate-900">2. 부대품목 내역 (Others)</h3>'
@@ -2188,17 +2231,25 @@
           + '<td class="' + cellN + '">' + esc(r[4]) + '</td></tr>').join('')
         + '<tr><td colspan="3" class="' + cell + ' bg-slate-50 text-right font-bold">부대품목 합계</td>'
         + '<td class="' + cell + ' bg-slate-50 text-right font-bold">' + money(otherSum) + '</td>'
-        + '<td class="' + cell + ' bg-slate-50 text-[9px] text-slate-500">VAT 포함</td></tr>'
+        + '<td class="' + cell + ' bg-slate-50 text-[9px] text-slate-500">' + vatWord + '</td></tr>'
         + '</tbody></table>'
 
         + '<table class="mt-2 w-full border-collapse text-[11px]"><colgroup>'
         + '<col style="width:22%" /><col style="width:28%" /><col style="width:22%" /><col style="width:28%" /></colgroup><tbody>'
         + '<tr><th class="' + head + ' bg-slate-50">공급가액 (소계)</th><td class="' + cell + ' text-right">' + money(c.total) + '원</td>'
-        + '<th class="' + head + ' bg-slate-50">계약금 (30%)</th><td class="' + cell + ' text-right">' + money(c.deposit) + '원</td></tr>'
+        + (vatEx
+          ? '<th class="' + head + ' bg-slate-50">부가세 (VAT 10%)</th><td class="' + cell + ' text-right">' + money(vatAmt) + '원</td>'
+          : '<th class="' + head + ' bg-slate-50">계약금 (30%)</th><td class="' + cell + ' text-right">' + money(c.deposit) + '원</td>') + '</tr>'
+        + (vatEx
+          ? '<tr><th class="' + head + ' bg-slate-50">계약금 (30% · 공급가액 기준)</th>'
+            + '<td colspan="3" class="' + cell + ' text-right">' + money(c.deposit) + '원</td></tr>'
+          : '')
         + '<tr><th class="border border-slate-400 bg-amber-50 px-1.5 py-1.5 text-left">총 견적 합계</th>'
         + '<td colspan="3" class="border border-slate-400 bg-amber-50 px-2 py-1.5 text-right">'
-        + '<span class="text-[9px] text-slate-600">부가세(VAT) 포함</span>'
-        + '<span class="ml-2 text-[15px] font-bold text-slate-900">' + money(c.total) + '원</span></td></tr>'
+        + '<span class="text-[9px] text-slate-600">' + (vatEx
+          ? '부가세(VAT) 포함 — 공급가액 ' + money(c.total) + '원 + 부가세 ' + money(vatAmt) + '원'
+          : '부가세(VAT) 포함') + '</span>'
+        + '<span class="ml-2 text-[15px] font-bold text-slate-900">' + money(vatTotal) + '원</span></td></tr>'
         + '</tbody></table>'
 
         + menuSheetHTML(q.menuSnapshot, { compact: true })
@@ -3125,6 +3176,107 @@
       });
     }
 
+    // ── 링크(주소)로 견적서 채우기 ─────────────────────────────
+    // 카톡·문자로 보낸 링크를 누르면 상담 내용이 그대로 채워진 견적서가 열린다.
+    // 예) catering.html?customer=이서정&phone=010-8509-1167&eventType=일반행사&date=2027-01-09&time=&guests=60&menu=g50
+    let urlPrefillDone = false;
+    function normIsoDate(v) {
+      const s = String(v || '').trim();
+      let m = /^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})$/.exec(s);
+      if (!m) m = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+      if (!m) return '';
+      return m[1] + '-' + String(Number(m[2])).padStart(2, '0') + '-' + String(Number(m[3])).padStart(2, '0');
+    }
+    function normPhone(v) {
+      const d = String(v || '').replace(/\D/g, '');
+      if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+      if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+      return String(v || '').trim();
+    }
+    function pickParam(p, names) {
+      for (let i = 0; i < names.length; i++) {
+        const v = p.get(names[i]);
+        if (v != null && String(v).trim() !== '') return String(v).trim();
+      }
+      return '';
+    }
+    function applyUrlPrefill() {
+      if (urlPrefillDone) return false;
+      let p = null;
+      try { p = new URLSearchParams(location.search || ''); } catch (e) { return false; }
+      if (!p) return false;
+      const KEYS = ['customer', 'name', 'phone', 'tel', 'eventType', 'type', 'eventName', 'title',
+        'date', 'time', 'guests', 'people', 'menu', 'menuId', 'venue', 'place', 'memo', 'drink',
+        'travel', 'setup', 'other', 'otherLabel'];
+      if (!KEYS.some((k) => p.has(k))) return false;
+      urlPrefillDone = true;
+
+      const customer = pickParam(p, ['customer', 'name']);
+      const phone = pickParam(p, ['phone', 'tel']);
+      const type = pickParam(p, ['eventType', 'type']);
+      const eventName = pickParam(p, ['eventName', 'title']);
+      const date = normIsoDate(pickParam(p, ['date', 'day']));
+      const venue = pickParam(p, ['venue', 'place']);
+      const memo = pickParam(p, ['memo', 'note', 'siteMemo']);
+      const menuKey = pickParam(p, ['menu', 'menuId']);
+
+      if (customer && $('qCustomer')) $('qCustomer').value = customer;
+      if (phone && $('qPhone')) $('qPhone').value = normPhone(phone);
+      if (eventName && $('qEventName')) $('qEventName').value = eventName;
+      if (venue && $('qPlace')) $('qPlace').value = venue;
+      if (memo && $('qSiteMemo')) $('qSiteMemo').value = memo;
+      if (date && $('qDate')) $('qDate').value = date;
+      // 시간은 넘어온 값 그대로 — time= 이 빠지거나 비어 오면 기본 18:00 을 지운다.
+      if ($('qTime')) $('qTime').value = p.has('time') ? String(p.get('time') || '').trim() : '';
+
+      if (type && $('qEventType')) {
+        const sel = $('qEventType');
+        const preset = Array.prototype.some.call(sel.options, (o) => o.value === type);
+        if (preset) {
+          sel.value = type;
+          $('qEventTypeCustom').value = '';
+          $('qEventTypeCustom').classList.add('hidden');
+        } else {
+          sel.value = CUSTOM_TYPE;
+          $('qEventTypeCustom').value = type;
+          $('qEventTypeCustom').classList.remove('hidden');
+        }
+      }
+
+      const guests = String(pickParam(p, ['guests', 'people']) || '').replace(/[^\d]/g, '');
+      if (guests) setGuests(Number(guests));
+
+      // 행사 성격에 맞는 메뉴 묶음을 먼저 맞춘 뒤, 링크에 적힌 메뉴를 고른다.
+      applyEventTypeMenuFilter();
+      if (menuKey) {
+        const m = findMenu(menuKey)
+          || menus.find((x) => String(x.name || '').indexOf(menuKey) >= 0);
+        if (m) {
+          selectedMenuId = m.id;
+          pinnedMenuId = menuGroupOfCat(catOfMenu(m)) === eventMenuGroup() ? null : m.id;
+          renderMenuGrid();
+          const r = document.querySelector('input[name="qMenu"][value="' + m.id + '"]');
+          if (r) r.checked = true;
+          renderMenuDetail();
+        }
+      }
+
+      const drink = String(pickParam(p, ['drink']) || '').replace(/[^\d]/g, '');
+      if (drink) {
+        const r = document.querySelector('input[name="qDrink"][value="' + drink + '"]');
+        if (r) r.checked = true;
+      }
+      [['travel', 'qTravel'], ['setup', 'qSetup'], ['other', 'qOtherFee']].forEach((pair) => {
+        const v = String(pickParam(p, [pair[0]]) || '').replace(/[^\d]/g, '');
+        if (v && $(pair[1])) $(pair[1]).value = v;
+      });
+      const otherLabel = pickParam(p, ['otherLabel', 'otherName']);
+      if (otherLabel && $('qOtherLabel')) $('qOtherLabel').value = otherLabel;
+
+      recalcQuote();
+      return true;
+    }
+
     // ── 시작 ──────────────────────────────────────────────
     function init() {
       loadAll();
@@ -3145,6 +3297,7 @@
       newContract();
       switchTab('quote');
       startLock();
+      applyUrlPrefill();   // 링크(?customer=…)로 열렸으면 상담 내용을 그대로 채운다
     }
 
     // PDF 저장·공유용 다시 그리기 훅 (이 스크립트는 클로저 안이라 밖에서 함수를 못 본다)
