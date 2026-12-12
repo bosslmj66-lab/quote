@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>하늘정원더파티 출장 케이터링 — 견적·계약·영수증</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="inquiry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -3303,6 +3304,55 @@
 
       recalcQuote();
       return true;
+    }
+
+    // ── 📩 온라인 상담 문의 (홍보 페이지 → 구글 폼 응답 → 상단 배너) ──
+    // 「1. 10초 견적서」 칸에 손님이 신청한 내용을 그대로 채운다
+    function cateringFillFromInquiry(rec) {
+      if ($('qCustomer')) $('qCustomer').value = rec.name || '';
+      if ($('qPhone')) $('qPhone').value = rec.phone || '';
+      if (rec.date && $('qDate')) $('qDate').value = rec.date;
+      if ($('qTime')) $('qTime').value = '';
+      const ev = String(rec.eventName || '').trim();
+      if (ev && $('qEventName') && !/^\d{4}-\d{2}-\d{2}$/.test(ev)) $('qEventName').value = ev;
+      if (rec.guests) setGuests(Number(rec.guests) || 0);
+
+      // 메뉴: 금액이 같은 메뉴를 먼저 찾고, 없으면 이름으로 찾는다
+      const price = Number(rec.menuPrice) || 0;
+      let m = price ? menus.find((x) => Number(x.price) === price) : null;
+      if (!m && rec.menu) {
+        m = menus.find((x) => String(x.name || '').indexOf(rec.menu) >= 0)
+          || menus.find((x) => String(rec.menu).indexOf(String(x.name || '').split(' ')[0]) >= 0);
+      }
+      if (m) {
+        selectedMenuId = m.id;
+        pinnedMenuId = menuGroupOfCat(catOfMenu(m)) === eventMenuGroup() ? null : m.id;
+        renderMenuGrid();
+        const r = document.querySelector('input[name="qMenu"][value="' + m.id + '"]');
+        if (r) r.checked = true;
+        renderMenuDetail();
+      }
+      recalcQuote();
+      switchTab('quote');
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+      try { toast((rec.name || '고객') + '님 상담 문의를 출장 견적서에 채웠습니다. 메뉴와 인원을 확인해 주세요.'); } catch (e) {}
+      return true;
+    }
+
+    if (window.__HaneulInquiry) {
+      window.__HaneulInquiry.init({
+        ready: function () { return !!ACCESS_PIN; },
+        list: function () {
+          return fetch(apiUrl({ action: 'inquiries' }), { redirect: 'follow', cache: 'no-store' })
+            .then(function (r) { return r.json(); });
+        },
+        mark: function (ids, read) { return sheetPost('inquiryRead', { ids: ids, read: read }); },
+        fill: cateringFillFromInquiry,
+        myType: 'catering',
+        crossUrl: function (rec) { return 'index.html?inq=' + encodeURIComponent(rec.id); },
+        crossLabel: '홀 예약실에서 채우기',
+        toast: function (m) { try { toast(m); } catch (e) {} }
+      });
     }
 
     // ── 시작 ──────────────────────────────────────────────

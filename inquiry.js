@@ -1,0 +1,318 @@
+/* 📩 온라인 상담 문의 알림 — 홀 예약실(index.html) · 출장 케이터링(catering.html) 공용
+ *
+ * 손님이 홍보 페이지(promo.html)에서 「이 견적으로 빠른 상담 신청」을 하면 구글 폼에 응답이 남고,
+ * 그 응답이 예약장부 시트의 「설문지 응답 시트1」 탭으로 들어온다.
+ * 이 스크립트는 Apps Script 웹앱의 ?action=inquiries 로 그 목록을 받아
+ * 두 페이지 상단에 「📩 새 온라인 상담 문의 N건」 배너를 띄우고,
+ * 배너를 누르면 목록에서 한 번에 견적서 칸으로 채워 준다.
+ *
+ * 각 페이지는 자기 사정(토큰·API 주소·채우는 방법)을 아래 모양으로 넘겨 준다.
+ *   window.__HaneulInquiry.init({
+ *     ready:  function () { return !!ACCESS_PIN; },       // 잠금이 풀렸는지
+ *     list:   function () { return fetch(apiUrl({action:'inquiries'})).then(r => r.json()); },
+ *     mark:   function (ids, read) { return sheetPost('inquiryRead', { ids: ids, read: read }); },
+ *     fill:   function (rec) { ... },                      // 이 페이지 견적서에 채우기
+ *     myType: 'hall' | 'catering',                         // 이 페이지가 맡는 문의 종류
+ *     crossUrl: function (rec) { return 'catering.html?inq=' + rec.id; },  // 반대쪽 페이지로
+ *     crossLabel: '출장 견적서로 열기'
+ *   });
+ */
+(function () {
+  'use strict';
+
+  var api = null;
+  var list = [];
+  var showTests = false;
+  var busy = false;
+  var loadedOnce = false;
+  var lastIds = null;
+  var urlApplied = false;
+  var timer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function won(n) { n = Number(n) || 0; return n ? n.toLocaleString('ko-KR') + '원' : ''; }
+  function nums(n) { n = Number(n) || 0; return n ? n.toLocaleString('ko-KR') + '명' : ''; }
+
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function whenLabel(at) {
+    var s = String(at || '');
+    if (!s) return '';
+    var today = todayISO();
+    var d = s.slice(0, 10);
+    var hm = s.slice(11, 16);
+    if (d === today) return '오늘 ' + hm;
+    return d.slice(5).replace('-', '/') + ' ' + hm;
+  }
+  function isTest(q) { return !!q.test; }
+  function isNew(q) { return !q.test && !q.read; }
+  function unreadCount() { return list.filter(isNew).length; }
+  function testUnreadCount() { return list.filter(function (q) { return isTest(q) && !q.read; }).length; }
+
+  // ── 배너 ────────────────────────────────────────────────
+  function renderBanner() {
+    var el = $('inqBanner');
+    if (!el) return;
+    var n = unreadCount();
+    var tn = testUnreadCount();
+    if (!n) {
+      el.className = 'no-print hidden w-full';
+      el.innerHTML = '';
+      return;
+    }
+    el.className = 'no-print w-full';
+    el.innerHTML =
+      '<button type="button" data-inq-open class="mb-1 flex w-full items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-left text-xs font-bold text-amber-900 hover:bg-amber-100">' +
+      '<span class="text-base leading-none">📩</span>' +
+      '<span class="min-w-0 truncate">새 온라인 상담 문의 ' + n + '건</span>' +
+      '<span class="ml-auto shrink-0 rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-white">눌러서 확인</span>' +
+      '</button>' +
+      (tn ? '<button type="button" data-inq-open class="mb-1 ml-1 text-[10px] font-semibold text-slate-400 underline">테스트 응답 ' + tn + '건</button>' : '');
+  }
+
+  // ── 목록 창 ─────────────────────────────────────────────
+  function buildModal() {
+    if ($('inqModal')) return;
+    var m = document.createElement('div');
+    m.id = 'inqModal';
+    m.className = 'no-print fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/50 p-3';
+    m.innerHTML =
+      '<div class="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">' +
+        '<div class="flex items-start gap-2 border-b border-slate-100 px-4 py-3">' +
+          '<div class="min-w-0">' +
+            '<h3 class="text-base font-bold text-slate-900">📩 온라인 상담 문의</h3>' +
+            '<p class="mt-0.5 text-[11px] leading-relaxed text-slate-500">홍보 페이지에서 들어온 신청입니다. 「견적서에 채우기」를 누르면 상담 내용이 그대로 들어갑니다.</p>' +
+          '</div>' +
+          '<button type="button" data-inq-close class="ml-auto shrink-0 rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-100">✕</button>' +
+        '</div>' +
+        '<div id="inqListBody" class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3"></div>' +
+        '<div class="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-2">' +
+          '<button type="button" data-inq-tests class="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-slate-100">테스트 응답 보기</button>' +
+          '<button type="button" data-inq-close class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">닫기</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      if (e.target === m || (e.target.closest && e.target.closest('[data-inq-close]'))) close();
+    });
+    var tests = m.querySelector('[data-inq-tests]');
+    if (tests) tests.addEventListener('click', function () {
+      showTests = !showTests;
+      tests.textContent = showTests ? '테스트 응답 숨기기' : '테스트 응답 보기';
+      tests.className = 'rounded-lg px-2 py-1 text-[11px] font-semibold ' + (showTests ? 'text-amber-700' : 'text-slate-400') + ' hover:bg-slate-100';
+      renderList();
+    });
+    m.addEventListener('click', onListClick);
+  }
+
+  function open() {
+    buildModal();
+    showTests = false;
+    var t = $('inqModal') && $('inqModal').querySelector('[data-inq-tests]');
+    if (t) { t.textContent = '테스트 응답 보기'; t.className = 'rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-slate-100'; }
+    renderList();
+    var m = $('inqModal');
+    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    document.body.style.overflow = 'hidden';
+    refresh();
+  }
+  function close() {
+    var m = $('inqModal');
+    if (!m) return;
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  function card(q) {
+    var mine = api && api.myType === q.type;
+    var kindLabel = q.type === 'catering' ? '출장 케이터링' : '홀(연회장) 행사';
+    var badge = mine
+      ? 'bg-rose-50 text-rose-700'
+      : 'bg-slate-100 text-slate-600';
+    var bits = [];
+    if (q.date) bits.push(esc(q.date));
+    if (q.guests) bits.push(nums(q.guests));
+    if (q.hall) bits.push(esc(q.hall) + '홀');
+    if (q.menu) bits.push(esc(q.menu));
+    if (q.amount) bits.push('<b class="text-slate-900">' + won(q.amount) + '</b>');
+    var msg = String(q.msg || '').trim();
+    var extra = String(q.rows && q.rows.length ? '' : '');
+    return '' +
+      '<div class="rounded-xl border ' + (q.read ? 'border-slate-200 bg-slate-50/60' : 'border-amber-200 bg-white') + ' p-3" data-id="' + esc(q.id) + '">' +
+        '<div class="flex flex-wrap items-center gap-1.5">' +
+          '<span class="rounded-full px-2 py-0.5 text-[10px] font-bold ' + badge + '">' + kindLabel + '</span>' +
+          '<b class="text-sm text-slate-900">' + esc(q.name || '이름 없음') + '</b>' +
+          '<span class="text-[11px] text-slate-500">' + esc(whenLabel(q.at)) + '</span>' +
+          (q.test ? '<span class="rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">테스트</span>' : '') +
+          (q.read ? '<span class="ml-auto text-[10px] font-semibold text-slate-400">확인함</span>'
+                  : '<span class="ml-auto rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">NEW</span>') +
+        '</div>' +
+        '<a href="tel:' + esc(String(q.phone || '').replace(/[^\d+]/g, '')) + '" class="mt-1 inline-block text-xs font-semibold text-emerald-700 underline">' + esc(q.phone || '연락처 없음') + '</a>' +
+        (bits.length ? '<p class="mt-1 text-[11px] leading-relaxed text-slate-600">' + bits.join(' · ') + '</p>' : '') +
+        (msg ? '<p class="mt-1 whitespace-pre-wrap rounded-lg bg-slate-50 px-2 py-1 text-[11px] leading-relaxed text-slate-700">' + esc(msg) + '</p>' : '') +
+        '<div class="mt-2 flex flex-wrap gap-1.5">' +
+          (mine
+            ? '<button type="button" data-fill class="rounded-lg bg-amber-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700">1. 견적서에 채우기</button>'
+            : '<button type="button" data-cross class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800">' + esc((api && api.crossLabel) || '다른 페이지에서 채우기') + '</button>') +
+          (mine ? '' : '<button type="button" data-fill class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700">그래도 여기서 채우기</button>') +
+          '<button type="button" data-read class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">' + (q.read ? '확인 취소' : '확인 완료(숨김)') + '</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderList() {
+    var body = $('inqListBody');
+    if (!body) return;
+    var items = list.filter(function (q) { return showTests || !isTest(q); });
+    items.sort(function (a, b) {
+      if (!!a.read !== !!b.read) return a.read ? 1 : -1;
+      return String(b.at).localeCompare(String(a.at));
+    });
+    if (!items.length) {
+      body.innerHTML = '<p class="py-10 text-center text-xs text-slate-400">새 상담 문의가 없습니다.<br>손님이 홍보 페이지에서 상담을 신청하면 여기에 바로 뜹니다.</p>';
+      return;
+    }
+    body.innerHTML = items.map(card).join('');
+  }
+
+  function findRec(id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function onListClick(e) {
+    var btn = e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    var wrap = btn.closest('[data-id]');
+    var rec = wrap ? findRec(wrap.getAttribute('data-id')) : null;
+    if (!rec) return;
+    if (btn.hasAttribute('data-fill')) { e.preventDefault(); fill(rec); return; }
+    if (btn.hasAttribute('data-cross')) {
+      e.preventDefault();
+      if (api && api.crossUrl) window.location.href = api.crossUrl(rec);
+      return;
+    }
+    if (btn.hasAttribute('data-read')) { e.preventDefault(); mark(rec, !rec.read); }
+  }
+
+  function fill(rec) {
+    if (!api || !api.fill) return;
+    try {
+      var ok = api.fill(rec);
+      if (ok === false) return;
+      close();
+      if (api.afterFill) api.afterFill(rec);
+    } catch (err) {
+      if (api.toast) api.toast('견적서를 채우지 못했습니다: ' + err.message);
+    }
+  }
+
+  function mark(rec, read) {
+    if (!api || !api.mark || busy) return;
+    busy = true;
+    Promise.resolve(api.mark([rec.id], read)).then(function (d) {
+      busy = false;
+      if (d && d.ok && Array.isArray(d.inquiries)) {
+        list = d.inquiries;
+      } else {
+        for (var i = 0; i < list.length; i++) if (list[i].id === rec.id) list[i].read = read;
+      }
+      renderBanner();
+      renderList();
+    }, function () {
+      busy = false;
+      if (api.toast) api.toast('확인 표시를 저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    });
+  }
+
+  // ── 불러오기 ─────────────────────────────────────────────
+  function refresh() {
+    if (!api || !api.ready || !api.ready()) return Promise.resolve();
+    return Promise.resolve(api.list()).then(function (d) {
+      if (!d || !d.ok || !Array.isArray(d.inquiries)) return;
+      var fresh = d.inquiries;
+      if (loadedOnce && lastIds) {
+        var known = {};
+        lastIds.forEach(function (id) { known[id] = true; });
+        var added = fresh.filter(function (q) { return !isTest(q) && !q.read && !known[q.id]; });
+        if (added.length && api.toast) api.toast('📩 새 온라인 상담 문의 ' + added.length + '건이 들어왔습니다.');
+      }
+      list = fresh;
+      lastIds = fresh.map(function (q) { return q.id; });
+      loadedOnce = true;
+      renderBanner();
+      if ($('inqModal') && !$('inqModal').classList.contains('hidden')) renderList();
+      applyUrlInquiry();
+    }, function () {});
+  }
+
+  // ?inq=<응답ID> 로 넘어왔으면 그 문의를 바로 채운다 (페이지 사이 이동용)
+  function applyUrlInquiry() {
+    if (urlApplied) return;
+    var id = '';
+    try {
+      var p = new URLSearchParams(window.location.search || '');
+      id = p.get('inq') || '';
+    } catch (e) { return; }
+    if (!id) { urlApplied = true; return; }
+    var rec = findRec(id);
+    if (!rec) return;
+    urlApplied = true;
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.delete('inq');
+      window.history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash);
+    } catch (e) {}
+    if (api && api.myType === rec.type) {
+      fill(rec);
+    } else {
+      // 반대쪽 페이지로 온 경우: 이 페이지에서도 채울 수 있게 안내만
+      if (api && api.toast) api.toast('이 문의는 ' + (rec.type === 'catering' ? '출장 케이터링' : '홀 예약실') + ' 페이지에서 채우는 것이 좋습니다. 「그래도 여기서 채우기」를 눌러도 됩니다.');
+      open();
+      var wrap = $('inqListBody') && $('inqListBody').querySelector('[data-id="' + rec.id + '"]');
+      if (wrap && wrap.scrollIntoView) wrap.scrollIntoView({ block: 'center' });
+    }
+  }
+
+  function init(options) {
+    api = options || {};
+    function boot() {
+      buildModal();
+      var headerInner = document.querySelector('header > div');
+      if (headerInner && !$('inqBanner')) {
+        var bar = document.createElement('div');
+        bar.id = 'inqBanner';
+        bar.className = 'no-print hidden w-full';
+        headerInner.insertBefore(bar, headerInner.firstChild);
+        bar.addEventListener('click', function (e) {
+          if (e.target.closest && e.target.closest('[data-inq-open]')) open();
+        });
+      }
+      // 잠금이 풀린 뒤에 읽는다 (토큰이 없으면 서버가 거절한다)
+      var waited = 0;
+      var wait = setInterval(function () {
+        waited += 1000;
+        if (api.ready && api.ready()) {
+          clearInterval(wait);
+          refresh();
+          if (!timer) timer = setInterval(function () { if (!document.hidden) refresh(); }, 60000);
+        } else if (waited > 120000) {
+          clearInterval(wait);
+        }
+      }, 1000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+
+  window.__HaneulInquiry = { init: init, refresh: refresh, open: open, count: unreadCount };
+})();
