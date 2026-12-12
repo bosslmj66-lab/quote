@@ -247,6 +247,7 @@
               <span class="mb-1 block text-xs font-semibold text-slate-600">행사 성격</span>
               <select id="qEventType" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-rose-400 focus:outline-none">
                 <option value="결혼식 피로연">결혼식 피로연</option>
+                <option value="리셉션·다과">리셉션·다과</option>
                 <option value="기업 송년회">기업 송년회</option>
                 <option value="창립기념일">창립기념일</option>
                 <option value="동호회 행사">동호회 행사</option>
@@ -1355,20 +1356,54 @@
 
     // ── 행사 성격 → 메뉴 분류 자동 연동 ────────────────────
     // 「결혼식 피로연」이면 웨딩 뷔페 3종(A·B·C코스)만,
-    // 다른 성격이면 웨딩 뷔페를 빼고 다과 3종 + 일반 5종(직접 추가한 일반 메뉴 포함)만 고를 수 있다.
+    // 「리셉션·다과」이면 다과 3종만,
+    // 그 밖의 성격(직접 입력 포함)이면 일반 행사 뷔페 5종과 직접 추가한 일반 메뉴만 고를 수 있다.
     // (메뉴판 관리 탭은 예전처럼 전체 11종을 그대로 관리한다)
     const WEDDING_EVENT_TYPE = '결혼식 피로연';
+    const RECEPTION_EVENT_TYPE = '리셉션·다과';
     const WEDDING_MENU_CAT = '웨딩 뷔페';
+    const RECEPTION_MENU_CAT = '다과 · 리셉션';
     const WEDDING_MENU_DEFAULT = 'w50a';
+    const RECEPTION_MENU_DEFAULT = 'd30';
     const GENERAL_MENU_DEFAULT = 'g50';
 
     function catOfMenu(m) { return m ? (m.cat || '기타') : ''; }
-    function isWeddingEventType() { return getEventType() === WEDDING_EVENT_TYPE; }
+
+    // 분류 이름 → 메뉴 묶음(웨딩 / 다과 / 일반). 「웨딩 뷔페」·「다과 · 리셉션」 밖의 분류는 모두 일반 행사로 본다.
+    function menuGroupOfCat(cat) {
+      const c = String(cat || '');
+      if (c === WEDDING_MENU_CAT || c.indexOf('웨딩') >= 0) return 'wedding';
+      if (c === RECEPTION_MENU_CAT || c.indexOf('다과') >= 0 || c.indexOf('리셉션') >= 0) return 'reception';
+      return 'general';
+    }
+
+    // 지금 행사 성격이 쓰는 메뉴 묶음. 두 이름(결혼식 피로연 / 리셉션·다과)과 정확히 같을 때만 그 묶음,
+    // 직접 입력한 다른 성격은 모두 일반 행사로 본다.
+    function eventMenuGroup() {
+      const t = String(getEventType() || '').trim();
+      if (t === WEDDING_EVENT_TYPE) return 'wedding';
+      if (t === RECEPTION_EVENT_TYPE) return 'reception';
+      return 'general';
+    }
+
+    // 불러온 견적서·장부·메뉴판 「구성 보기」로 고른 메뉴가 지금 성격의 묶음 밖일 때만 목록에 얹어 둔다.
+    let pinnedMenuId = null;
 
     // 견적서 「3) 메뉴 선택」에 보이는 메뉴만 추린다.
     function visibleMenus() {
-      const wedding = isWeddingEventType();
-      return menus.filter((m) => (catOfMenu(m) === WEDDING_MENU_CAT) === wedding);
+      const g = eventMenuGroup();
+      const base = menus.filter((m) => menuGroupOfCat(catOfMenu(m)) === g);
+      if (pinnedMenuId && !base.some((m) => m.id === pinnedMenuId)) {
+        const p = findMenu(pinnedMenuId);
+        if (p) return base.concat([p]);
+      }
+      return base;
+    }
+
+    // 저장된 견적서·장부의 메뉴는 그대로 두고, 지금 성격의 목록 밖이면 그 메뉴만 목록에 얹는다.
+    function pinMenuIfHidden() {
+      const cur = findMenu(selectedMenuId);
+      pinnedMenuId = (cur && menuGroupOfCat(catOfMenu(cur)) !== eventMenuGroup()) ? cur.id : null;
     }
 
     // 불러온 견적서·장부의 메뉴가 분류 필터에 가려지지 않게 분류만 맞춘다(메뉴는 바꾸지 않는다).
@@ -1386,22 +1421,31 @@
     function applyEventTypeMenuFilter() {
       const sel = $('qMenuFilter');
       if (!sel) return;
-      const wedding = isWeddingEventType();
+      const g = eventMenuGroup();
       const cur = findMenu(selectedMenuId);
-      if (wedding) {
-        if (!cur || catOfMenu(cur) !== WEDDING_MENU_CAT) {
+      pinnedMenuId = null;   // 성격을 바꾸면 그 성격의 메뉴만 보여 준다
+      if (g === 'wedding') {
+        if (!cur || menuGroupOfCat(catOfMenu(cur)) !== 'wedding') {
           const w = findMenu(WEDDING_MENU_DEFAULT)
-            || menus.find((m) => catOfMenu(m) === WEDDING_MENU_CAT);
+            || menus.find((m) => menuGroupOfCat(catOfMenu(m)) === 'wedding');
           if (w) selectedMenuId = w.id;
         }
-      } else if (cur && catOfMenu(cur) === WEDDING_MENU_CAT) {
-        // 웨딩 메뉴가 선택된 채 다른 성격으로 바뀌면 일반 메뉴(g50)로 전환한다.
-        const g = findMenu(GENERAL_MENU_DEFAULT)
-          || menus.find((m) => catOfMenu(m) !== WEDDING_MENU_CAT);
-        if (g) selectedMenuId = g.id;
+      } else if (g === 'reception') {
+        if (!cur || menuGroupOfCat(catOfMenu(cur)) !== 'reception') {
+          const d = findMenu(RECEPTION_MENU_DEFAULT)
+            || menus.find((m) => menuGroupOfCat(catOfMenu(m)) === 'reception');
+          if (d) selectedMenuId = d.id;
+        }
+      } else if (!cur || menuGroupOfCat(catOfMenu(cur)) !== 'general') {
+        // 웨딩·다과 메뉴가 선택된 채 다른 성격으로 바뀌면 일반 뷔페(g50)로 전환한다.
+        const gm = findMenu(GENERAL_MENU_DEFAULT)
+          || menus.find((m) => menuGroupOfCat(catOfMenu(m)) === 'general');
+        if (gm) selectedMenuId = gm.id;
       }
       renderMenuFilter();   // 이 성격에서 고를 수 있는 분류로 드롭다운을 먼저 다시 채운다
-      sel.value = wedding ? WEDDING_MENU_CAT : '';
+      const want = g === 'general' ? '' : catOfMenu(findMenu(selectedMenuId));
+      const has = !!want && Array.prototype.some.call(sel.options, (o) => o.value === want);
+      sel.value = has ? want : '';
       renderMenuGrid(); renderMenuDetail(); recalcQuote();
     }
 
@@ -1614,6 +1658,7 @@
         $('qOtherLabel').value = c.otherLabel || '';
         $('qOtherFee').value = c.other || '';
       }
+      pinMenuIfHidden();
       alignMenuFilterToSelectedMenu();
       renderMenuGrid(); renderMenuDetail(); recalcQuote();
       const notes = [];
@@ -1675,6 +1720,7 @@
       $('qOtherLabel').value = q.otherLabel || '';
       $('qOtherFee').value = q.other || '';
       editingQuoteId = q.id;
+      pinMenuIfHidden();
       alignMenuFilterToSelectedMenu();
       renderMenuGrid(); renderMenuDetail(); recalcQuote();
     }
@@ -2806,7 +2852,7 @@
       $('qEventType').addEventListener('change', () => {
         $('qEventTypeCustom').classList.toggle('hidden', val('qEventType') !== CUSTOM_TYPE);
         if (val('qEventType') === CUSTOM_TYPE) $('qEventTypeCustom').focus();
-        // 결혼식 피로연 ↔ 다른 성격에 따라 메뉴 분류(웨딩 3종 / 전체 11종)를 맞춘다.
+        // 행사 성격에 따라 메뉴를 웨딩 3종 / 다과 3종 / 일반 뷔페 5종으로 맞춘다.
         applyEventTypeMenuFilter();
       });
       $('qEventTypeCustom').addEventListener('change', applyEventTypeMenuFilter);
@@ -2830,6 +2876,7 @@
         const r = e.target.closest('input[name="qMenu"]');
         if (!r) return;
         selectedMenuId = r.value;
+        pinnedMenuId = null;   // 목록에서 직접 고르면 얹어 둔 메뉴는 뺀다
         renderMenuGrid(); renderMenuDetail(); recalcQuote();
       });
       $('qMenuGrid').addEventListener('click', (e) => {
@@ -3005,6 +3052,7 @@
         if (vw) {
           selectedMenuId = vw.dataset.menuView;
           switchTab('quote');
+          pinMenuIfHidden();
           alignMenuFilterToSelectedMenu();
           renderMenuGrid(); renderMenuDetail(); recalcQuote();
           const det = $('qMenuDetail');
