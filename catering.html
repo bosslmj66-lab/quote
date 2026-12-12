@@ -3313,23 +3313,56 @@
       if ($('qPhone')) $('qPhone').value = rec.phone || '';
       if (rec.date && $('qDate')) $('qDate').value = rec.date;
       if ($('qTime')) $('qTime').value = '';
-      const ev = String(rec.eventName || '').trim();
-      if (ev && $('qEventName') && !/^\d{4}-\d{2}-\d{2}$/.test(ev)) $('qEventName').value = ev;
       if (rec.guests) setGuests(Number(rec.guests) || 0);
 
-      // 메뉴: 금액이 같은 메뉴를 먼저 찾고, 없으면 이름으로 찾는다
+      // 메뉴: 이름이 같은 메뉴를 먼저 찾고, 없으면 금액이 같은 메뉴로 찾는다
       const price = Number(rec.menuPrice) || 0;
-      let m = price ? menus.find((x) => Number(x.price) === price) : null;
-      if (!m && rec.menu) {
-        m = menus.find((x) => String(x.name || '').indexOf(rec.menu) >= 0)
-          || menus.find((x) => String(rec.menu).indexOf(String(x.name || '').split(' ')[0]) >= 0);
+      let m = null;
+      if (rec.menu) {
+        const want = String(rec.menu).trim();
+        const flat = (x) => String(x.name || '').replace(/\s*\(.*\)\s*$/, '').trim();
+        m = menus.find((x) => String(x.name || '').indexOf(want) >= 0)
+          || menus.find((x) => flat(x) === want);
       }
+      if (!m && price) m = menus.find((x) => Number(x.price) === price);
+
+      // 행사 성격: 문의에 행사 이름이 있으면 그대로, 없으면 메뉴 묶음(웨딩·다과·일반)에 맞춰 둔다
+      const ev = String(rec.eventName || '').trim();
+      const sel = $('qEventType');
+      const custom = $('qEventTypeCustom');
+      const group = m ? menuGroupOfCat(catOfMenu(m)) : 'general';
+      const pickType = (value) => {
+        if (!sel) return;
+        const preset = Array.prototype.some.call(sel.options, (o) => o.value === value);
+        if (preset) {
+          sel.value = value;
+          if (custom) { custom.value = ''; custom.classList.add('hidden'); }
+        } else if (custom) {
+          sel.value = CUSTOM_TYPE;
+          custom.value = value;
+          custom.classList.remove('hidden');
+        }
+      };
+      if (ev && !/^\d{4}-\d{2}-\d{2}$/.test(ev)) {
+        if ($('qEventName')) $('qEventName').value = ev;
+        pickType(ev);
+      } else if (group === 'wedding') {
+        pickType(WEDDING_EVENT_TYPE);
+      } else if (group === 'reception') {
+        pickType(RECEPTION_EVENT_TYPE);
+      } else {
+        pickType('일반행사');
+      }
+
+      applyEventTypeMenuFilter();
+
       if (m) {
         selectedMenuId = m.id;
         pinnedMenuId = menuGroupOfCat(catOfMenu(m)) === eventMenuGroup() ? null : m.id;
         renderMenuGrid();
         const r = document.querySelector('input[name="qMenu"][value="' + m.id + '"]');
         if (r) r.checked = true;
+        if (typeof alignMenuFilterToSelectedMenu === 'function') alignMenuFilterToSelectedMenu();
         renderMenuDetail();
       }
       recalcQuote();
