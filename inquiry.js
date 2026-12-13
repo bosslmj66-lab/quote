@@ -6,6 +6,8 @@
  * 두 페이지 상단에 「📩 새 온라인 상담 문의 N건」 배너를 띄우고,
  * 배너를 누르면 목록에서 한 번에 견적서 칸으로 채워 준다.
  *
+ * 확인한 문의는 바로 목록에서 숨기고 배너 건수에서 빼며, 필요하면 하단 「확인한 문의 N건 보기」로 다시 편다.
+ *
  * 각 페이지는 자기 사정(토큰·API 주소·채우는 방법)을 아래 모양으로 넘겨 준다.
  *   window.__HaneulInquiry.init({
  *     ready:  function () { return !!ACCESS_PIN; },       // 잠금이 풀렸는지
@@ -23,11 +25,17 @@
   var api = null;
   var list = [];
   var showTests = false;
-  var busy = false;
+  var showRead = false;        // 「확인한 문의 N건 보기」를 펼쳤는지
   var loadedOnce = false;
   var lastIds = null;
   var urlApplied = false;
   var timer = null;
+  var pendingRead = {};        // id → 저장 요청 중인 read 상태 (서버 응답 전에도 화면이 되돌아가지 않게)
+
+  var BTN_TESTS_ON = 'rounded-lg px-2 py-1 text-[11px] font-semibold text-amber-700 hover:bg-slate-100';
+  var BTN_TESTS_OFF = 'rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-slate-100';
+  var BTN_READS_ON = 'rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100';
+  var BTN_READS_OFF = 'rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-slate-100';
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -55,6 +63,15 @@
   function isNew(q) { return !q.test && !q.read; }
   function unreadCount() { return list.filter(isNew).length; }
   function testUnreadCount() { return list.filter(function (q) { return isTest(q) && !q.read; }).length; }
+  function readCount() { return list.filter(function (q) { return !isTest(q) && !!q.read; }).length; }
+
+  // 서버 목록을 받아도 아직 응답이 오지 않은 내 표시를 덮어쓰지 않는다
+  function applyPending() {
+    for (var i = 0; i < list.length; i++) {
+      var q = list[i];
+      if (Object.prototype.hasOwnProperty.call(pendingRead, q.id)) q.read = pendingRead[q.id];
+    }
+  }
 
   // ── 배너 ────────────────────────────────────────────────
   function renderBanner() {
@@ -63,8 +80,16 @@
     var n = unreadCount();
     var tn = testUnreadCount();
     if (!n) {
-      el.className = 'no-print hidden w-full';
-      el.innerHTML = '';
+      var rn = readCount();
+      if (!rn) {
+        el.className = 'no-print hidden w-full';
+        el.innerHTML = '';
+        return;
+      }
+      // 새 문의는 없고 확인한 문의만 남았을 때 — 눈에 띄지 않는 작은 글씨로 지난 문의를 다시 볼 길만 남긴다
+      el.className = 'no-print w-full';
+      el.innerHTML =
+        '<button type="button" data-inq-open data-inq-readonly class="mb-1 text-[10px] font-semibold text-slate-400 underline hover:text-slate-600">📩 확인한 상담 문의 ' + rn + '건 보기</button>';
       return;
     }
     el.className = 'no-print w-full';
@@ -88,14 +113,17 @@
         '<div class="flex items-start gap-2 border-b border-slate-100 px-4 py-3">' +
           '<div class="min-w-0">' +
             '<h3 class="text-base font-bold text-slate-900">📩 온라인 상담 문의</h3>' +
-            '<p class="mt-0.5 text-[11px] leading-relaxed text-slate-500">홍보 페이지에서 들어온 신청입니다. 「견적서에 채우기」를 누르면 상담 내용이 그대로 들어갑니다.</p>' +
+            '<p class="mt-0.5 text-[11px] leading-relaxed text-slate-500">홍보 페이지에서 들어온 신청입니다. 「견적서에 채우기」를 누르면 상담 내용이 그대로 들어가고, 확인한 문의는 목록에서 사라집니다.</p>' +
           '</div>' +
           '<button type="button" data-inq-close class="ml-auto shrink-0 rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-100">✕</button>' +
         '</div>' +
         '<div id="inqListBody" class="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-3"></div>' +
         '<div class="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-2">' +
-          '<button type="button" data-inq-tests class="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-slate-100">테스트 응답 보기</button>' +
-          '<button type="button" data-inq-close class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">닫기</button>' +
+          '<div class="flex min-w-0 items-center gap-0.5">' +
+            '<button type="button" data-inq-tests class="' + BTN_TESTS_OFF + '">테스트 응답 보기</button>' +
+            '<button type="button" data-inq-reads class="hidden ' + BTN_READS_OFF + '">확인한 문의 보기</button>' +
+          '</div>' +
+          '<button type="button" data-inq-close class="shrink-0 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">닫기</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(m);
@@ -105,18 +133,42 @@
     var tests = m.querySelector('[data-inq-tests]');
     if (tests) tests.addEventListener('click', function () {
       showTests = !showTests;
-      tests.textContent = showTests ? '테스트 응답 숨기기' : '테스트 응답 보기';
-      tests.className = 'rounded-lg px-2 py-1 text-[11px] font-semibold ' + (showTests ? 'text-amber-700' : 'text-slate-400') + ' hover:bg-slate-100';
+      renderList();
+    });
+    var reads = m.querySelector('[data-inq-reads]');
+    if (reads) reads.addEventListener('click', function () {
+      showRead = !showRead;
       renderList();
     });
     m.addEventListener('click', onListClick);
   }
 
-  function open() {
+  // 하단 「테스트 응답 보기」·「확인한 문의 N건 보기」 글자와 색을 현재 상태에 맞춘다
+  function updateToggles() {
+    var m = $('inqModal');
+    if (!m) return;
+    var t = m.querySelector('[data-inq-tests]');
+    if (t) {
+      t.textContent = showTests ? '테스트 응답 숨기기' : '테스트 응답 보기';
+      t.className = showTests ? BTN_TESTS_ON : BTN_TESTS_OFF;
+    }
+    var r = m.querySelector('[data-inq-reads]');
+    if (r) {
+      var n = readCount();
+      if (!n && !showRead) {
+        r.classList.add('hidden');
+      } else {
+        r.classList.remove('hidden');
+        r.textContent = showRead ? '확인한 문의 숨기기' : '확인한 문의 ' + n + '건 보기';
+        r.className = (showRead ? BTN_READS_ON : BTN_READS_OFF);
+      }
+    }
+  }
+
+  function open(readFirst) {
     buildModal();
     showTests = false;
-    var t = $('inqModal') && $('inqModal').querySelector('[data-inq-tests]');
-    if (t) { t.textContent = '테스트 응답 보기'; t.className = 'rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-slate-100'; }
+    showRead = !!readFirst;
     renderList();
     var m = $('inqModal');
     if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
@@ -144,7 +196,6 @@
     if (q.menu) bits.push(esc(q.menu));
     if (q.amount) bits.push('<b class="text-slate-900">' + won(q.amount) + '</b>');
     var msg = String(q.msg || '').trim();
-    var extra = String(q.rows && q.rows.length ? '' : '');
     return '' +
       '<div class="rounded-xl border ' + (q.read ? 'border-slate-200 bg-slate-50/60' : 'border-amber-200 bg-white') + ' p-3" data-id="' + esc(q.id) + '">' +
         '<div class="flex flex-wrap items-center gap-1.5">' +
@@ -171,13 +222,22 @@
   function renderList() {
     var body = $('inqListBody');
     if (!body) return;
-    var items = list.filter(function (q) { return showTests || !isTest(q); });
+    updateToggles();
+    // 기본은 확인하지 않은 문의만 — 확인한 문의는 목록에서 바로 사라진다
+    var items = list.filter(function (q) {
+      if (!showTests && isTest(q)) return false;
+      if (!showRead && q.read) return false;
+      return true;
+    });
     items.sort(function (a, b) {
       if (!!a.read !== !!b.read) return a.read ? 1 : -1;
       return String(b.at).localeCompare(String(a.at));
     });
     if (!items.length) {
-      body.innerHTML = '<p class="py-10 text-center text-xs text-slate-400">새 상담 문의가 없습니다.<br>손님이 홍보 페이지에서 상담을 신청하면 여기에 바로 뜹니다.</p>';
+      var n = readCount();
+      body.innerHTML = '<p class="py-10 text-center text-xs leading-relaxed text-slate-400">새 상담 문의가 없습니다.<br>손님이 홍보 페이지에서 상담을 신청하면 여기에 바로 뜹니다.' +
+        (n && !showRead ? '<br><span class="text-slate-500">확인한 문의 ' + n + '건은 아래 「확인한 문의 ' + n + '건 보기」에서 다시 볼 수 있습니다.</span>' : '') +
+        '</p>';
       return;
     }
     body.innerHTML = items.map(card).join('');
@@ -197,6 +257,9 @@
     if (btn.hasAttribute('data-fill')) { e.preventDefault(); fill(rec); return; }
     if (btn.hasAttribute('data-cross')) {
       e.preventDefault();
+      // 반대쪽 페이지로 넘어가면 그쪽 fill(rec)에서 다시 한 번 확인 표시를 보낸다.
+      // 여기서도 미리 보내 두어 이동이 취소되거나 상대 페이지가 잠겨 있어도 확인한 것으로 남게 한다.
+      if (!rec.read) mark(rec, true, true);
       if (api && api.crossUrl) window.location.href = api.crossUrl(rec);
       return;
     }
@@ -209,26 +272,43 @@
       var ok = api.fill(rec);
       if (ok === false) return;
       close();
+      // 견적서로 채웠으면 확인한 문의다 — 배너 건수를 줄이고 목록에서 숨긴다
+      if (!rec.read) mark(rec, true, true);
       if (api.afterFill) api.afterFill(rec);
     } catch (err) {
       if (api.toast) api.toast('견적서를 채우지 못했습니다: ' + err.message);
     }
   }
 
-  function mark(rec, read) {
-    if (!api || !api.mark || busy) return;
-    busy = true;
+  // read 상태를 화면에 먼저 반영하고(낙관적 업데이트) 서버에 저장한다. 실패하면 되돌린다.
+  function mark(rec, read, silent) {
+    if (!api || !api.mark) return;
+    read = !!read;
+    var before = !!rec.read;
+    if (before === read) return;
+    rec.read = read;
+    pendingRead[rec.id] = read;
+    renderBanner();
+    renderList();
+    if (read && !silent && api.toast) api.toast('확인한 문의로 표시해 목록에서 숨겼습니다.');
     Promise.resolve(api.mark([rec.id], read)).then(function (d) {
-      busy = false;
+      delete pendingRead[rec.id];
       if (d && d.ok && Array.isArray(d.inquiries)) {
         list = d.inquiries;
       } else {
-        for (var i = 0; i < list.length; i++) if (list[i].id === rec.id) list[i].read = read;
+        var cur = findRec(rec.id);
+        if (cur) cur.read = read;
       }
+      applyPending();
       renderBanner();
       renderList();
+      if (!read && !silent && api.toast) api.toast('확인을 취소했습니다. 새 문의로 다시 표시됩니다.');
     }, function () {
-      busy = false;
+      delete pendingRead[rec.id];
+      var cur = findRec(rec.id);
+      if (cur) cur.read = before;
+      renderBanner();
+      renderList();
       if (api.toast) api.toast('확인 표시를 저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
     });
   }
@@ -248,6 +328,7 @@
       list = fresh;
       lastIds = fresh.map(function (q) { return q.id; });
       loadedOnce = true;
+      applyPending();
       renderBanner();
       if ($('inqModal') && !$('inqModal').classList.contains('hidden')) renderList();
       applyUrlInquiry();
@@ -293,7 +374,8 @@
         bar.className = 'no-print hidden w-full';
         headerInner.insertBefore(bar, headerInner.firstChild);
         bar.addEventListener('click', function (e) {
-          if (e.target.closest && e.target.closest('[data-inq-open]')) open();
+          var btn = e.target.closest ? e.target.closest('[data-inq-open]') : null;
+          if (btn) open(btn.hasAttribute('data-inq-readonly'));
         });
       }
       // 잠금이 풀린 뒤에 읽는다 (토큰이 없으면 서버가 거절한다)
@@ -314,5 +396,5 @@
     else boot();
   }
 
-  window.__HaneulInquiry = { init: init, refresh: refresh, open: open, count: unreadCount };
+  window.__HaneulInquiry = { init: init, refresh: refresh, open: open, close: close, count: unreadCount, list: function () { return list; } };
 })();
