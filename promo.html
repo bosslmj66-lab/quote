@@ -140,11 +140,24 @@
   .chip{flex:0 0 auto;border:1px solid rgba(255,255,255,.22);background:transparent;color:#d9d3c7;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;transition:.18s}
   .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1d1b16}
   .grid{column-count:2;column-gap:10px}
+  /* 구역 안에서는 사진 비율대로 쌓아 빈틈이 남지 않게 한다(열 수는 JS가 화면 폭에 맞춤) */
+  .gal-sec .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-items:start;column-count:auto}
+  .gal-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .gal-col .ph{margin:0}
   .ph{position:relative;border-radius:12px;overflow:hidden;background:#22262d;border:1px solid rgba(255,255,255,.08);margin:0 0 10px;break-inside:avoid;-webkit-column-break-inside:avoid}
   .ph img{width:100%;height:auto;display:block;transition:transform .5s ease}
   .ph:hover img{transform:scale(1.04)}
   .ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:20px 10px 9px;font-size:11.5px;color:#f4efe4;background:linear-gradient(0deg,rgba(10,11,13,.8),rgba(10,11,13,.05))}
   .ph figcaption b{font-weight:700;letter-spacing:.01em}
+  /* 음식 구역(샐러드·차가운 요리·한식·뜨거운 요리·디저트) 헤더 */
+  .gal-sec{margin:0 0 26px}
+  .gal-sec:last-child{margin-bottom:0}
+  .gal-head{display:flex;align-items:baseline;gap:9px;margin:0 0 12px;padding:0 2px 9px;border-bottom:1px solid rgba(201,168,106,.26)}
+  .gal-head h3{position:relative;margin:0;padding-left:20px;font-family:var(--serif);font-size:16px;font-weight:700;color:#f2e4c7;letter-spacing:.01em;line-height:1.35}
+  .gal-head h3::before{content:"";position:absolute;left:0;top:.62em;width:12px;height:1px;background:linear-gradient(90deg,rgba(201,168,106,.15),var(--gold))}
+  .gal-head span{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#9a8a6a}
+  .gal-head small{margin-left:auto;font-size:11px;color:#807969;letter-spacing:.02em;white-space:nowrap}
+  .gal-head.wide h3{font-size:18px}
   .gallery-more{display:flex;justify-content:center;margin-top:22px}
 
   /* ── halls ── */
@@ -330,6 +343,8 @@
   @media (min-width:640px){
     .points{grid-template-columns:1fr 1fr}
     .grid{column-count:3;column-gap:12px}
+    .gal-sec .grid{gap:12px}
+    .gal-col{gap:12px}
     .ph{margin-bottom:12px}
     .halls{grid-template-columns:1fr 1fr}
     .cta3{grid-template-columns:1fr 1fr}
@@ -572,7 +587,7 @@
         <button class="chip" data-cat="dress" aria-pressed="false">의상실</button>
         <button class="chip" data-cat="wedding" aria-pressed="false">출장 웨딩</button>
       </div>
-      <div class="grid" id="grid"></div>
+      <div class="gal-wrap" id="grid"></div>
     </div>
   </section>
 
@@ -1129,35 +1144,44 @@
     {f:'wedding-deco',  cat:'wedding', cap:'출장 웨딩 · 생화·캔들 포토테이블 데코', w:1000, h:749},
     {f:'wedding-bridal',cat:'wedding', cap:'출장 웨딩 · 신부대기실 플라워 아치', w:1000, h:749},
     {f:'wedding-aisle', cat:'wedding', cap:'출장 웨딩 · 교회 버진로드 생화 꽃길', w:1000, h:749},
-    {f:'food-caprese',  cat:'food',  cap:'카프레제 샐러드', w:900, h:674},
-    {f:'food-salad-fruit', cat:'food', cap:'과일 샐러드', w:760, h:1015},
-    {f:'food-salad-seafood', cat:'food', cap:'해산물 샐러드', w:760, h:1015},
-    {f:'food-salad-salmon', cat:'food', cap:'연어 샐러드', w:760, h:1015},
-    {f:'food-fruit-platter', cat:'food', cap:'계절 과일 4종', w:1000, h:454},
-    {f:'food-orange',   cat:'food',  cap:'오렌지 슬라이스', w:828, h:488},
-    {f:'food-rambutan', cat:'food',  cap:'람부탄', w:836, h:466},
-    {f:'food-kiwi',     cat:'food',  cap:'키위 슬라이스', w:829, h:457},
-    {f:'food-grape',    cat:'food',  cap:'거봉 포도', w:829, h:463},
-    {f:'food-cheesecake', cat:'food', cap:'치즈케이크', w:900, h:678},
-    {f:'food-castella', cat:'food', cap:'카스텔라', w:900, h:678},
-    {f:'food-gyeongdan-strawberry', cat:'food', cap:'딸기 경단', w:900, h:678},
-    {f:'food-injeolmi', cat:'food', cap:'인절미', w:900, h:678},
-    {f:'food-tiramisu', cat:'food', cap:'티라미수', w:900, h:678},
-    {f:'food-gyeongdan-pat', cat:'food', cap:'팥 경단', w:900, h:678},
-    {f:'food-jeolpyeon', cat:'food', cap:'백절편', w:900, h:678},
-    {f:'food-sashimi',  cat:'food',  cap:'모둠 생선회', w:900, h:674},
-    {f:'food-salmon',   cat:'food',  cap:'연어회', w:900, h:674},
-    {f:'food-yukhoe',   cat:'food',  cap:'한우 육회', w:760, h:1015},
-    {f:'food-octopus',  cat:'food',  cap:'문어 숙회', w:900, h:674},
-    {f:'food-jjukkumi', cat:'food',  cap:'주꾸미 숙회', w:760, h:1015},
-    {f:'food-muchim',   cat:'food',  cap:'마 무침', w:760, h:1015},
-    {f:'food-gimbap',   cat:'food',  cap:'김밥 · 모둠 초밥', w:760, h:1015},
-    {f:'food-sushi',    cat:'food',  cap:'새우 · 가리비 초밥', w:760, h:1015},
-    {f:'food-jellyfish',cat:'food',  cap:'해파리 냉채', w:900, h:674},
-    {f:'food-bossam',   cat:'food',  cap:'한방 수육 · 보쌈', w:900, h:675},
-    {f:'food-galbijjim',cat:'food',  cap:'소갈비찜', w:900, h:675},
-    {f:'food-smokeduck',cat:'food',  cap:'훈제오리', w:900, h:675},
-    {f:'food-kkanpung', cat:'food',  cap:'깐풍기', w:900, h:674},
+    /* 프리미엄 뷔페 — 샐러드 → 차가운 요리 → 한식 → 뜨거운 요리 → 디저트 순.
+       g = 구역 키(salad·cold·korean·hot·dessert) */
+    {f:'food-caprese',  cat:'food', g:'salad', cap:'카프레제 샐러드', w:900, h:674},
+    {f:'food-salad-fruit', cat:'food', g:'salad', cap:'과일 샐러드', w:760, h:1015},
+    {f:'food-salad-seafood', cat:'food', g:'salad', cap:'해산물 샐러드', w:760, h:1015},
+    {f:'food-salad-salmon', cat:'food', g:'salad', cap:'연어 샐러드', w:760, h:1015},
+    {f:'food-sashimi',  cat:'food', g:'cold', cap:'모둠 생선회', w:900, h:674},
+    {f:'food-salmon',   cat:'food', g:'cold', cap:'연어회', w:900, h:674},
+    {f:'food-octopus',  cat:'food', g:'cold', cap:'문어 숙회', w:900, h:674},
+    {f:'food-jjukkumi', cat:'food', g:'cold', cap:'주꾸미 숙회', w:760, h:1015},
+    {f:'food-gimbap',   cat:'food', g:'cold', cap:'김밥 · 모둠 초밥', w:760, h:1015},
+    {f:'food-sushi',    cat:'food', g:'cold', cap:'새우 · 가리비 초밥', w:760, h:1015},
+    {f:'food-jellyfish',cat:'food', g:'cold', cap:'해파리 냉채', w:900, h:674},
+    {f:'food-yukhoe',   cat:'food', g:'korean', cap:'한우 육회', w:760, h:1015},
+    {f:'food-hongeo-muchim', cat:'food', g:'korean', cap:'홍어무침', w:760, h:1015},
+    {f:'food-kimchi',   cat:'food', g:'korean', cap:'김치', w:760, h:1015},
+    {f:'food-muchim',   cat:'food', g:'korean', cap:'마 무침', w:760, h:1015},
+    {f:'food-bossam',   cat:'food', g:'korean', cap:'한방 수육 · 보쌈', w:900, h:675},
+    {f:'food-galbijjim',cat:'food', g:'korean', cap:'소갈비찜', w:900, h:675},
+    {f:'food-smokeduck',cat:'food', g:'hot', cap:'훈제오리', w:900, h:675},
+    {f:'food-smoked-duck-hot', cat:'food', g:'hot', cap:'훈제오리 구이', w:760, h:1116},
+    {f:'food-yusanseul',cat:'food', g:'hot', cap:'유산슬', w:760, h:1079},
+    {f:'food-palbochae',cat:'food', g:'hot', cap:'팔보채', w:760, h:1267},
+    {f:'food-shrimp-fried-rice', cat:'food', g:'hot', cap:'새우 야채 볶음밥', w:760, h:1018},
+    {f:'food-fried-chicken', cat:'food', g:'hot', cap:'프라이드치킨', w:760, h:1114},
+    {f:'food-kkanpung', cat:'food', g:'hot', cap:'깐풍기', w:900, h:674},
+    {f:'food-fruit-platter', cat:'food', g:'dessert', cap:'계절 과일 4종', w:1000, h:454},
+    {f:'food-orange',   cat:'food', g:'dessert', cap:'오렌지 슬라이스', w:828, h:488},
+    {f:'food-rambutan', cat:'food', g:'dessert', cap:'람부탄', w:836, h:466},
+    {f:'food-kiwi',     cat:'food', g:'dessert', cap:'키위 슬라이스', w:829, h:457},
+    {f:'food-grape',    cat:'food', g:'dessert', cap:'거봉 포도', w:829, h:463},
+    {f:'food-cheesecake', cat:'food', g:'dessert', cap:'치즈케이크', w:900, h:678},
+    {f:'food-castella', cat:'food', g:'dessert', cap:'카스텔라', w:900, h:678},
+    {f:'food-tiramisu', cat:'food', g:'dessert', cap:'티라미수', w:900, h:678},
+    {f:'food-gyeongdan-strawberry', cat:'food', g:'dessert', cap:'딸기 경단', w:900, h:678},
+    {f:'food-injeolmi', cat:'food', g:'dessert', cap:'인절미', w:900, h:678},
+    {f:'food-gyeongdan-pat', cat:'food', g:'dessert', cap:'팥 경단', w:900, h:678},
+    {f:'food-jeolpyeon', cat:'food', g:'dessert', cap:'백절편', w:900, h:678},
     {f:'dressing-1',    cat:'dress', cap:'자체 의상실 · 드레스와 한복', w:900, h:675},
     {f:'dressing-2',    cat:'dress', cap:'자체 의상실 · 한복 피팅', w:900, h:675}
   ];
@@ -1196,19 +1220,122 @@
 
   /* ── 갤러리 ── */
   var grid = $('grid'), currentCat = 'all', shown = [], lbIndex = 0;
+  /* 음식은 샐러드 → 차가운 요리 → 한식 → 뜨거운 요리 → 디저트 순으로 묶어 보여 준다 */
+  var FOOD_GROUPS = [
+    {k:'salad',   t:'샐러드',       en:'Salad'},
+    {k:'cold',    t:'차가운 요리',  en:'Cold Dishes'},
+    {k:'korean',  t:'한식',         en:'Korean'},
+    {k:'hot',     t:'뜨거운 요리',  en:'Hot Dishes'},
+    {k:'dessert', t:'디저트',       en:'Dessert'}
+  ];
+  var CATS = [
+    {cat:'space',   t:'홀 · 공간',       en:'Halls & Space'},
+    {cat:'wedding', t:'출장 웨딩',       en:'Wedding'},
+    {cat:'food',    t:'프리미엄 뷔페',   en:'Buffet'},
+    {cat:'dress',   t:'의상실 · 미용실', en:'Dress & Beauty'}
+  ];
+  function photosOf(cat){ return PHOTOS.filter(function(p){ return p.cat === cat; }); }
+  /* 화면 폭이 허락하는 최대 열 수: 모바일 2 · 태블릿 3 · 데스크탑 4 */
+  function maxCols(){ var W = window.innerWidth; return W >= 900 ? 4 : (W >= 640 ? 3 : 2); }
+  /* 사진 비율로 열 높이를 미리 계산해, 아래가 크게 비는 열이 생기면 열 수를 하나 줄인다 */
+  function pickCols(items){
+    var top = maxCols();
+    if(items.length <= 2) return Math.min(top, Math.max(1, items.length));
+    var total = 0;
+    items.forEach(function(p){ total += p.h / p.w; });
+    var avg = total / items.length;
+    var fallback = {k: 2, depth: Infinity};
+    for(var k = top; k >= 2; k--){
+      var hs = [], i;
+      for(i = 0; i < k; i++) hs.push(0);
+      items.forEach(function(p){
+        var m = Math.min.apply(null, hs);
+        hs[hs.indexOf(m)] += p.h / p.w;
+      });
+      var depth = Math.max.apply(null, hs) - Math.min.apply(null, hs);
+      if(depth <= avg * 0.9) return k;
+      if(depth < fallback.depth) fallback = {k: k, depth: depth};
+    }
+    return fallback.k;
+  }
+  /* 가장 짧은 열에 차례로 담아 열마다 높이가 비슷하게 끝나게 한다 */
+  function distribute(){
+    [].forEach.call(grid.querySelectorAll('.gal-sec .grid'), function(g){
+      if(!g.__figs) return;
+      var k = pickCols(g.__items);
+      g.style.gridTemplateColumns = 'repeat(' + k + ',1fr)';
+      g.innerHTML = '';
+      var cols = [], i;
+      for(i = 0; i < k; i++){
+        var c = document.createElement('div');
+        c.className = 'gal-col';
+        g.appendChild(c);
+        cols.push({el: c, h: 0});
+      }
+      g.__items.forEach(function(p, idx){
+        var t = cols[0];
+        cols.forEach(function(c){ if(c.h < t.h - 0.0001) t = c; });
+        t.el.appendChild(g.__figs[idx]);
+        t.h += p.h / p.w;
+      });
+      g.__order = [].concat.apply([], cols.map(function(c){
+        return [].slice.call(c.el.children).map(function(f){ return f.__p; });
+      }));
+    });
+    shown = [];
+    [].forEach.call(grid.querySelectorAll('.gal-sec .grid'), function(g){
+      shown = shown.concat(g.__order || []);
+    });
+  }
+  function sectionsFor(cat){
+    if(cat === 'food'){
+      var all = photosOf('food'), out = [];
+      FOOD_GROUPS.forEach(function(g){
+        var items = all.filter(function(p){ return p.g === g.k; });
+        if(items.length) out.push({t:g.t, en:g.en, items:items});
+      });
+      var rest = all.filter(function(p){ return !p.g; });
+      if(rest.length) out.push({t:'그 밖의 요리', en:'More', items:rest});
+      return out;
+    }
+    var items = photosOf(cat);
+    var meta = CATS.filter(function(c){ return c.cat === cat; })[0] || {t:'', en:''};
+    return items.length ? [{t:meta.t, en:meta.en, items:items, wide:true}] : [];
+  }
   function renderGallery(){
     grid.innerHTML = '';
     shown = [];
-    PHOTOS.forEach(function(p, i){
-      if(currentCat !== 'all' && p.cat !== currentCat) return;
-      shown.push(p);
-      var fig = document.createElement('figure');
-      fig.className = 'ph' + (p.tall ? ' tall' : '');
-      fig.innerHTML = '<img src="assets/' + p.f + '.webp" alt="' + p.cap + '" width="' + p.w + '" height="' + p.h + '" loading="lazy" decoding="async">' +
-                      '<figcaption><b>' + p.cap + '</b></figcaption>';
-      fig.addEventListener('click', function(){ openLb(shown.indexOf(p)); });
-      grid.appendChild(fig);
+    var secs = [];
+    if(currentCat === 'all'){
+      CATS.forEach(function(c){ secs = secs.concat(sectionsFor(c.cat)); });
+    }else{
+      secs = sectionsFor(currentCat);
+    }
+    secs.forEach(function(sec){
+      var box = document.createElement('div');
+      box.className = 'gal-sec';
+      var head = document.createElement('div');
+      head.className = 'gal-head' + (sec.wide ? ' wide' : '');
+      head.innerHTML = '<h3 class="serif">' + sec.t + '</h3>' +
+                       (sec.en ? '<span>' + sec.en + '</span>' : '') +
+                       '<small>' + sec.items.length + '장</small>';
+      box.appendChild(head);
+      var g = document.createElement('div');
+      g.className = 'grid';
+      g.__items = sec.items;
+      g.__figs = sec.items.map(function(p){
+        var fig = document.createElement('figure');
+        fig.className = 'ph' + (p.tall ? ' tall' : '');
+        fig.__p = p;
+        fig.innerHTML = '<img src="assets/' + p.f + '.webp" alt="' + p.cap + '" width="' + p.w + '" height="' + p.h + '" loading="lazy" decoding="async">' +
+                        '<figcaption><b>' + p.cap + '</b></figcaption>';
+        fig.addEventListener('click', function(){ openLb(shown.indexOf(p)); });
+        return fig;
+      });
+      box.appendChild(g);
+      grid.appendChild(box);
     });
+    distribute();
   }
   document.getElementById('filters').addEventListener('click', function(e){
     var b = e.target.closest('button[data-cat]');
@@ -1237,6 +1364,11 @@
     if(e.key === 'ArrowRight') openLb((lbIndex + 1) % shown.length);
   });
   renderGallery();
+  var rzT = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rzT);
+    rzT = setTimeout(distribute, 120);
+  });
 
   /* ── 홀 목록 ── */
   var hallList = $('hallList');
