@@ -982,7 +982,12 @@
             <option value="">-- 예약 장부에서 고르세요 --</option>
           </select>
           <button id="ctLoadBookingBtn" type="button" class="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">불러오기/수정</button>
+          <button id="ctCancelBookingBtn" type="button" class="rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50">❌ 취소</button>
         </div>
+        <label for="ctShowPastBookings" class="mt-1 flex w-fit cursor-pointer items-center gap-1.5 text-[11px] text-slate-500">
+          <input type="checkbox" id="ctShowPastBookings" class="h-3.5 w-3.5 rounded border-slate-300 accent-slate-700" />
+          지난 행사도 보기<span id="ctPastCount" class="text-slate-400"></span>
+        </label>
       </div>
     </div>
 
@@ -3708,6 +3713,7 @@ ${discountBlock}
     const CANCELLED_STORAGE_KEY = 'haneul_cancelled_contracts_v1';
     let cancelledContracts = loadCancelledContracts();
     let cancelTargetId = null;
+    let cancelTargetPreview = null;
 
     function loadCancelledContracts() {
       try {
@@ -3754,28 +3760,55 @@ ${discountBlock}
       clearTimeout(window.__cancelStageTimer);
     }
 
-    function openCancelContractModal(id) {
-      const c = savedContracts.find(x => x.id === id);
+    function openCancelContractModal(id, preview) {
+      const c = preview || savedContracts.find(x => x.id === id);
       if (!c) { showToast('취소할 계약서를 찾지 못했습니다.'); return; }
       cancelTargetId = id;
       const who = document.getElementById('ctCancelWho');
-      if (who) who.innerHTML = `<b>${esc(c.customer || '이름 없음')}</b> · ${esc(c.hall || '')} · ${esc(dateLabel(c.date, c.slot))} · 총액 ${money(c.total)}원 · 계약금 ${money(c.deposit)}원`;
+      if (who) who.innerHTML = preview
+        ? `<b>${esc(c.customer || '이름 없음')}</b> · ${esc(c.hall || '')} · ${esc(dateLabel(c.date, c.slot))} · ${money(c.guests)}명 · 예상 ${money(c.total)}원`
+        : `<b>${esc(c.customer || '이름 없음')}</b> · ${esc(c.hall || '')} · ${esc(dateLabel(c.date, c.slot))} · 총액 ${money(c.total)}원 · 계약금 ${money(c.deposit)}원`;
       const reason = document.getElementById('ctCancelReason');
       if (reason) reason.value = '';
       const note = document.getElementById('ctCancelSheetNote');
-      if (note) note.textContent = c.bookingId
-        ? '확인하면 ① 계약서 폴더에서 빠지고 ② 📁 취소된 행사 폴더로 옮겨지며 ③ 예약장부의 같은 행 상태가 「취소」로 바뀝니다(기록은 남습니다). 그 날짜·시간·홀은 다시 예약할 수 있게 됩니다.'
-        : '확인하면 ① 계약서 폴더에서 빠지고 ② 📁 취소된 행사 폴더로 옮겨집니다. 이 계약서는 예약장부와 연동되어 있지 않아 장부 상태는 바뀌지 않습니다.';
+      if (note) note.textContent = preview
+        ? '확인하면 ① 예약장부의 같은 행 상태가 「취소」로 바뀌고(기록은 남습니다) ② 📁 취소된 행사 폴더에 취소 기록이 남습니다. 그 날짜·시간·홀은 다시 예약할 수 있게 됩니다.'
+        : (c.bookingId
+          ? '확인하면 ① 계약서 폴더에서 빠지고 ② 📁 취소된 행사 폴더로 옮겨지며 ③ 예약장부의 같은 행 상태가 「취소」로 바뀝니다(기록은 남습니다). 그 날짜·시간·홀은 다시 예약할 수 있게 됩니다.'
+          : '확인하면 ① 계약서 폴더에서 빠지고 ② 📁 취소된 행사 폴더로 옮겨집니다. 이 계약서는 예약장부와 연동되어 있지 않아 장부 상태는 바뀌지 않습니다.');
       resetCancelConfirmBtn();
       const m = document.getElementById('ctCancelModal');
       if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
       setTimeout(() => { if (reason) reason.focus(); }, 60);
     }
 
+    // 예약 장부에서 고른 예약을 계약서 폴더를 거치지 않고 바로 취소 확인창으로 연다
+    function openCancelBookingModal(bookingId) {
+      const b = bookings.find(x => String(x.id) === String(bookingId));
+      if (!b) { showToast('취소할 예약을 찾지 못했습니다. 예약 장부를 새로 고쳐 주세요.'); return; }
+      const ct = savedContracts.find(c => String(c.bookingId) === String(bookingId));
+      if (ct) { cancelTargetPreview = null; openCancelContractModal(ct.id); return; }
+      // 계약서 폴더에 저장된 계약서가 없는 예약 — 장부 내용으로 취소 기록을 만들어 기존 취소 확정·장부 반영 로직을 그대로 쓴다
+      const guests = Number(b.guests) || 0;
+      const estimate = Number(b.estimate) || 0;
+      cancelTargetPreview = {
+        id: 'booking_' + b.id,
+        bookingId: b.id,
+        customer: b.customer || '', phone: b.phone || '',
+        hall: b.hall || '', type: b.type || '', eventName: b.type || '',
+        date: b.date || '', slot: b.slot || '',
+        guests: guests, adult: guests, child: 0,
+        total: estimate, estimate: estimate, deposit: 0,
+        service: b.service || '', note: b.memo || ''
+      };
+      openCancelContractModal(cancelTargetPreview.id, cancelTargetPreview);
+    }
+
     function closeCancelContractModal() {
       const m = document.getElementById('ctCancelModal');
       if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
       cancelTargetId = null;
+      cancelTargetPreview = null;
       clearTimeout(window.__cancelStageTimer);
       resetCancelConfirmBtn();
     }
@@ -3813,7 +3846,8 @@ ${discountBlock}
 
     async function executeContractCancel() {
       const id = cancelTargetId;
-      const c = savedContracts.find(x => x.id === id);
+      const c = savedContracts.find(x => x.id === id)
+        || (cancelTargetPreview && cancelTargetPreview.id === id ? cancelTargetPreview : null);
       if (!c) { closeCancelContractModal(); return; }
       const reasonEl = document.getElementById('ctCancelReason');
       const reason = (reasonEl ? reasonEl.value : '').trim();
@@ -3834,6 +3868,7 @@ ${discountBlock}
       showToast(`'${c.customer || '고객'}'님 계약을 취소해 📁 취소된 행사 폴더로 옮겼습니다.`);
       if (!c.bookingId) return;
       const ok = await setLedgerStatus(c.bookingId, '취소', reason);
+      renderCtBookingSelect();
       if (ok) {
         showToast(`예약장부 상태를 「취소」로 바꿨습니다.${c.date ? ' ' + shortDateLabel(c.date) + ' ' + (c.slot || '') + ' ' + (c.hall || '') + ' 예약이 풀렸습니다.' : ''}`);
       } else {
@@ -3964,8 +3999,16 @@ ${discountBlock}
       const sel = document.getElementById('ctBookingSelect');
       if (!sel) return;
       const prev = sel.value;
-      const list = bookings.filter(b => b.status !== '취소')
+      // 오늘 이후 예정·당일 행사만 기본으로 보여 준다(지난 행사는 체크해야 보인다)
+      const today = localISO();
+      const pastChk = document.getElementById('ctShowPastBookings');
+      const showPast = !!(pastChk && pastChk.checked);
+      const active = bookings.filter(b => b.status !== '취소');
+      const past = active.filter(b => String(b.date || '') < today);
+      const list = (showPast ? active : active.filter(b => String(b.date || '') >= today))
         .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slot).localeCompare(String(b.slot)));
+      const countEl = document.getElementById('ctPastCount');
+      if (countEl) countEl.textContent = past.length ? ' (지난 행사 ' + past.length + '건)' : '';
       sel.innerHTML = '<option value="">-- 예약 장부에서 고르세요 --</option>' + list.map(b => {
         const ct = savedContracts.find(c => c.bookingId === b.id);
         return `<option value="${esc(b.id)}">${esc(b.date)} ${esc(b.slot)} · ${esc(b.hall)} · ${esc(b.customer)} (${b.guests}명) · ${esc(b.status)}${ct ? ' · 계약서 있음' : ''}</option>`;
@@ -5698,6 +5741,13 @@ ${discountBlock}
       loadContractFromBookingEdit(id);
       showToast('예약 장부의 내용을 계약서로 열었습니다. 고친 뒤 저장하세요.');
     });
+    document.getElementById('ctCancelBookingBtn').addEventListener('click', () => {
+      const id = document.getElementById('ctBookingSelect').value;
+      if (!id) { showToast('먼저 취소할 예약을 골라 주세요.'); return; }
+      openCancelBookingModal(id);
+    });
+    const ctPastChk = document.getElementById('ctShowPastBookings');
+    if (ctPastChk) ctPastChk.addEventListener('change', renderCtBookingSelect);
     document.getElementById('newContractBtn').addEventListener('click', () => newContractForm(true));
     document.getElementById('ctLoadQuoteBtn').addEventListener('click', openContractFromQuoteSelect);
     document.getElementById('ctArchiveList').addEventListener('click', e => {
