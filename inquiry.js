@@ -89,7 +89,7 @@
       // 새 문의는 없고 확인한 문의만 남았을 때 — 눈에 띄지 않는 작은 글씨로 지난 문의를 다시 볼 길만 남긴다
       el.className = 'no-print w-full';
       el.innerHTML =
-        '<button type="button" data-inq-open data-inq-readonly class="mb-1 text-[10px] font-semibold text-slate-400 underline hover:text-slate-600">📩 확인한 상담 문의 ' + rn + '건 보기</button>';
+        '<button type="button" data-inq-open data-inq-readonly class="mb-1 text-[10px] font-semibold text-slate-400 underline hover:text-slate-600">📩 지난 상담 문의 보기</button>';
       return;
     }
     el.className = 'no-print w-full';
