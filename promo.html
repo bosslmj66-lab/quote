@@ -195,6 +195,27 @@
   .seg button[aria-pressed="true"]{background:var(--charcoal);border-color:var(--charcoal);color:#fff}
   .split{display:grid;gap:18px}
 
+  /* ── 희망 날짜 → 희망 시간(1·2·3부) → 희망 홀 3단계 ── */
+  .hall-step{margin-bottom:16px}
+  .field > label.step-lab{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .step-no{flex:0 0 auto;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#ece4d2;color:#8a6d33;font-size:11px;font-weight:900;line-height:1;letter-spacing:0}
+  .hall-step.done .step-no{background:var(--charcoal);color:#f4e7c9}
+  .slot-group{display:flex;gap:8px}
+  .slot-group button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #ddd6c7;background:#fdfcf8;border-radius:12px;padding:11px 4px;font-size:13.5px;font-weight:800;color:#5c5344;line-height:1.2;letter-spacing:.01em}
+  .slot-group button small{font-size:10.5px;font-weight:700;color:#8d8577;letter-spacing:.02em}
+  .slot-group button[aria-pressed="true"]{background:var(--charcoal);border-color:var(--charcoal);color:#fff}
+  .slot-group button[aria-pressed="true"] small{color:#d8cfbc}
+  .slot-group button:disabled{opacity:.55;background:#f3eee3;border-style:dashed;border-color:#d8cfbc;color:#9a9284;cursor:not-allowed}
+  .slot-group button:not(:disabled):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  select:disabled{opacity:.6;background:#f3eee3;border-style:dashed;color:#8c8577;cursor:not-allowed;background-image:none}
+  .gate-hint{margin:7px 0 0;font-size:11.5px;line-height:1.5;color:#a1723a;font-weight:700}
+  .gate-hint.ok{color:#5a7d5f;font-weight:600}
+  .hall-step.need input,.hall-step.need select,.hall-step.need .slot-group{border-radius:12px}
+  .hall-step.need input[type="date"],.hall-step.need select{border-color:#d9a441;background:#fffaf0;animation:needPulse 1.3s ease-in-out 2}
+  @keyframes needPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,164,65,0)}50%{box-shadow:0 0 0 4px rgba(217,164,65,.28)}}
+  .toast{position:fixed;left:50%;top:72px;transform:translate(-50%,-14px);z-index:200;max-width:min(92vw,420px);background:#221d15;color:#f7efe1;border:1px solid rgba(201,168,106,.5);border-radius:12px;padding:11px 15px;font-size:12.5px;font-weight:700;line-height:1.5;text-align:center;box-shadow:0 16px 40px -18px #000;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
   .result{background:var(--charcoal);color:var(--ivory);border-radius:var(--radius);padding:20px;border:1px solid #2c3038}
   .result .r-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12)}
   .result .r-top .lab{font-size:12px;color:#a9a294;letter-spacing:.06em}
@@ -253,6 +274,8 @@
   .inq-more{display:none;width:100%;margin:7px 0 0;padding:7px 0 1px;border:0;border-top:1px dashed rgba(255,255,255,.14);background:transparent;color:#c9a86a;font-size:11.5px;font-weight:800;text-align:left}
   .inq-more.on{display:block}
   .inq-sum .inq-total b{font-size:16px;color:#fff}
+  .inq-tip{display:none;margin:0 0 12px;padding:9px 11px;border:1px dashed rgba(231,155,139,.55);border-radius:11px;font-size:11.5px;line-height:1.55;color:#f0c9a6;font-weight:700}
+  .inq-tip.on{display:block}
   .inq .field{margin-bottom:11px}
   .inq .field:last-of-type{margin-bottom:13px}
   .inq label{display:block;margin-bottom:5px;font-size:12.5px;font-weight:800;color:#e3cb9c}
@@ -639,22 +662,33 @@
                   <button type="button" data-v="기업·단체" aria-pressed="false">기업 · 단체</button>
                 </div>
               </div>
-              <div class="row2 row-hall">
-                <div class="field">
-                  <label for="hDate">희망 날짜</label>
-                  <input type="date" id="hDate" />
+              <!-- ① 희망 날짜 → ② 희망 시간(1·2·3부) → ③ 희망 홀 순서로 고른다.
+                   날짜는 빈 공란에서 시작해 달력으로 직접 고르고, 그 뒤에 시간과 홀이 열린다. -->
+              <div class="field hall-step" id="stepDate">
+                <label for="hDate" class="step-lab"><span class="step-no">1</span>희망 날짜 <span class="hint">달력에서 선택</span></label>
+                <input type="date" id="hDate" />
+                <p class="gate-hint" id="hDateHint">📅 달력에서 희망 날짜를 선택해 주세요.</p>
+              </div>
+              <div class="field hall-step" id="stepSlot">
+                <label class="step-lab"><span class="step-no">2</span>희망 시간 <span class="hint">1·2·3부</span></label>
+                <div class="slot-group" id="hSlot" role="group" aria-label="희망 시간(부)">
+                  <button type="button" data-slot="1" aria-pressed="false" disabled>1부<small>11:30</small></button>
+                  <button type="button" data-slot="2" aria-pressed="false" disabled>2부<small>15:00</small></button>
+                  <button type="button" data-slot="3" aria-pressed="false" disabled>3부<small>18:30</small></button>
                 </div>
-                <div class="field">
-                  <label for="hHall">희망 홀</label>
-                  <select id="hHall">
-                    <option value="recommend">미정 — 추천해 주세요</option>
-                    <option value="aria">아리아홀 · 전통상차림 (30~80석)</option>
-                    <option value="violet">바이올렛홀 · 현대식상차림 (최대 100석)</option>
-                    <option value="green">그린로즈홀 · 전통상차림 (50~100석)</option>
-                    <option value="gold">골드엔젤홀 · 현대식상차림 (70~125석)</option>
-                    <option value="combo">골드+그린 통합홀 (120~200명)</option>
-                  </select>
-                </div>
+                <p class="gate-hint" id="hSlotHint">날짜를 먼저 선택해 주세요.</p>
+              </div>
+              <div class="field hall-step" id="stepHall">
+                <label for="hHall" class="step-lab"><span class="step-no">3</span>희망 홀</label>
+                <select id="hHall" disabled>
+                  <option value="recommend">미정 — 추천해 주세요</option>
+                  <option value="aria">아리아홀 · 전통상차림 (30~80석)</option>
+                  <option value="violet">바이올렛홀 · 현대식상차림 (최대 100석)</option>
+                  <option value="green">그린로즈홀 · 전통상차림 (50~100석)</option>
+                  <option value="gold">골드엔젤홀 · 현대식상차림 (70~125석)</option>
+                  <option value="combo">골드+그린 통합홀 (120~200명)</option>
+                </select>
+                <p class="gate-hint" id="hHallHint">날짜와 시간(부)을 먼저 선택해 주세요.</p>
               </div>
               <div class="field">
                 <label for="hRent">홀 대관료 <span class="hint">2시간 30분 · 원</span></label>
@@ -887,6 +921,7 @@
         <ul id="inqSumList"></ul>
         <button class="inq-more" id="inqSumMore" type="button"></button>
         <div class="inq-total"><span>예상 금액</span><b id="inqSumTotal">0원</b></div>
+        <p class="inq-tip" id="inqTip"></p>
       </div>
 
       <div class="field">
@@ -945,6 +980,8 @@
   </div>
   <div class="mslb-body" id="msLbBody"><img id="msLbImg" alt="" /></div>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="mobile-cta" id="mobileCta">
   <a class="btn btn-line" href="#estimate">예상 견적</a>
@@ -1410,10 +1447,105 @@
     var picked = HALLS[b.dataset.hall];
     if(picked && picked.rent) $('hRent').value = picked.rent;
     switchTab('hall');
+    updateHallFlow();
     render();
     if(window.pinToEstimate) window.pinToEstimate();
     else document.getElementById('estimate').scrollIntoView({behavior:'smooth', block:'start'});
+    /* 날짜나 시간을 아직 고르지 않았으면 그 칸을 다시 짚어 준다 */
+    if(!$('hDate').value){
+      nudgeStep('date');
+      toast('🗓️ ' + (picked ? picked.name : '선택한 홀') + '로 골라 두었습니다. 먼저 희망 날짜를 선택해 주세요.');
+    }else if(!hallSlot){
+      nudgeStep('slot');
+      toast('⏰ 1·2·3부 중 희망 시간을 선택해 주세요.');
+    }
   });
+
+  /* ── 희망 날짜 → 희망 시간(1·2·3부) → 희망 홀 3단계 ──
+     날짜를 고르기 전에는 시간(부)이, 시간(부)을 고르기 전에는 홀이 열리지 않는다. */
+  var SLOTS = { '1':'1부 (11:30)', '2':'2부 (15:00)', '3':'3부 (18:30)' };
+  var WEEK_KO = ['일','월','화','수','목','금','토'];
+  var hallSlot = '';
+
+  /* 2027-01-09 → 2027-01-09 (토) */
+  function fmtDateKo(iso){
+    if(!iso) return '';
+    var p = String(iso).split('-');
+    if(p.length !== 3) return iso;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    if(isNaN(d.getTime())) return iso;
+    return iso + ' (' + WEEK_KO[d.getDay()] + ')';
+  }
+  function slotText(){ return SLOTS[hallSlot] || ''; }
+  /* '2027-01-09 (토) · 2부 (15:00)' — 안 고른 칸은 '미정'으로 둔다 */
+  function hallWhenText(){
+    var d = $('hDate') ? $('hDate').value : '';
+    return (d ? fmtDateKo(d) : '날짜 미정') + ' · ' + (slotText() || '시간 미정');
+  }
+
+  var toastT = 0;
+  function toast(msg){
+    var t = $('toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ t.classList.remove('on'); }, 3800);
+  }
+  /* 아직 고르지 않은 단계로 스크롤하고 그 칸을 잠깐 반짝이게 한다 */
+  function nudgeStep(which){
+    var box = which === 'slot' ? $('stepSlot') : (which === 'hall' ? $('stepHall') : $('stepDate'));
+    if(window.pinToEstimate) window.pinToEstimate();
+    if(!box) return;
+    box.classList.remove('need');
+    void box.offsetWidth;
+    box.classList.add('need');
+    setTimeout(function(){ box.classList.remove('need'); }, 2600);
+  }
+
+  function updateHallFlow(){
+    var dEl = $('hDate'), grp = $('hSlot'), hEl = $('hHall');
+    if(!dEl || !grp || !hEl) return;
+    var hasDate = !!dEl.value;
+    if(!hasDate) hallSlot = '';
+    var btns = grp.querySelectorAll('button');
+    [].forEach.call(btns, function(b){
+      b.disabled = !hasDate;
+      b.setAttribute('aria-pressed', String(hasDate && hallSlot === b.dataset.slot));
+    });
+    var hallOk = hasDate && !!hallSlot;
+    hEl.disabled = !hallOk;
+    $('stepDate').classList.toggle('done', hasDate);
+    $('stepSlot').classList.toggle('done', !!hallSlot);
+    $('stepHall').classList.toggle('done', hallOk && hEl.value !== 'recommend');
+
+    var dh = $('hDateHint'), sh = $('hSlotHint'), hh = $('hHallHint');
+    if(dh){
+      dh.textContent = hasDate
+        ? '🗓️ ' + fmtDateKo(dEl.value) + ' 선택됨 — 시간(부)을 골라 주세요.'
+        : '📅 달력에서 희망 날짜를 선택해 주세요.';
+      dh.classList.toggle('ok', hasDate);
+    }
+    if(sh){
+      sh.textContent = !hasDate
+        ? '날짜를 먼저 선택해 주세요.'
+        : (hallSlot
+            ? '⏰ ' + slotText() + ' 선택됨 — 홀을 골라 주세요.'
+            : '1부(11:30) · 2부(15:00) · 3부(18:30) 중 희망 시간을 골라 주세요.');
+      sh.classList.toggle('ok', !!hallSlot);
+    }
+    if(hh){
+      var pickedName = (hEl.value && hEl.value !== 'recommend' && HALLS[hEl.value]) ? HALLS[hEl.value].name : '';
+      hh.textContent = !hasDate
+        ? '날짜와 시간(부)을 먼저 선택해 주세요.'
+        : (!hallSlot
+            ? '시간(부)을 먼저 선택해 주세요.'
+            : (pickedName
+                ? '💡 ' + pickedName + '로 골라 두었습니다. 이 홀 기준으로 견적합니다.'
+                : '선택하신 날짜·시간 기준으로 희망 홀을 골라 주세요. 예약 가능 여부는 예약실에서 확인해 드립니다.'));
+      hh.classList.toggle('ok', hallOk && !!pickedName);
+    }
+  }
 
   /* ── 메뉴 옵션 ── */
   var cMenu = $('cMenu');
@@ -1510,10 +1642,12 @@
       var sound = soundInfo('hSoundSel', 'hSoundFee');
       var banner = $('hBanner').value;
       var mealA = a * ADULT, mealC = c * CHILD;
+      var when = hallWhenText();
 
       total = mealA + mealC + rent + deco + sound.fee + drink * guests;
       per = guests ? Math.round(total / guests / 100) * 100 : 0;
 
+      lines.push(['희망 일시', when]);
       lines.push(['뷔페 성인 ' + a + '명 × ' + won(ADULT) + '원', won(mealA) + '원']);
       if(c) lines.push(['소인 ' + c + '명 × ' + won(CHILD) + '원', won(mealC) + '원']);
       lines.push(['홀 대관료 (2시간 30분)', won(rent) + '원']);
@@ -1534,7 +1668,7 @@
 
       state.sum = '[하늘정원더파티 중랑점 상담 요청]\n' +
         '· 구분: 연회장(홀) 행사\n' +
-        '· 행사: ' + eventType + ($('hDate').value ? ' · ' + $('hDate').value : '') + '\n' +
+        '· 행사: ' + eventType + ' · ' + when + '\n' +
         '· 인원: 성인 ' + a + '명' + (c ? ' / 소인 ' + c + '명' : '') + '\n' +
         '· 희망 홀: ' + (h.name) + ' (' + h.cap + ')' + ($('hHall').value === 'recommend' ? ' — 추천' : '') + '\n' +
         '· 홀 대관료: ' + won(rent) + '원 (2시간 30분)\n' +
@@ -1751,6 +1885,25 @@
     el.addEventListener('change', render);
   });
 
+  /* 날짜를 고르면 시간(부)이, 시간(부)을 고르면 홀이 열린다 */
+  if($('hDate')){
+    ['input','change'].forEach(function(ev){
+      $('hDate').addEventListener(ev, function(){ updateHallFlow(); render(); });
+    });
+  }
+  if($('hSlot')){
+    $('hSlot').addEventListener('click', function(e){
+      var b = e.target.closest('button[data-slot]');
+      if(!b || b.disabled) return;
+      hallSlot = b.dataset.slot;
+      updateHallFlow();
+      render();
+      if($('hHall') && $('hHall').value === 'recommend'){
+        toast('⏰ ' + slotText() + ' 선택됨 — 이제 희망 홀을 골라 주세요.');
+      }
+    });
+  }
+
   /* 홀을 바꾸면 그 홀의 기본 대관료를 대관료 칸에 채운다 (직접 고칠 수 있음) */
   (function(){
     var sel = $('hHall'), rentEl = $('hRent');
@@ -1758,6 +1911,7 @@
     sel.addEventListener('change', function(){
       var h = sel.value === 'recommend' ? null : HALLS[sel.value];
       rentEl.value = (h && h.rent) ? h.rent : 250000;
+      updateHallFlow();
       render();
     });
   })();
@@ -1820,14 +1974,21 @@
   });
   $('copyBox').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('on'); });
 
-  /* ── 날짜 기본값: 4주 뒤 토요일 ── */
+  /* ── 날짜: 연회장은 빈 공란에서 시작해 달력으로 직접 고르고, 출장은 4주 뒤 토요일을 채워 둔다 ── */
   (function(){
-    var d = new Date();
+    var now = new Date();
+    function iso(d){
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    var today = iso(now);
+    var d = new Date(now.getTime());
     d.setDate(d.getDate() + 28);
     while(d.getDay() !== 6) d.setDate(d.getDate() + 1);
-    var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    var t = new Date().toISOString().slice(0, 10);
-    ['hDate','cDate'].forEach(function(id){ var el = $(id); el.value = iso; el.min = t; });
+    var hEl = $('hDate');
+    if(hEl){ hEl.value = ''; hEl.min = today; }
+    var cEl = $('cDate');
+    if(cEl){ cEl.value = iso(d); cEl.min = today; }
+    updateHallFlow();
   })();
 
   /* 저장된 선택 메뉴 스냅샷 복원 (새로고침해도 메뉴표 유지) */
@@ -1856,7 +2017,7 @@
   var INQ_SHEET_API = 'https://script.google.com/macros/s/AKfycbwMUgoEqKv0dVJNqXoBdA59Nn16CC3oPcFsLCOTNGJZGN9Y68w_VjmO-_RTI8K1aAdyQw/exec';
   var INQ_FORM_POST = 'https://docs.google.com/forms/d/e/1FAIpQLSeXFsa8lr6x1Xh95mEEsb8rrasmuYEZbHJE3QMooqBEz817Uw/formResponse';
   var INQ_ENTRY = { name:'entry.792934918', phone:'entry.1224285188', kind:'entry.1724610190', summary:'entry.1479677051', memo:'entry.1852929612' };
-  var inqSending = false, inqLast = null;
+  var inqSending = false, inqLast = null, guideOnClose = '';
 
   function fmtPhone(v){
     var d = String(v || '').replace(/\D/g, '').slice(0, 11);
@@ -1910,6 +2071,18 @@
     inqExpanded = false;
     renderInqList();
     if(tot) tot.textContent = r.total || '상담 후 안내';
+    var tip = $('inqTip');
+    if(tip){
+      var miss = [];
+      if(tab === 'hall'){
+        if(!$('hDate').value) miss.push('희망 날짜');
+        if(!hallSlot) miss.push('희망 시간(1·2·3부)');
+      }
+      tip.textContent = miss.length
+        ? '※ ' + miss.join(' · ') + '을(를) 아직 고르지 않으셨습니다. 이대로 신청하셔도 예약실에서 함께 정해 드립니다.'
+        : '';
+      tip.classList.toggle('on', miss.length > 0);
+    }
   }
   function inqShow(on){
     var m = $('inqModal');
@@ -1917,6 +2090,17 @@
     m.classList.toggle('on', !!on);
     m.setAttribute('aria-hidden', on ? 'false' : 'true');
     document.body.style.overflow = on ? 'hidden' : '';
+    /* 날짜·시간을 고르지 않은 채 상담 창을 열었으면, 닫을 때 그 자리로 데려다 준다 */
+    if(!on && guideOnClose){
+      var which = guideOnClose;
+      guideOnClose = '';
+      setTimeout(function(){
+        nudgeStep(which);
+        toast(which === 'date'
+          ? '🗓️ 희망 날짜를 달력에서 선택해 주세요.'
+          : '⏰ 1·2·3부 중 희망 시간을 선택해 주세요.');
+      }, 260);
+    }
   }
   function inqReset(){
     var f = $('inqForm');
@@ -2054,7 +2238,16 @@
     renderInqList();
   });
 
-  if($('btnInquiry')) $('btnInquiry').addEventListener('click', openInq);
+  if($('btnInquiry')) $('btnInquiry').addEventListener('click', function(){
+    /* 날짜·시간을 아직 고르지 않았으면 상담 창 안에서 한 번 더 짚어 주고, 창을 닫으면 그 칸으로 데려간다.
+       상담 신청 자체는 막지 않는다 — 문의가 먼저 남아야 예약실에서 연락할 수 있으니까. */
+    guideOnClose = '';
+    if(tab === 'hall'){
+      var noDate = !$('hDate').value, noSlot = !hallSlot;
+      if(noDate || noSlot) guideOnClose = noDate ? 'date' : 'slot';
+    }
+    openInq();
+  });
   if($('inqClose')) $('inqClose').addEventListener('click', function(){ inqShow(false); });
   if($('inqDoneClose')) $('inqDoneClose').addEventListener('click', function(){ inqShow(false); });
   if($('inqModal')) $('inqModal').addEventListener('click', function(e){ if(e.target === this) inqShow(false); });
@@ -2104,6 +2297,7 @@
       rec.via = via;
       inqSave(rec);
       inqSending = false;
+      guideOnClose = '';
       inqShowDone(rec);
     });
   });
