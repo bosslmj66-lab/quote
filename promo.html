@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WDPK5PR49R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-WDPK5PR49R');
+</script>
 <title>하늘정원더파티 | 돌잔치·연회홀·출장 케이터링 안내</title>
 <meta name="description" content="4개 단독홀 · 프리미엄 뷔페 · 서울/경기 출장 케이터링 · 조건만 고르면 바로 나오는 예상 견적 &amp; 500대 무료 주차" />
 <meta name="theme-color" content="#14161a" />
@@ -2566,6 +2574,44 @@
   window.addEventListener('pageshow', function(e){
     if(e.persisted) resetEstimateInputs();
   });
+})();
+</script>
+<script>
+/* GA4 이벤트 측정: 전화 클릭 · 견적 시작 · 상담 신청 완료 */
+(function(){
+  function track(name, params){
+    try{ if(typeof gtag === 'function') gtag('event', name, params || {}); }catch(e){}
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var a = (t && t.closest) ? t.closest('a[href^="tel:"]') : null;
+    if(a) track('phone_click', { link_text: (a.textContent || '').trim().slice(0, 50) });
+    var c = (t && t.closest) ? t.closest('.js-open-inq, #btnInquiry') : null;
+    if(c) track('consultation_open', { link_text: (c.textContent || '').trim().slice(0, 50) });
+  });
+  var estimateStarted = false;
+  var estimate = document.getElementById('estimate');
+  if(estimate){
+    var start = function(){
+      if(estimateStarted) return;
+      estimateStarted = true;
+      track('estimate_start');
+    };
+    estimate.addEventListener('input', start);
+    estimate.addEventListener('change', start);
+    estimate.addEventListener('click', function(e){
+      var t = e.target;
+      if(t && t.closest && t.closest('.tab, .hall-pick, button')) start();
+    });
+  }
+  var done = document.getElementById('inqDone');
+  if(done && window.MutationObserver){
+    var wasHidden = done.hidden;
+    new MutationObserver(function(){
+      if(wasHidden && !done.hidden) track('generate_lead', { method: 'online_consultation' });
+      wasHidden = done.hidden;
+    }).observe(done, { attributes: true, attributeFilter: ['hidden'] });
+  }
 })();
 </script>
 </body>
