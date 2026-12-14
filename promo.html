@@ -667,7 +667,7 @@
               <div class="field">
                 <span class="lab">행사 종류</span>
                 <div class="seg" id="eventTypes">
-                  <button type="button" data-v="돌잔치" aria-pressed="true">돌잔치 · 백일</button>
+                  <button type="button" data-v="돌잔치" aria-pressed="false">돌잔치 · 백일</button>
                   <button type="button" data-v="칠순·고희연" aria-pressed="false">칠순 · 고희연</button>
                   <button type="button" data-v="가족·친목 연회" aria-pressed="false">가족 · 친목 연회</button>
                   <button type="button" data-v="기업·단체" aria-pressed="false">기업 · 단체</button>
@@ -677,7 +677,7 @@
                    날짜는 빈 공란에서 시작해 달력으로 직접 고르고, 그 뒤에 시간과 홀이 열린다. -->
               <div class="field hall-step" id="stepDate">
                 <label for="hDate" class="step-lab"><span class="step-no">1</span>희망 날짜 <span class="hint">달력에서 선택</span></label>
-                <input type="date" id="hDate" />
+                <input type="date" id="hDate" autocomplete="off" />
                 <p class="gate-hint" id="hDateHint">📅 달력에서 희망 날짜를 선택해 주세요.</p>
               </div>
               <div class="field hall-step" id="stepSlot">
@@ -691,7 +691,8 @@
               </div>
               <div class="field hall-step" id="stepHall">
                 <label for="hHall" class="step-lab"><span class="step-no">3</span>희망 홀</label>
-                <select id="hHall" disabled>
+                <select id="hHall" autocomplete="off" disabled>
+                  <option value="" selected>희망 홀을 선택해 주세요</option>
                   <option value="recommend">미정 — 추천해 주세요</option>
                   <option value="aria">아리아홀 · 전통상차림 (30~80석)</option>
                   <option value="violet">바이올렛홀 · 현대식상차림 (최대 100석)</option>
@@ -703,22 +704,23 @@
               </div>
               <div class="field">
                 <label for="hRent">홀 대관료 <span class="hint">2시간 30분 · 원</span></label>
-                <input type="number" id="hRent" min="0" max="20000000" step="10000" value="250000" inputmode="numeric" />
+                <input type="number" id="hRent" autocomplete="off" min="0" max="20000000" step="10000" inputmode="numeric" />
                 <p class="fhint">홀을 고르면 기본 대관료(250,000원)가 채워집니다. 필요하면 직접 고쳐 주세요.</p>
               </div>
               <div class="row2">
                 <div class="field">
                   <label for="hAdult">성인 인원 <span class="hint">명</span></label>
-                  <input type="number" id="hAdult" min="0" max="500" step="1" value="80" inputmode="numeric" />
+                  <input type="number" id="hAdult" autocomplete="off" min="0" max="500" step="1" inputmode="numeric" />
                 </div>
                 <div class="field">
                   <label for="hChild">소인 인원 <span class="hint">5세~초등생 · 명</span></label>
-                  <input type="number" id="hChild" min="0" max="200" step="1" value="10" inputmode="numeric" />
+                  <input type="number" id="hChild" autocomplete="off" min="0" max="200" step="1" inputmode="numeric" />
                 </div>
               </div>
               <div class="field">
                 <label for="hDrink">음료 · 주류</label>
-                <select id="hDrink">
+                <select id="hDrink" autocomplete="off">
+                  <option value="" selected>선택해 주세요</option>
                   <option value="0">미포함 — 현장 정산</option>
                   <option value="2000">음료만 (1인 2,000원)</option>
                   <option value="7000">음료 + 주류 (1인 7,000원)</option>
@@ -726,7 +728,8 @@
               </div>
               <div class="field">
                 <label for="hDeco">상차림 · 포토존</label>
-                <select id="hDeco">
+                <select id="hDeco" autocomplete="off">
+                  <option value="" selected>선택해 주세요</option>
                   <option value="350000">기본 상차림 (350,000원)</option>
                   <option value="550000">풀 패키지 상차림 (550,000원)</option>
                   <option value="0">사용 안 함</option>
@@ -735,20 +738,22 @@
               <div class="field">
                 <label for="hSoundSel">음향장비</label>
                 <div class="row2">
-                  <select id="hSoundSel">
+                  <select id="hSoundSel" autocomplete="off">
+                  <option value="" selected>선택해 주세요</option>
                     <option value="0">기본 포함</option>
                     <option value="norae">노래방 기기</option>
                     <option value="mic">음향·마이크</option>
                     <option value="etc">기타 장비</option>
                     <option value="none">사용 안 함</option>
                   </select>
-                  <input type="number" id="hSoundFee" min="0" max="20000000" step="10000" value="0" placeholder="사용료 (원)" inputmode="numeric" />
+                  <input type="number" id="hSoundFee" autocomplete="off" min="0" max="20000000" step="10000" placeholder="사용료 (원)" inputmode="numeric" />
                 </div>
                 <p class="fhint">추가 장비 사용료를 적어 주세요. ‘기본 포함’이면 음향·조명·무대가 포함됩니다.</p>
               </div>
               <div class="field" style="margin-bottom:0">
                 <label for="hBanner">현수막</label>
-                <select id="hBanner">
+                <select id="hBanner" autocomplete="off">
+                  <option value="" selected>선택해 주세요</option>
                   <option value="0">사용 안 함</option>
                   <option value="ask">사용 — 제작비 별도 상담</option>
                 </select>
@@ -759,11 +764,11 @@
               <div class="row2">
                 <div class="field">
                   <label for="cDate">행사 날짜</label>
-                  <input type="date" id="cDate" />
+                  <input type="date" id="cDate" autocomplete="off" />
                 </div>
                 <div class="field">
                   <label for="cGuests">예상 인원 <span class="hint">명</span></label>
-                  <input type="number" id="cGuests" min="10" max="1000" step="1" value="60" inputmode="numeric" />
+                  <input type="number" id="cGuests" autocomplete="off" min="10" max="1000" step="1" inputmode="numeric" />
                 </div>
               </div>
               <div class="field">
@@ -772,7 +777,7 @@
               </div>
               <div class="field">
                 <label for="cMenu">메뉴 구성</label>
-                <select id="cMenu"></select>
+                <select id="cMenu" autocomplete="off"></select>
                 <p class="fhint" id="cMenuVatHint"></p>
               </div>
               <div class="ms" id="cMenuSheet" aria-live="polite">
@@ -784,7 +789,8 @@
               </div>
               <div class="field">
                 <label for="cDrink">음료 <span class="hint">1인 기준</span></label>
-                <select id="cDrink">
+                <select id="cDrink" autocomplete="off">
+                  <option value="" selected>선택해 주세요</option>
                   <option value="0">미포함</option>
                   <option value="2000">음료 포함 (1인 2,000원)</option>
                   <option value="3000">탄산·생수 무제한 (1인 3,000원)</option>
@@ -794,13 +800,14 @@
               <div class="field">
                 <label for="cSoundSel">음향장비 <span class="hint">현장 대여료 · 원</span></label>
                 <div class="row2">
-                  <select id="cSoundSel">
+                  <select id="cSoundSel" autocomplete="off">
+                  <option value="" selected>선택해 주세요</option>
                     <option value="0">미사용</option>
                     <option value="mic">음향·마이크</option>
                     <option value="norae">노래방 기기</option>
                     <option value="etc">기타 장비</option>
                   </select>
-                  <input type="number" id="cSoundFee" min="0" max="20000000" step="10000" value="0" placeholder="사용료 (원)" inputmode="numeric" />
+                  <input type="number" id="cSoundFee" autocomplete="off" min="0" max="20000000" step="10000" placeholder="사용료 (원)" inputmode="numeric" />
                 </div>
                 <p class="fhint">현장에 가져갈 음향장비 대여료를 적어 주세요.</p>
               </div>
@@ -808,16 +815,16 @@
                 <label for="cAlc1Name">주류 1 <span class="hint">이름 · 수량(병) · 단가(원)</span></label>
                 <div class="tr3">
                   <input type="text" id="cAlc1Name" placeholder="예: 소주" autocomplete="off" />
-                  <input type="number" id="cAlc1Qty" min="0" max="2000" step="1" value="0" placeholder="수량" inputmode="numeric" />
-                  <input type="number" id="cAlc1Unit" min="0" max="1000000" step="500" value="5000" placeholder="단가" inputmode="numeric" />
+                  <input type="number" id="cAlc1Qty" autocomplete="off" min="0" max="2000" step="1" placeholder="수량" inputmode="numeric" />
+                  <input type="number" id="cAlc1Unit" autocomplete="off" min="0" max="1000000" step="500" placeholder="단가" inputmode="numeric" />
                 </div>
               </div>
               <div class="field" style="margin-bottom:0">
                 <label for="cAlc2Name">주류 2 <span class="hint">이름 · 수량(병) · 단가(원)</span></label>
                 <div class="tr3">
                   <input type="text" id="cAlc2Name" placeholder="예: 맥주" autocomplete="off" />
-                  <input type="number" id="cAlc2Qty" min="0" max="2000" step="1" value="0" placeholder="수량" inputmode="numeric" />
-                  <input type="number" id="cAlc2Unit" min="0" max="1000000" step="500" value="5000" placeholder="단가" inputmode="numeric" />
+                  <input type="number" id="cAlc2Qty" autocomplete="off" min="0" max="2000" step="1" placeholder="수량" inputmode="numeric" />
+                  <input type="number" id="cAlc2Unit" autocomplete="off" min="0" max="1000000" step="500" placeholder="단가" inputmode="numeric" />
                 </div>
               </div>
             </div>
@@ -1668,11 +1675,11 @@
       if(hallSlot && slotFull(hallSlot)){
         toast('⏰ ' + SLOTS[hallSlot] + '는 이미 전 홀 예약이 마감되었습니다. 다른 시간을 골라 주세요.');
         hallSlot = '';
-        hEl.value = 'recommend';
+        hEl.value = '';
       }
       var hv = hEl.value;
       if(hv && hv !== 'recommend' && availState === 'ok' && availBooked(hallSlot).indexOf(hv) >= 0){
-        hEl.value = 'recommend';
+        hEl.value = '';
         toast('🔒 ' + (HALLS[hv] ? HALLS[hv].name : '선택한 홀') + '은(는) 이 시간대에 이미 예약이 마감되었습니다. 다른 홀을 골라 주세요.');
       }
     }
@@ -1687,7 +1694,7 @@
     paintHallOptions();
     $('stepDate').classList.toggle('done', hasDate);
     $('stepSlot').classList.toggle('done', !!hallSlot);
-    $('stepHall').classList.toggle('done', hallOk && hEl.value !== 'recommend');
+    $('stepHall').classList.toggle('done', hallOk && !!hEl.value && hEl.value !== 'recommend');
 
     var dh = $('hDateHint'), sh = $('hSlotHint'), hh = $('hHallHint');
     if(dh){
@@ -1742,7 +1749,10 @@
       });
       cMenu.appendChild(og);
     });
-    cMenu.value = 'g50';
+    var ph = document.createElement('option');
+    ph.value = ''; ph.textContent = '메뉴를 선택해 주세요'; ph.selected = true;
+    cMenu.insertBefore(ph, cMenu.firstChild);
+    cMenu.value = '';
   })();
 
   /* ── 탭 ── */
@@ -1759,7 +1769,7 @@
   $('tabCatering').addEventListener('click', function(){ switchTab('catering'); });
 
   /* ── 행사 종류 ── */
-  var eventType = '돌잔치';
+  var eventType = '';
   document.getElementById('eventTypes').addEventListener('click', function(e){
     var b = e.target.closest('button');
     if(!b) return;
@@ -1773,7 +1783,7 @@
 
   function hallFor(guests){
     var sel = $('hHall').value;
-    if(sel !== 'recommend') return HALLS[sel];
+    if(sel && sel !== 'recommend' && HALLS[sel]) return HALLS[sel];
     var order = ['aria','violet','green','gold','combo'];
     for(var i = 0; i < order.length; i++){
       if(guests <= HALLS[order[i]].max) return HALLS[order[i]];
@@ -1847,19 +1857,19 @@
 
       state.sum = '[하늘정원더파티 중랑점 상담 요청]\n' +
         '· 구분: 연회장(홀) 행사\n' +
-        '· 행사: ' + eventType + ' · ' + when + '\n' +
+        '· 행사: ' + (eventType || '행사 종류 미정') + ' · ' + when + '\n' +
         '· 인원: 성인 ' + a + '명' + (c ? ' / 소인 ' + c + '명' : '') + '\n' +
         '· 희망 홀: ' + (h.name) + ' (' + h.cap + ')' + ($('hHall').value === 'recommend' ? ' — 추천' : '') + '\n' +
         '· 홀 대관료: ' + won(rent) + '원 (2시간 30분)\n' +
-        '· 음료·주류: ' + ($('hDrink').selectedOptions[0].textContent) + '\n' +
+        '· 음료·주류: ' + (($('hDrink').selectedOptions[0] ? $('hDrink').selectedOptions[0].textContent : '미선택')) + '\n' +
         '· 음향장비: ' + soundText(sound, '기본 음향·조명 포함') + '\n' +
-        '· 상차림: ' + ($('hDeco').selectedOptions[0].textContent) + '\n' +
+        '· 상차림: ' + (($('hDeco').selectedOptions[0] ? $('hDeco').selectedOptions[0].textContent : '미선택')) + '\n' +
         '· 현수막: ' + (banner === 'ask' ? '사용' : '사용 안 함') + '\n' +
         '· 예상 금액: ' + won(total) + '원 (VAT 포함, 예상)\n' +
         '문의: 02-978-6677';
     }else{
       var g = Math.max(0, Math.round(num($('cGuests'))));
-      var m = MENUS.filter(function(x){ return x.v === cMenu.value; })[0] || MENUS[0];
+      var m = MENUS.filter(function(x){ return x.v === cMenu.value; })[0] || { p:0, n:'메뉴 미선택', d:'', vat:true };
       var vatEx = m.vat === false;
       if($('rVatLab')) $('rVatLab').textContent = vatEx ? '예상 공급가액 (VAT 별도)' : '예상 총액 (VAT 포함)';
       var cd = num($('cDrink'));
@@ -2166,24 +2176,15 @@
     var hEl = $('hDate');
     if(hEl){ hEl.value = ''; hEl.min = today; }
     var cEl = $('cDate');
-    if(cEl){ cEl.value = iso(d); cEl.min = today; }
+    if(cEl){ cEl.value = ''; cEl.min = today; }
     updateHallFlow();
   })();
 
-  /* 저장된 선택 메뉴 스냅샷 복원 (새로고침해도 메뉴표 유지) */
-  (function restoreSelectedMenu(){
-    var saved = null;
-    try{ saved = JSON.parse(localStorage.getItem(MENU_SNAP_KEY) || 'null'); }catch(e){ saved = null; }
-    if(saved && saved.id && saved.sections && MENUS.some(function(m){ return m.v === saved.id; })){
-      /* 예전에 저장된 스냅샷에는 원본 메뉴판 경로가 없을 수 있어 지금 기준으로 채워 준다 */
-      saved.sheet = menuSheetOf(saved.id) || saved.sheet || '';
-      var sz = MENU_SHEET_SIZE[saved.id];
-      if(sz){ saved.sheetW = sz[0]; saved.sheetH = sz[1]; }
-      cMenu.value = saved.id;
-      saveMenuSnapshot(saved);
-    }else{
-      saveMenuSnapshot(menuSnapshotOf(MENUS.filter(function(m){ return m.v === cMenu.value; })[0]));
-    }
+  /* 새로 열 때는 이전 메뉴 선택을 복원하지 않고 빈 칸에서 시작한다 */
+  (function clearSelectedMenu(){
+    try{ localStorage.removeItem(MENU_SNAP_KEY); }catch(e){}
+    cMenu.value = '';
+    saveMenuSnapshot(null);
     renderSelectedMenuTable();
   })();
 
@@ -2541,10 +2542,30 @@
     window.addEventListener('load', fit);
   })();
 
-  /* 날짜가 이미 들어 있으면(링크로 열었을 때 등) 그 날짜 예약 현황도 바로 확인해 둔다 */
-  if($('hDate') && $('hDate').value) updateHallFlow();
-
-  render();
+  /* 새로고침·재방문·뒤로가기(bfcache) 시 이전 견적 입력이 남지 않게 모두 빈 칸으로 초기화 */
+  function resetEstimateInputs(){
+    ['hDate','hRent','hAdult','hChild','hSoundFee','cDate','cGuests','cPlace','cSoundFee',
+     'cAlc1Name','cAlc1Qty','cAlc1Unit','cAlc2Name','cAlc2Qty','cAlc2Unit'].forEach(function(id){
+      if($(id)) $(id).value = '';
+    });
+    ['hHall','hDrink','hDeco','hSoundSel','hBanner','cMenu','cDrink','cSoundSel'].forEach(function(id){
+      if($(id)) $(id).value = '';
+    });
+    hallSlot = '';
+    eventType = '';
+    [].forEach.call(document.querySelectorAll('#eventTypes button'), function(b){
+      b.setAttribute('aria-pressed', 'false');
+    });
+    try{ localStorage.removeItem(MENU_SNAP_KEY); }catch(e){}
+    saveMenuSnapshot(null);
+    renderSelectedMenuTable();
+    updateHallFlow();
+    render();
+  }
+  resetEstimateInputs();
+  window.addEventListener('pageshow', function(e){
+    if(e.persisted) resetEstimateInputs();
+  });
 })();
 </script>
 </body>
