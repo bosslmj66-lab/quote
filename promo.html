@@ -793,8 +793,17 @@
                 <input type="text" id="cPlace" placeholder="행사 장소를 적어 주세요" autocomplete="off" />
               </div>
               <div class="field">
+                <span class="lab">행사 성격</span>
+                <div class="seg" id="cMenuCats" role="group" aria-label="행사 성격">
+                  <button type="button" data-cat="다과 3종" data-label="다과" aria-pressed="false">다과</button>
+                  <button type="button" data-cat="웨딩 3종" data-label="예식" aria-pressed="false">예식</button>
+                  <button type="button" data-cat="일반 5종" data-label="일반행사 뷔페" aria-pressed="false">일반행사 뷔페</button>
+                </div>
+                <p class="fhint" id="cMenuCatHint">행사 성격을 먼저 고르시면 그 종류의 메뉴만 아래에 보입니다.</p>
+              </div>
+              <div class="field">
                 <label for="cMenu">메뉴 구성</label>
-                <select id="cMenu" autocomplete="off"></select>
+                <select id="cMenu" autocomplete="off" disabled></select>
                 <p class="fhint" id="cMenuVatHint"></p>
               </div>
               <div class="ms" id="cMenuSheet" aria-live="polite">
@@ -1735,27 +1744,28 @@
     }
   }
 
-  /* ── 메뉴 옵션 ── */
+  /* ── 메뉴 옵션: 행사 성격(다과·예식·일반행사 뷔페)을 먼저 고르면 그 종류 메뉴만 채운다 ── */
   var cMenu = $('cMenu');
-  (function(){
-    var groups = {};
-    MENUS.forEach(function(m){ (groups[m.g] = groups[m.g] || []).push(m); });
-    Object.keys(groups).forEach(function(g){
-      var og = document.createElement('optgroup');
-      og.label = g;
-      groups[g].forEach(function(m){
+  var cMenuCat = '', cMenuCatLabel = '';
+  function fillCateringMenus(cat){
+    cMenu.innerHTML = '';
+    var ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = cat ? '메뉴를 선택해 주세요' : '행사 성격을 먼저 선택해 주세요';
+    ph.selected = true;
+    cMenu.appendChild(ph);
+    if(cat){
+      MENUS.filter(function(m){ return m.g === cat; }).forEach(function(m){
         var o = document.createElement('option');
         o.value = m.v;
         o.textContent = m.n;
-        og.appendChild(o);
+        cMenu.appendChild(o);
       });
-      cMenu.appendChild(og);
-    });
-    var ph = document.createElement('option');
-    ph.value = ''; ph.textContent = '메뉴를 선택해 주세요'; ph.selected = true;
-    cMenu.insertBefore(ph, cMenu.firstChild);
+    }
     cMenu.value = '';
-  })();
+    cMenu.disabled = !cat;
+  }
+  fillCateringMenus('');
 
   /* ── 탭 ── */
   var tab = 'hall';
@@ -1901,6 +1911,7 @@
       var place = ($('cPlace').value || '').trim();
       state.sum = '[하늘정원더파티 상담 요청]\n' +
         '· 구분: 출장 케이터링\n' +
+        '· 행사 성격: ' + (cMenuCatLabel || '미선택') + '\n' +
         '· 행사: ' + ($('cDate').value || '날짜 미정') + (place ? ' · ' + place : '') + '\n' +
         '· 인원: ' + g + '명\n' +
         '· 메뉴: ' + m.n + ' (' + m.d + ') · ' + (vatEx ? '부가세 별도' : 'VAT 포함') + '\n' +
@@ -2064,6 +2075,22 @@
     selectMenuForQuote(cMenu.value);
     render();
   });
+  /* 행사 성격을 고르면 그 종류 메뉴만 드롭다운에 뜨고, 이전 메뉴 선택은 비운다 */
+  if($('cMenuCats')){
+    $('cMenuCats').addEventListener('click', function(e){
+      var b = e.target.closest('button[data-cat]');
+      if(!b) return;
+      cMenuCat = b.dataset.cat;
+      cMenuCatLabel = b.dataset.label || b.textContent.trim();
+      [].forEach.call(this.querySelectorAll('button'), function(x){
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      fillCateringMenus(cMenuCat);
+      selectMenuForQuote('');
+      if($('cMenuCatHint')) $('cMenuCatHint').textContent = cMenuCatLabel + ' 메뉴만 아래에 보입니다. 메뉴 구성을 골라 주세요.';
+      render();
+    });
+  }
 
   ['hAdult','hChild','hDrinkSoft','hDrinkSoju','hDrinkBeer','hDeco','hBanner','hHall','hDate','hRent','hSoundSel','cGuests','cDate','cPlace','cMenu','cDrinkSoft','cDrinkSoju','cDrinkBeer','cSoundSel'].forEach(function(id){
     var el = $(id);
@@ -2572,6 +2599,13 @@
     [].forEach.call(document.querySelectorAll('#eventTypes button'), function(b){
       b.setAttribute('aria-pressed', 'false');
     });
+    cMenuCat = '';
+    cMenuCatLabel = '';
+    [].forEach.call(document.querySelectorAll('#cMenuCats button'), function(b){
+      b.setAttribute('aria-pressed', 'false');
+    });
+    fillCateringMenus('');
+    if($('cMenuCatHint')) $('cMenuCatHint').textContent = '행사 성격을 먼저 고르시면 그 종류의 메뉴만 아래에 보입니다.';
     try{ localStorage.removeItem(MENU_SNAP_KEY); }catch(e){}
     saveMenuSnapshot(null);
     renderSelectedMenuTable();
