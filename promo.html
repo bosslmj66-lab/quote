@@ -516,22 +516,6 @@
           </h1>
           <p class="hero-lead">프라이빗 단독홀 연회부터 기업·단체·웨딩 출장 케이터링까지.<br>130여 종 뷔페와 넉넉한 무료 주차를 한자리에서,<br>조건만 고르시면 예상 견적이 바로 나옵니다.</p>
         </div>
-        <div class="hero-copy is-wide" aria-hidden="true">
-          <p class="hero-eyebrow">원하시는 장소에서 원하시는 최고급 파티를</p>
-          <p class="hero-title">
-            <span>원하시는 가격으로 인생 최고의 순간을</span>
-            <span>선물하는 케이터링 서비스</span>
-          </p>
-          <p class="hero-lead">호텔급 셰프 라이브 카빙부터 온장고 세팅·테이블 데코까지,<br>원하시는 공간에 그대로 차려 드립니다.</p>
-        </div>
-        <div class="hero-copy" aria-hidden="true">
-          <p class="hero-eyebrow">130여 종 셰프 직조리 프리미엄 뷔페</p>
-          <p class="hero-title">
-            <span>눈으로 먼저 반하고,</span>
-            <span>입으로 기억하는 만찬</span>
-          </p>
-          <p class="hero-lead">즉석 갈비찜과 신선한 제철 과일, 정갈한 한식·중식·양식·일식까지.<br>어르신부터 아이까지 모두가 만족하는 뷔페를 준비합니다.</p>
-        </div>
       </div>
       <ul class="hero-badges">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M4 21V10m16 11V10M2 10l10-6 10 6M8 21v-6m4 6v-6m4 6v-6"/></svg>단독홀 &amp; 출장 세팅</li>
@@ -1016,9 +1000,9 @@
 </div>
 
 <script>
-/* ── 대문 3컷 슬라이드 ──
-   배경 사진과 소제목·타이틀·설명을 함께 4.5초 간격으로 크로스페이드하고,
-   배지·버튼·하단 문구는 고정한다. 점 3개로 직접 넘길 수 있다. */
+/* ── 대문 사진 슬라이드 ──
+   제목 문구는 첫 문구로 고정하고, 배경 사진만 7초 간격으로 크로스페이드한다.
+   배지·버튼·하단 문구도 고정한다. 점 3개로 직접 넘길 수 있다. */
 (function(){
   "use strict";
   var hero = document.querySelector('.hero');
@@ -1026,10 +1010,10 @@
   var shots = [].slice.call(hero.querySelectorAll('.hero-shot'));
   var copies = [].slice.call(hero.querySelectorAll('.hero-copy'));
   var dots = [].slice.call(hero.querySelectorAll('.hero-dots button'));
-  var n = Math.min(shots.length, copies.length);
+  var n = shots.length;
   if(n < 2) return;
 
-  var DELAY = 4500, cur = 0, timer = 0, overHero = false, focusIn = false;
+  var DELAY = 7000, cur = 0, timer = 0, overHero = false, focusIn = false;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -1038,9 +1022,6 @@
     for(var i = 0; i < n; i++){
       var on = i === cur;
       shots[i].classList.toggle('is-on', on);
-      copies[i].classList.toggle('is-on', on);
-      if(on) copies[i].removeAttribute('aria-hidden');
-      else copies[i].setAttribute('aria-hidden', 'true');
       if(dots[i]){
         dots[i].classList.toggle('is-on', on);
         dots[i].setAttribute('aria-pressed', on ? 'true' : 'false');
