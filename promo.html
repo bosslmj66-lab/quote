@@ -330,7 +330,10 @@
   .inq-done .btn{margin-bottom:8px}
   .inq-note{min-height:16px;margin:8px 0 0;font-size:13px;color:#8ed6a6}
   .inq-note.warn{color:#e6c07a}
-  .inq-done .kakao-guide{margin:-2px 0 10px;font-size:13px;line-height:1.6;color:#c2baa9}
+  .inq-done .kakao-guide{margin:0 0 10px;font-size:13.5px;line-height:1.7;color:#e8dfc9;text-align:left}
+  .inq-done .kakao-guide b{color:#f4e7c9}
+  .inq textarea.kakao-text{min-height:168px;margin-bottom:10px;font-size:13.5px;line-height:1.65;text-align:left}
+  .inq-done .kakao-open.ready{box-shadow:0 0 0 3px rgba(201,168,106,.45)}
   @media (max-width:430px){
     .inq{padding:10px}
     .inq-in{padding:16px}
@@ -962,11 +965,16 @@
       <div class="ok" aria-hidden="true">✓</div>
       <h4>상담 신청이 접수되었습니다!</h4>
       <p>예약실(<a href="tel:029786677" style="color:#e3cb9c;font-weight:800">02-978-6677</a>)에서 확인 후 빠르게 연락드리겠습니다.<br>급하시면 아래 카카오톡·전화로 바로 이어 주세요.</p>
-      <button class="btn btn-gold" id="inqKakao" type="button">카카오톡으로도 이 견적 바로 보내기</button>
-      <p class="kakao-guide">누르면 견적이 복사되고 채팅방이 열립니다. 붙여 넣어 보내 주세요.</p>
+      <p class="kakao-guide"><b>카카오톡으로 상담 내용 보내기</b><br>
+      ① 아래 <b>상담 내용 복사하기</b>를 누르세요.<br>
+      ② <b>카카오톡 채팅방 열기</b>를 누르세요.<br>
+      ③ 채팅 입력칸을 길게 눌러 <b>붙여넣기</b> 후 전송하세요.</p>
+      <textarea class="kakao-text" id="kakaoText" readonly aria-label="카카오톡으로 보낼 상담 내용"></textarea>
+      <button class="btn btn-gold" id="inqKakaoCopy" type="button">① 상담 내용 복사하기</button>
+      <a class="btn btn-line kakao-open" id="inqKakaoOpen" href="https://pf.kakao.com/_RQxoxmX/chat" target="_blank" rel="noopener">② 카카오톡 채팅방 열기</a>
+      <p class="inq-note" id="inqNote" role="status"></p>
       <a class="btn btn-line" href="tel:029786677">예약실 바로 전화 (02-978-6677)</a>
       <button class="btn btn-ghost" id="inqDoneClose" type="button">닫기</button>
-      <p class="inq-note" id="inqNote"></p>
     </div>
   </div>
 </div>
@@ -2378,9 +2386,19 @@
       : '복사가 막혔습니다. 열린 카카오톡 채팅방에 문의 내용을 적어 주세요.';
     return ok;
   }
+  function inqKakaoText(){
+    if(!inqLast) return '';
+    return '[하늘정원더파티 상담 신청]\n' + inqLast.summary +
+      '\n\n· 성함: ' + inqLast.name + '\n· 연락처: ' + inqLast.phone +
+      (inqLast.msg ? '\n· 문의: ' + inqLast.msg : '');
+  }
   function inqShowDone(rec){
     if($('inqForm')) $('inqForm').hidden = true;
     if($('inqDone')) $('inqDone').hidden = false;
+    var kt = $('kakaoText');
+    if(kt) kt.value = inqKakaoText();
+    var ko = $('inqKakaoOpen');
+    if(ko) ko.classList.remove('ready');
     var note = $('inqNote');
     if(note){ note.className = 'inq-note'; note.textContent = ''; }
     var m = $('inqModal');
@@ -2463,13 +2481,40 @@
     });
   });
 
-  if($('inqKakao')) $('inqKakao').addEventListener('click', function(){
-    if(!inqLast) return;
-    var note = $('inqNote');
-    var text = inqLast.summary + '\n\n· 성함: ' + inqLast.name + '\n· 연락처: ' + inqLast.phone +
-      (inqLast.msg ? '\n· 문의: ' + inqLast.msg : '');
-    inqCopy(text, note);
-    window.open('https://pf.kakao.com/_RQxoxmX/chat', '_blank', 'noopener');
+  var kakaoCopied = false;
+  function kakaoCopyDone(ok){
+    kakaoCopied = !!ok;
+    var note = $('inqNote'), ko = $('inqKakaoOpen');
+    if(note){
+      note.className = ok ? 'inq-note' : 'inq-note warn';
+      note.textContent = ok
+        ? '복사됐습니다. 이제 ② 카카오톡 채팅방 열기를 누르고, 입력칸을 길게 눌러 붙여넣어 주세요.'
+        : '자동 복사가 막혔습니다. 위 상담 내용을 길게 눌러 전체 선택 후 복사한 뒤, ② 채팅방에서 붙여넣어 주세요.';
+    }
+    if(ko) ko.classList.toggle('ready', !!ok);
+  }
+  if($('inqKakaoCopy')) $('inqKakaoCopy').addEventListener('click', function(){
+    var text = inqKakaoText();
+    if(!text) return;
+    var kt = $('kakaoText');
+    if(kt) kt.value = text;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ kakaoCopyDone(true); },
+        function(){ kakaoCopyDone(inqCopy(text, null)); });
+    }else{
+      kakaoCopyDone(inqCopy(text, null));
+    }
+  });
+  if($('kakaoText')) $('kakaoText').addEventListener('click', function(){
+    this.focus(); this.select();
+    try{ this.setSelectionRange(0, this.value.length); }catch(e){}
+  });
+  if($('inqKakaoOpen')) $('inqKakaoOpen').addEventListener('click', function(){
+    /* 복사를 건너뛰고 바로 열면 내용이 안 따라가므로, 열기 직전 한 번 더 복사해 둔다 */
+    if(!kakaoCopied){
+      var text = inqKakaoText();
+      if(text) kakaoCopyDone(inqCopy(text, null));
+    }
   });
 
   /* ── 섹션 타이틀은 모바일에서도 한 줄 ────────────────
