@@ -330,6 +330,7 @@
   .inq-done .btn{margin-bottom:8px}
   .inq-note{min-height:16px;margin:8px 0 0;font-size:13px;color:#8ed6a6}
   .inq-note.warn{color:#e6c07a}
+  .inq-done .kakao-guide{margin:-2px 0 10px;font-size:13px;line-height:1.6;color:#c2baa9}
   @media (max-width:430px){
     .inq{padding:10px}
     .inq-in{padding:16px}
@@ -809,7 +810,7 @@
                 </div>
                 <p class="fhint">선택하지 않으시면 미포함 — 현장 정산입니다.</p>
               </div>
-              <div class="field">
+              <div class="field" style="margin-bottom:0">
                 <label for="cSoundSel">음향장비</label>
                 <select id="cSoundSel" autocomplete="off">
                   <option value="" selected>선택해 주세요</option>
@@ -818,22 +819,6 @@
                   <option value="norae">노래방기기 (250,000원)</option>
                 </select>
                 <p class="fhint">밴드·노래방기기를 고르시면 사용료가 예상 금액에 반영됩니다.</p>
-              </div>
-              <div class="field">
-                <label for="cAlc1Name">주류 1 <span class="hint">이름 · 수량(병) · 단가(원)</span></label>
-                <div class="tr3">
-                  <input type="text" id="cAlc1Name" placeholder="예: 소주" autocomplete="off" />
-                  <input type="number" id="cAlc1Qty" autocomplete="off" min="0" max="2000" step="1" placeholder="수량" inputmode="numeric" />
-                  <input type="number" id="cAlc1Unit" autocomplete="off" min="0" max="1000000" step="500" placeholder="단가" inputmode="numeric" />
-                </div>
-              </div>
-              <div class="field" style="margin-bottom:0">
-                <label for="cAlc2Name">주류 2 <span class="hint">이름 · 수량(병) · 단가(원)</span></label>
-                <div class="tr3">
-                  <input type="text" id="cAlc2Name" placeholder="예: 맥주" autocomplete="off" />
-                  <input type="number" id="cAlc2Qty" autocomplete="off" min="0" max="2000" step="1" placeholder="수량" inputmode="numeric" />
-                  <input type="number" id="cAlc2Unit" autocomplete="off" min="0" max="1000000" step="500" placeholder="단가" inputmode="numeric" />
-                </div>
               </div>
             </div>
           </div>
@@ -978,6 +963,7 @@
       <h4>상담 신청이 접수되었습니다!</h4>
       <p>예약실(<a href="tel:029786677" style="color:#e3cb9c;font-weight:800">02-978-6677</a>)에서 확인 후 빠르게 연락드리겠습니다.<br>급하시면 아래 카카오톡·전화로 바로 이어 주세요.</p>
       <button class="btn btn-gold" id="inqKakao" type="button">카카오톡으로도 이 견적 바로 보내기</button>
+      <p class="kakao-guide">누르면 견적이 복사되고 채팅방이 열립니다. 붙여 넣어 보내 주세요.</p>
       <a class="btn btn-line" href="tel:029786677">예약실 바로 전화 (02-978-6677)</a>
       <button class="btn btn-ghost" id="inqDoneClose" type="button">닫기</button>
       <p class="inq-note" id="inqNote"></p>
@@ -1799,7 +1785,7 @@
     return HALLS.combo;
   }
 
-  /* ── 음향장비 · 주류 칸 읽기 ── */
+  /* ── 음향장비 칸 읽기 ── */
   var SOUND_NAME = { band:'밴드', norae:'노래방기기' };
   var SOUND_FEE = { band:500000, norae:250000 };
   function soundInfo(selId){
@@ -1817,14 +1803,6 @@
     if(s.fee > 0) return (s.name ? s.name + ' ' : '') + won(s.fee) + '원';
     return s.name ? s.name + ' — 별도 상담' : baseLabel;
   }
-  function alcInfo(i){
-    var nameEl = $('cAlc' + i + 'Name');
-    var name = nameEl ? (nameEl.value || '').trim() : '';
-    var qty = Math.max(0, Math.round(num($('cAlc' + i + 'Qty'))));
-    var unit = Math.max(0, Math.round(num($('cAlc' + i + 'Unit'))));
-    return { name:name, label:'주류 ' + i, qty:qty, unit:unit, total: qty * unit };
-  }
-
   function drinkInfo(prefix){
     var items=[];
     if($(prefix+'DrinkSoft') && $(prefix+'DrinkSoft').checked) items.push({name:'음료',price:2000});
@@ -1891,19 +1869,15 @@
       var vatEx = m.vat === false;
       if($('rVatLab')) $('rVatLab').textContent = vatEx ? '예상 공급가액 (VAT 별도)' : '예상 총액 (VAT 포함)';
       var drinkInfoC = drinkInfo('c'); var cd = drinkInfoC.per;
-      var alc1 = alcInfo(1), alc2 = alcInfo(2);
       var sound = soundInfo('cSoundSel');
       var food = m.p * g;
       var drinkTotal = cd * g;
-      total = food + drinkTotal + alc1.total + alc2.total + sound.fee;
+      total = food + drinkTotal + sound.fee;
       per = g ? Math.round(total / g / 100) * 100 : 0;
 
       lines.push(['뷔페 ' + won(m.p) + '원 × ' + g + '명', won(food) + '원']);
       if(drinkTotal) lines.push(['음료·주류 ' + drinkInfoC.label + ' × ' + g + '명', won(drinkTotal) + '원']);
       else lines.push(['음료·주류', '미포함']);
-      [alc1, alc2].forEach(function(x){
-        lines.push([x.label + (x.name ? ' · ' + x.name : '') + (x.qty ? ' ' + x.qty + '병 × ' + won(x.unit) + '원' : ''), x.total ? won(x.total) + '원' : '미포함']);
-      });
       lines.push([sound.name ? '음향장비 · ' + sound.name : '음향장비', sound.fee ? won(sound.fee) + '원' : '미사용']);
       lines.push(['출장 · 운반비', '거리별 별도']);
       lines.push(['현장 세팅비', '현장 조건에 따라 별도']);
@@ -1923,8 +1897,6 @@
         '· 인원: ' + g + '명\n' +
         '· 메뉴: ' + m.n + ' (' + m.d + ') · ' + (vatEx ? '부가세 별도' : 'VAT 포함') + '\n' +
         '· 음료·주류: ' + drinkInfoC.label + '\n' +
-        '· 주류 1: ' + (alc1.total ? (alc1.name || alc1.label) + ' ' + alc1.qty + '병 × ' + won(alc1.unit) + '원' : '미포함') + '\n' +
-        '· 주류 2: ' + (alc2.total ? (alc2.name || alc2.label) + ' ' + alc2.qty + '병 × ' + won(alc2.unit) + '원' : '미포함') + '\n' +
         '· 음향장비: ' + (sound.fee ? (sound.name ? sound.name + ' ' : '') + won(sound.fee) + '원' : (sound.name ? sound.name + ' — 상담' : '미사용')) + '\n' +
         '· 예상 금액: ' + won(total) + '원 (' + (vatEx ? 'VAT 별도 · 10% 추가, 예상' : 'VAT 포함, 예상') + ' · 출장비 별도)\n' +
         '문의: 02-978-6677';
@@ -2085,7 +2057,7 @@
     render();
   });
 
-  ['hAdult','hChild','hDrinkSoft','hDrinkSoju','hDrinkBeer','hDeco','hBanner','hHall','hDate','hRent','hSoundSel','cGuests','cDate','cPlace','cMenu','cDrinkSoft','cDrinkSoju','cDrinkBeer','cSoundSel','cAlc1Name','cAlc1Qty','cAlc1Unit','cAlc2Name','cAlc2Qty','cAlc2Unit'].forEach(function(id){
+  ['hAdult','hChild','hDrinkSoft','hDrinkSoju','hDrinkBeer','hDeco','hBanner','hHall','hDate','hRent','hSoundSel','cGuests','cDate','cPlace','cMenu','cDrinkSoft','cDrinkSoju','cDrinkBeer','cSoundSel'].forEach(function(id){
     var el = $(id);
     if(!el) return;
     el.addEventListener('input', render);
@@ -2359,28 +2331,6 @@
       return ok;
     });
   }
-  function inqPostFormFrame(url, qs){
-    /* 아주 오래된 브라우저용 마지막 수단 */
-    try{
-      var ifr = document.createElement('iframe');
-      ifr.name = 'inqPostFrame'; ifr.style.display = 'none';
-      document.body.appendChild(ifr);
-      var f = document.createElement('form');
-      f.method = 'POST'; f.action = url; f.target = 'inqPostFrame'; f.style.display = 'none';
-      qs.split('&').forEach(function(pair){
-        var i = pair.indexOf('=');
-        if(i < 0) return;
-        var inp = document.createElement('input');
-        inp.type = 'hidden';
-        inp.name = decodeURIComponent(pair.slice(0, i).replace(/\+/g, ' '));
-        inp.value = decodeURIComponent(pair.slice(i + 1).replace(/\+/g, ' '));
-        f.appendChild(inp);
-      });
-      document.body.appendChild(f);
-      f.submit();
-      return true;
-    }catch(e){ return false; }
-  }
   function inqPostForm(rec){
     var body = new URLSearchParams();
     body.append(INQ_ENTRY.name, rec.name);
@@ -2389,20 +2339,26 @@
     body.append(INQ_ENTRY.summary, rec.summary + (rec.msg ? '\n· 손님 문의: ' + rec.msg : ''));
     body.append(INQ_ENTRY.memo, rec.msg || '');
     var url = INQ_FORM_POST + '?fvv=1&pageHistory=0', qs = body.toString();
-    if(typeof fetch !== 'function') return Promise.resolve(inqPostFormFrame(url, qs));
+    if(typeof fetch !== 'function') return Promise.resolve(false);
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 8000) : 0;
     return fetch(url, {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
       body: qs,
-      cache: 'no-store'
-    }).then(function(){ return true; }, function(){ return inqPostFormFrame(url, qs); });
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(){ if(timer) clearTimeout(timer); return true; },
+            function(){ if(timer) clearTimeout(timer); return false; });
   }
   function inqDeliver(rec){
     return inqPostScript(rec).then(function(ok){
       if(ok) return 'sheet';
-      return inqPostForm(rec).then(function(){ return 'form'; });
-    }, function(){ return inqPostForm(rec).then(function(){ return 'form'; }); });
+      return inqPostForm(rec).then(function(sent){ return sent ? 'form' : null; });
+    }, function(){
+      return inqPostForm(rec).then(function(sent){ return sent ? 'form' : null; });
+    });
   }
   function inqCopy(text, note){
     var ok = false;
@@ -2493,10 +2449,15 @@
     var b = $('inqSubmit');
     b.disabled = true; b.textContent = '접수 중…';
 
-    inqDeliver(rec).then(function(via){ return via; }, function(){ return 'local'; }).then(function(via){
-      rec.via = via;
+    inqDeliver(rec).then(function(via){ return via; }, function(){ return null; }).then(function(via){
+      rec.via = via || 'failed';
       inqSave(rec);
       inqSending = false;
+      if(!via){
+        b.disabled = false; b.textContent = '다시 신청하기';
+        inqError('전송에 실패했습니다. 인터넷 연결을 확인하고 다시 눌러 주시거나, 예약실 02-978-6677로 전화 주세요.');
+        return;
+      }
       guideOnClose = '';
       inqShowDone(rec);
     });
@@ -2554,8 +2515,7 @@
 
   /* 새로고침·재방문·뒤로가기(bfcache) 시 이전 견적 입력이 남지 않게 모두 빈 칸으로 초기화 */
   function resetEstimateInputs(){
-    ['hDate','hRent','hAdult','hChild','cDate','cGuests','cPlace',
-     'cAlc1Name','cAlc1Qty','cAlc1Unit','cAlc2Name','cAlc2Qty','cAlc2Unit'].forEach(function(id){
+    ['hDate','hRent','hAdult','hChild','cDate','cGuests','cPlace'].forEach(function(id){
       if($(id)) $(id).value = '';
     });
     ['hHall','hDeco','hSoundSel','hBanner','cMenu','cSoundSel'].forEach(function(id){
@@ -2580,7 +2540,7 @@
 })();
 </script>
 <script>
-/* GA4 이벤트 측정: 전화 클릭 · 견적 시작 · 상담 신청 완료 */
+/* GA4 이벤트 측정: 전화 클릭 · 견적 시작 · 상담 신청 완료(전송 성공 시에만 완료 화면이 열리므로 generate_lead도 성공 시에만 기록) */
 (function(){
   function track(name, params){
     try{ if(typeof gtag === 'function') gtag('event', name, params || {}); }catch(e){}
