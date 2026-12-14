@@ -745,18 +745,14 @@
               </div>
               <div class="field">
                 <label for="hSoundSel">음향장비</label>
-                <div class="row2">
-                  <select id="hSoundSel" autocomplete="off">
+                <select id="hSoundSel" autocomplete="off">
                   <option value="" selected>선택해 주세요</option>
-                    <option value="0">기본 포함</option>
-                    <option value="norae">노래방 기기</option>
-                    <option value="mic">음향·마이크</option>
-                    <option value="etc">기타 장비</option>
-                    <option value="none">사용 안 함</option>
-                  </select>
-                  <input type="number" id="hSoundFee" autocomplete="off" min="0" max="20000000" step="10000" placeholder="사용료 (원)" inputmode="numeric" />
-                </div>
-                <p class="fhint">추가 장비 사용료를 적어 주세요. ‘기본 포함’이면 음향·조명·무대가 포함됩니다.</p>
+                  <option value="0">기본 포함 (음향·조명·무대)</option>
+                  <option value="band">밴드 (500,000원)</option>
+                  <option value="norae">노래방기기 (250,000원)</option>
+                  <option value="none">사용 안 함</option>
+                </select>
+                <p class="fhint">밴드·노래방기기를 고르시면 사용료가 예상 금액에 반영됩니다.</p>
               </div>
               <div class="field" style="margin-bottom:0">
                 <label for="hBanner">현수막</label>
@@ -806,18 +802,14 @@
                 </select>
               </div>
               <div class="field">
-                <label for="cSoundSel">음향장비 <span class="hint">현장 대여료 · 원</span></label>
-                <div class="row2">
-                  <select id="cSoundSel" autocomplete="off">
+                <label for="cSoundSel">음향장비</label>
+                <select id="cSoundSel" autocomplete="off">
                   <option value="" selected>선택해 주세요</option>
-                    <option value="0">미사용</option>
-                    <option value="mic">음향·마이크</option>
-                    <option value="norae">노래방 기기</option>
-                    <option value="etc">기타 장비</option>
-                  </select>
-                  <input type="number" id="cSoundFee" autocomplete="off" min="0" max="20000000" step="10000" placeholder="사용료 (원)" inputmode="numeric" />
-                </div>
-                <p class="fhint">현장에 가져갈 음향장비 대여료를 적어 주세요.</p>
+                  <option value="0">사용 안 함</option>
+                  <option value="band">밴드 (500,000원)</option>
+                  <option value="norae">노래방기기 (250,000원)</option>
+                </select>
+                <p class="fhint">밴드·노래방기기를 고르시면 사용료가 예상 금액에 반영됩니다.</p>
               </div>
               <div class="field">
                 <label for="cAlc1Name">주류 1 <span class="hint">이름 · 수량(병) · 단가(원)</span></label>
@@ -1800,11 +1792,12 @@
   }
 
   /* ── 음향장비 · 주류 칸 읽기 ── */
-  var SOUND_NAME = { norae:'노래방 기기', mic:'음향·마이크', etc:'기타 장비' };
-  function soundInfo(selId, feeId){
+  var SOUND_NAME = { band:'밴드', norae:'노래방기기' };
+  var SOUND_FEE = { band:500000, norae:250000 };
+  function soundInfo(selId){
     var el = $(selId);
     var v = el ? el.value : '0';
-    var fee = Math.max(0, Math.round(num($(feeId))));
+    var fee = SOUND_FEE[v] || 0;
     return {
       none: v === 'none',
       name: SOUND_NAME[v] || '',
@@ -1836,7 +1829,7 @@
       var drink = num($('hDrink'));
       var deco = num($('hDeco'));
       var rent = Math.max(0, Math.round(num($('hRent'))));
-      var sound = soundInfo('hSoundSel', 'hSoundFee');
+      var sound = soundInfo('hSoundSel');
       var banner = $('hBanner').value;
       var mealA = a * ADULT, mealC = c * CHILD;
       var when = hallWhenText();
@@ -1882,7 +1875,7 @@
       if($('rVatLab')) $('rVatLab').textContent = vatEx ? '예상 공급가액 (VAT 별도)' : '예상 총액 (VAT 포함)';
       var cd = num($('cDrink'));
       var alc1 = alcInfo(1), alc2 = alcInfo(2);
-      var sound = soundInfo('cSoundSel', 'cSoundFee');
+      var sound = soundInfo('cSoundSel');
       var food = m.p * g;
       var drinkTotal = cd * g;
       total = food + drinkTotal + alc1.total + alc2.total + sound.fee;
@@ -2075,7 +2068,7 @@
     render();
   });
 
-  ['hAdult','hChild','hDrink','hDeco','hBanner','hHall','hDate','hRent','hSoundSel','hSoundFee','cGuests','cDate','cPlace','cMenu','cDrink','cSoundSel','cSoundFee','cAlc1Name','cAlc1Qty','cAlc1Unit','cAlc2Name','cAlc2Qty','cAlc2Unit'].forEach(function(id){
+  ['hAdult','hChild','hDrink','hDeco','hBanner','hHall','hDate','hRent','hSoundSel','cGuests','cDate','cPlace','cMenu','cDrink','cSoundSel','cAlc1Name','cAlc1Qty','cAlc1Unit','cAlc2Name','cAlc2Qty','cAlc2Unit'].forEach(function(id){
     var el = $(id);
     if(!el) return;
     el.addEventListener('input', render);
@@ -2552,7 +2545,7 @@
 
   /* 새로고침·재방문·뒤로가기(bfcache) 시 이전 견적 입력이 남지 않게 모두 빈 칸으로 초기화 */
   function resetEstimateInputs(){
-    ['hDate','hRent','hAdult','hChild','hSoundFee','cDate','cGuests','cPlace','cSoundFee',
+    ['hDate','hRent','hAdult','hChild','cDate','cGuests','cPlace',
      'cAlc1Name','cAlc1Qty','cAlc1Unit','cAlc2Name','cAlc2Qty','cAlc2Unit'].forEach(function(id){
       if($(id)) $(id).value = '';
     });
