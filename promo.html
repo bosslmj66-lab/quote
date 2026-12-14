@@ -207,6 +207,16 @@
   .slot-group button[aria-pressed="true"] small{color:#d8cfbc}
   .slot-group button:disabled{opacity:.55;background:#f3eee3;border-style:dashed;border-color:#d8cfbc;color:#9a9284;cursor:not-allowed}
   .slot-group button:not(:disabled):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  /* 실시간 예약 마감 표시 — 시간(부) 버튼 아래 한 줄 */
+  .slot-group button .slot-mark{display:block;font-size:9.5px;font-weight:800;line-height:1.25;letter-spacing:0;color:#8d8577;margin-top:1px}
+  .slot-group button .slot-mark[hidden]{display:none}
+  .slot-group button.slot-part .slot-mark{color:#a1723a}
+  .slot-group button.slot-full .slot-mark{color:#b4553c}
+  .slot-group button[aria-pressed="true"] .slot-mark{color:#d8cfbc}
+  .slot-group button:disabled.slot-full{opacity:.6}
+  .hall-full{margin:2px 0 0;font-size:11.5px;font-weight:800;color:#b4553c}
+  .hall-full[hidden]{display:none}
+  .hall.hall-off .hall-img img{filter:grayscale(.55) brightness(.98);opacity:.75}
   select:disabled{opacity:.6;background:#f3eee3;border-style:dashed;color:#8c8577;cursor:not-allowed;background-image:none}
   .gate-hint{margin:7px 0 0;font-size:11.5px;line-height:1.5;color:#a1723a;font-weight:700}
   .gate-hint.ok{color:#5a7d5f;font-weight:600}
@@ -1436,6 +1446,7 @@
         '<h3>' + h.name + '<small>' + h.en + '</small></h3>' +
         '<div class="hall-meta"><span>' + h.cap + '</span><span>2시간 30분</span><span>단독홀</span></div>' +
         '<p>' + h.desc + '</p>' +
+        '<p class="hall-full" data-full="' + k + '" hidden>⛔ 이 날짜·시간은 예약 마감입니다</p>' +
         '<button class="hall-pick" data-hall="' + k + '" type="button">이 홀로 견적 보기 →</button>' +
       '</div>';
     hallList.appendChild(el);
@@ -1443,6 +1454,18 @@
   hallList.addEventListener('click', function(e){
     var b = e.target.closest('button[data-hall]');
     if(!b) return;
+    /* 실시간 예약 마감 — 고른 날짜·시간에 이미 잡힌 홀이면 고르지 않고 안내만 한다 */
+    if(hallSlot && availState === 'ok' && availBooked(hallSlot).indexOf(b.dataset.hall) >= 0){
+      toast('🚫 해당 시간대는 이미 예약 마감되었습니다. 다른 시간이나 홀을 선택해 주세요.');
+      var hh0 = $('hHallHint');
+      if(hh0){
+        hh0.textContent = '🚫 ' + (HALLS[b.dataset.hall] ? HALLS[b.dataset.hall].name : '선택한 홀') +
+          '은(는) ' + slotText() + '에 이미 예약이 마감되었습니다. 다른 시간이나 홀을 선택해 주세요.';
+        hh0.classList.remove('ok');
+      }
+      nudgeStep('hall');
+      return;
+    }
     $('hHall').value = b.dataset.hall;
     var picked = HALLS[b.dataset.hall];
     if(picked && picked.rent) $('hRent').value = picked.rent;
@@ -1503,18 +1526,163 @@
     setTimeout(function(){ box.classList.remove('need'); }, 2600);
   }
 
+  /* ── 실시간 예약 마감 (예약장부 연동) ────────────────────────────
+     날짜를 고르면 예약장부(Apps Script ?action=availability)에 그 날짜로 잡힌 홀만
+     받아 온다. 돌아오는 값은 시간대별 '예약된 홀 코드' 뿐이고 고객 정보는 없다.
+     이미 예약된 시간(부)·홀은 고를 수 없게 잠그고, 못 받아 오면(네트워크·지연)
+     모든 홀을 열어 두고 예약실에서 확인해 드린다고 안내한다. */
+  var AVAIL_HALLS = ['aria', 'violet', 'green', 'gold', 'combo'];
+  var AVAIL_REAL = ['aria', 'violet', 'green', 'gold'];
+  var availCache = {};      // 'YYYY-MM-DD' → { '1부 (11:30)': ['gold', 'combo'], ... }
+  var availFail = {};       // 'YYYY-MM-DD' → 마지막 실패 시각(ms) — 1분 안에는 다시 묻지 않는다
+  var availDate = '';       // 지금 화면이 보고 있는 날짜
+  var availState = 'idle';  // idle | loading | ok | fail
+  var availSeq = 0;
+
+  function availBooked(slotNo){
+    if(availState !== 'ok' || !availDate) return [];
+    var day = availCache[availDate];
+    if(!day || !slotNo) return [];
+    return day[SLOTS[slotNo]] || [];
+  }
+  function allRealBooked(list){
+    for(var i = 0; i < AVAIL_REAL.length; i++){ if(list.indexOf(AVAIL_REAL[i]) < 0) return false; }
+    return true;
+  }
+  function slotFull(slotNo){
+    if(!slotNo || availState !== 'ok') return false;
+    return allRealBooked(availBooked(slotNo));
+  }
+  function slotLeft(slotNo){
+    var b = availBooked(slotNo);
+    return AVAIL_REAL.filter(function(k){ return b.indexOf(k) < 0; }).length;
+  }
+  function allSlotsFull(){
+    if(availState !== 'ok') return false;
+    return slotFull('1') && slotFull('2') && slotFull('3');
+  }
+
+  /* 그 날짜 현황을 아직 안 받았으면 받아 둔다(이미 받았으면 바로 쓴다) */
+  function ensureAvail(date){
+    if(!date){ availDate = ''; availState = 'idle'; return false; }
+    if(availCache[date]){ availDate = date; availState = 'ok'; return true; }
+    if(availDate === date && availState === 'loading') return false;
+    if(availFail[date] && (Date.now() - availFail[date]) < 60000){ availDate = date; availState = 'fail'; return false; }
+    availDate = date;
+    availState = 'loading';
+    var seq = ++availSeq;
+    var url = INQ_SHEET_API + '?action=availability&date=' + encodeURIComponent(date) + '&t=' + Date.now();
+    var ctrl = null;
+    try{ ctrl = ('AbortController' in window) ? new AbortController() : null; }catch(e){ ctrl = null; }
+    var timer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 9000);
+    fetch(url, ctrl ? { cache:'no-store', signal:ctrl.signal } : { cache:'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(d){
+        clearTimeout(timer);
+        if(seq !== availSeq) return;
+        if(!d || d.ok !== true || !d.booked) throw new Error('bad payload');
+        availCache[date] = d.booked;
+        availFail[date] = 0;
+        availState = 'ok';
+        updateHallFlow();
+      })
+      .catch(function(){
+        clearTimeout(timer);
+        if(seq !== availSeq) return;
+        availFail[date] = Date.now();
+        availState = 'fail';
+        updateHallFlow();
+        toast('ℹ️ 실시간 마감 확인이 지연되어 예약실에서 가능 여부를 확인해 드립니다.');
+      });
+    return false;
+  }
+
+  /* 시간(부) 버튼 아래에 전 홀 가능 / N곳 가능 / 전 홀 마감 을 적는다 */
+  function paintSlotMarks(){
+    var grp = $('hSlot');
+    if(!grp) return;
+    [].forEach.call(grp.querySelectorAll('button'), function(b){
+      var mark = b.querySelector('.slot-mark');
+      if(!mark){
+        mark = document.createElement('span');
+        mark.className = 'slot-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        b.appendChild(mark);
+      }
+      var no = b.dataset.slot, txt = '', cls = '';
+      if(availState === 'loading'){
+        txt = '확인 중';
+      }else if(availState === 'ok'){
+        var left = slotLeft(no);
+        if(left === 0){ txt = '전 홀 마감'; cls = 'slot-full'; }
+        else if(left === AVAIL_REAL.length){ txt = '전 홀 가능'; }
+        else { txt = left + '곳 가능'; cls = 'slot-part'; }
+      }
+      mark.textContent = txt;
+      mark.hidden = !txt;
+      b.classList.toggle('slot-full', cls === 'slot-full');
+      b.classList.toggle('slot-part', cls === 'slot-part');
+    });
+  }
+
+  /* 홀 목록·홀 카드에 '예약 마감'을 표시하고 그 홀은 고를 수 없게 한다 */
+  function paintHallOptions(){
+    var hEl = $('hHall');
+    if(!hEl) return;
+    var booked = availBooked(hallSlot);
+    [].forEach.call(hEl.options, function(o){
+      var base = o.getAttribute('data-base');
+      if(base === null){
+        base = String(o.textContent).replace(/ — (예약 마감|전 홀 마감)$/, '');
+        o.setAttribute('data-base', base);
+      }
+      if(!o.value){ o.textContent = base; return; }
+      if(o.value === 'recommend'){
+        var all = (availState === 'ok') && allRealBooked(booked);
+        o.disabled = all;
+        o.textContent = base + (all ? ' — 전 홀 마감' : '');
+        return;
+      }
+      var full = booked.indexOf(o.value) >= 0;
+      o.disabled = full;
+      o.textContent = base + (full ? ' — 예약 마감' : '');
+    });
+    [].forEach.call(document.querySelectorAll('.hall-full[data-full]'), function(p){
+      var f = booked.indexOf(p.getAttribute('data-full')) >= 0;
+      p.hidden = !f;
+      var card = p.closest('.hall');
+      if(card) card.classList.toggle('hall-off', f);
+    });
+  }
+
   function updateHallFlow(){
     var dEl = $('hDate'), grp = $('hSlot'), hEl = $('hHall');
     if(!dEl || !grp || !hEl) return;
     var hasDate = !!dEl.value;
     if(!hasDate) hallSlot = '';
+    ensureAvail(hasDate ? dEl.value : '');
+    /* 이미 받아 둔 예약 현황과 지금 고른 시간·홀이 어긋나면 초기화하고 알린다 */
+    if(hasDate){
+      if(hallSlot && slotFull(hallSlot)){
+        toast('⏰ ' + SLOTS[hallSlot] + '는 이미 전 홀 예약이 마감되었습니다. 다른 시간을 골라 주세요.');
+        hallSlot = '';
+        hEl.value = 'recommend';
+      }
+      var hv = hEl.value;
+      if(hv && hv !== 'recommend' && availState === 'ok' && availBooked(hallSlot).indexOf(hv) >= 0){
+        hEl.value = 'recommend';
+        toast('🔒 ' + (HALLS[hv] ? HALLS[hv].name : '선택한 홀') + '은(는) 이 시간대에 이미 예약이 마감되었습니다. 다른 홀을 골라 주세요.');
+      }
+    }
+    paintSlotMarks();
     var btns = grp.querySelectorAll('button');
     [].forEach.call(btns, function(b){
-      b.disabled = !hasDate;
+      b.disabled = !hasDate || slotFull(b.dataset.slot);
       b.setAttribute('aria-pressed', String(hasDate && hallSlot === b.dataset.slot));
     });
     var hallOk = hasDate && !!hallSlot;
     hEl.disabled = !hallOk;
+    paintHallOptions();
     $('stepDate').classList.toggle('done', hasDate);
     $('stepSlot').classList.toggle('done', !!hallSlot);
     $('stepHall').classList.toggle('done', hallOk && hEl.value !== 'recommend');
@@ -1527,22 +1695,31 @@
       dh.classList.toggle('ok', hasDate);
     }
     if(sh){
-      sh.textContent = !hasDate
-        ? '날짜를 먼저 선택해 주세요.'
-        : (hallSlot
-            ? '⏰ ' + slotText() + ' 선택됨 — 홀을 골라 주세요.'
-            : '1부(11:30) · 2부(15:00) · 3부(18:30) 중 희망 시간을 골라 주세요.');
+      var shTxt;
+      if(!hasDate) shTxt = '날짜를 먼저 선택해 주세요.';
+      else if(availState === 'loading') shTxt = '⏳ 예약 가능 여부를 확인하고 있어요...';
+      else if(hallSlot) shTxt = '⏰ ' + slotText() + ' 선택됨 — 홀을 골라 주세요.';
+      else if(allSlotsFull()) shTxt = '이 날짜는 1·2·3부 모두 전 홀 예약이 마감되었습니다. 다른 날짜를 골라 주시면 예약실에서 확인해 드립니다.';
+      else shTxt = availState === 'ok'
+        ? '1·2·3부 중 희망 시간을 골라 주세요.'
+        : '1부(11:30) · 2부(15:00) · 3부(18:30) 중 희망 시간을 골라 주세요.';
+      sh.textContent = shTxt;
       sh.classList.toggle('ok', !!hallSlot);
     }
     if(hh){
       var pickedName = (hEl.value && hEl.value !== 'recommend' && HALLS[hEl.value]) ? HALLS[hEl.value].name : '';
-      hh.textContent = !hasDate
-        ? '날짜와 시간(부)을 먼저 선택해 주세요.'
-        : (!hallSlot
-            ? '시간(부)을 먼저 선택해 주세요.'
-            : (pickedName
-                ? '💡 ' + pickedName + '로 골라 두었습니다. 이 홀 기준으로 견적합니다.'
-                : '선택하신 날짜·시간 기준으로 희망 홀을 골라 주세요. 예약 가능 여부는 예약실에서 확인해 드립니다.'));
+      var txt0;
+      if(!hasDate) txt0 = '날짜와 시간(부)을 먼저 선택해 주세요.';
+      else if(!hallSlot) txt0 = '시간(부)을 먼저 선택해 주세요.';
+      else if(pickedName) txt0 = '💡 ' + pickedName + '로 골라 두었습니다. 이 홀 기준으로 견적합니다.';
+      else txt0 = '선택하신 날짜·시간 기준으로 희망 홀을 골라 주세요. 예약 가능 여부는 예약실에서 확인해 드립니다.';
+      if(hasDate && hallSlot && availState === 'ok'){
+        var bookedNames = availBooked(hallSlot).map(function(k){ return HALLS[k] ? HALLS[k].name : k; });
+        if(bookedNames.length){
+          txt0 = '🔒 ' + slotText() + ' 예약 마감: ' + bookedNames.join(' · ') + ' — 그 밖의 홀에서 골라 주세요.';
+        }
+      }
+      hh.textContent = txt0;
       hh.classList.toggle('ok', hallOk && !!pickedName);
     }
   }
@@ -2359,6 +2536,9 @@
     });
     window.addEventListener('load', fit);
   })();
+
+  /* 날짜가 이미 들어 있으면(링크로 열었을 때 등) 그 날짜 예약 현황도 바로 확인해 둔다 */
+  if($('hDate') && $('hDate').value) updateHallFlow();
 
   render();
 })();

@@ -3,6 +3,10 @@
  * 사용법: 배포 -> 새 배포 -> 웹 앱 / 실행: 나 / 액세스: 모든 사용자
  * 배포 주소(/exec)를 index.html 의 SHEET_API_URL 에 넣으면 공유 장부가 됩니다.
  *
+ * 2026-12-14 추가: 손님용 홍보 페이지용 실시간 예약 마감 조회
+ *   - GET ?action=availability&date=YYYY-MM-DD → 그 날짜 시간대(1·2·3부)별 '예약된 홀' 목록만
+ *   - 고객명·연락처·금액 등 개인정보는 절대 돌려주지 않는다(token 없이 열리는 유일한 장부 조회)
+ *
  * 2026-12-11 추가: 직원용 비밀번호(token) 잠금
  *   - 예약실·출장 케이터링 웹앱은 요청마다 token(직원 비밀번호)을 보내야 한다.
  *   - token 이 없거나 틀리면 {ok:false, error:'unauthorized'} 만 돌려주고 시트는 읽지 않는다.
@@ -283,7 +287,9 @@ function doGet(e) {
     if (action === 'auth') {
       return tokenOk_(token) ? out_({ ok: true, auth: true, serverTime: new Date().toISOString() }) : unauthorized_();
     }
-    if (!tokenOk_(token)) return unauthorized_();
+    // 손님용 홍보 페이지(promo.html)의 실시간 예약 마감 확인 — token 없이 허용하되
+    // 돌려주는 것은 그 날짜의 시간대별 '예약된 홀' 뿐이다(개인정보는 절대 넣지 않는다).
+    if (action === 'availability') return out_(avail_(params)); if (!tokenOk_(token)) return unauthorized_();
     if (action === 'briefing') {
       var brief = readBriefing_();
       return out_({ ok: true, briefing: brief.sections, savedAt: brief.savedAt, serverTime: new Date().toISOString() });
@@ -296,6 +302,87 @@ function doGet(e) {
   } catch (err) {
     return out_({ ok: false, error: String(err) });
   }
+}
+
+/* ── 실시간 예약 마감 (?action=availability&date=YYYY-MM-DD) ─────────────
+ * 2026-12-14 추가. 손님용 홍보 페이지가 날짜를 고를 때 부른다.
+ *   돌려주는 값: { ok:true, date:'2026-12-15',
+ *                  booked:{ '1부 (11:30)':['gold','combo'], '2부 (15:00)':[], '3부 (18:30)':[] } }
+ *   고객명·연락처·행사종류·금액·메모·관리ID 등은 어떤 경우에도 넣지 않는다.
+ *   상태가 '취소'/'계약취소' 인 행은 예약 가능으로 본다.
+ *   시간(부)을 읽을 수 없는 행(예: '출장')은 마감으로 치지 않고 건너뛴다. */
+var AVAIL_SLOTS = ['1부 (11:30)', '2부 (15:00)', '3부 (18:30)'];
+var AVAIL_HALLS = ['aria', 'violet', 'green', 'gold', 'combo'];
+var AVAIL_CACHE_SEC = 60;
+
+function avail_(params) {
+  var date = String((params && params.date) || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: 'bad date' };
+  var booked = {};
+  for (var s = 0; s < AVAIL_SLOTS.length; s++) booked[AVAIL_SLOTS[s]] = [];
+
+  // 같은 날짜를 여러 손님이 짧은 사이에 조회하므로 60초만 기억한다(시트 읽기 절약)
+  var cache = null, cacheKey = 'avail_' + date;
+  try {
+    cache = CacheService.getScriptCache();
+    var hit = cache.get(cacheKey);
+    if (hit) {
+      var parsed = JSON.parse(hit);
+      if (parsed && parsed.booked) return { ok: true, date: date, booked: parsed.booked, cached: true };
+    }
+  } catch (e) { cache = null; }
+
+  var sh = sheet_();
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var data = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+    for (var i = 0; i < data.length; i++) {
+      var r = data[i];
+      if (fmt_(r[2]) !== date) continue;                 // 행사날짜
+      var status = String(r[10] == null ? '' : r[10]).trim(); // 상태
+      if (status.indexOf('취소') >= 0) continue;          // 취소·계약취소는 예약 가능
+      var slotKey = availSlotKey_(r[3]);                  // 시간(부)
+      if (!slotKey) continue;
+      var halls = availHalls_(r[4]);                      // 단독홀
+      for (var h = 0; h < halls.length; h++) {
+        if (booked[slotKey].indexOf(halls[h]) < 0) booked[slotKey].push(halls[h]);
+      }
+    }
+  }
+  if (cache) { try { cache.put(cacheKey, JSON.stringify({ booked: booked }), AVAIL_CACHE_SEC); } catch (e) {} }
+  return { ok: true, date: date, booked: booked };
+}
+
+// '3부' · '3부 (18:30)' · '18:30' · '17시' → '3부 (18:30)' / 못 읽으면 ''
+function availSlotKey_(v) {
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  for (var i = 0; i < 3; i++) {
+    if (s.indexOf((i + 1) + '부') >= 0) return AVAIL_SLOTS[i];
+  }
+  var m = /(\d{1,2})\s*(?::|시)/.exec(s);
+  if (!m) return '';
+  var hour = Number(m[1]);
+  if (hour >= 10 && hour <= 13) return AVAIL_SLOTS[0];
+  if (hour >= 14 && hour <= 16) return AVAIL_SLOTS[1];
+  if (hour >= 17 && hour <= 21) return AVAIL_SLOTS[2];
+  return '';
+}
+
+// '골드+그린 통합홀' → ['gold','green','combo'] / '전체' → 5곳 모두 / 못 읽으면 []
+function availHalls_(v) {
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return [];
+  var out = [];
+  function add(list) {
+    for (var i = 0; i < list.length; i++) if (out.indexOf(list[i]) < 0) out.push(list[i]);
+  }
+  if (s.indexOf('전체') >= 0) return AVAIL_HALLS.slice();
+  if (s.indexOf('아리아') >= 0) add(['aria']);
+  if (s.indexOf('바이올렛') >= 0 || s.indexOf('바이오렛') >= 0) add(['violet']);
+  if (s.indexOf('그린') >= 0) add(['green', 'combo']);
+  if (s.indexOf('골드') >= 0) add(['gold', 'combo']);
+  return out;
 }
 
 function doPost(e) {
