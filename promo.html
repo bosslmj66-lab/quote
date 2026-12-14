@@ -357,7 +357,7 @@
 
   .mobile-cta{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(16,13,10,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(201,168,106,.28);transform:translateY(118%);opacity:0;pointer-events:none;transition:transform .3s ease,opacity .22s ease;will-change:transform}
   .mobile-cta.show{transform:translateY(0);opacity:1;pointer-events:auto}
-  .mobile-cta .btn{flex:1;padding:12px 10px;font-size:13.5px}
+  .mobile-cta .btn{flex:1;padding:12px 6px;font-size:13.5px;min-width:0}
 
   @media (max-width:479px){
     /* 홀 이름과 상차림이 잘리지 않도록 날짜·홀 줄만 한 칸으로 */
@@ -532,6 +532,7 @@
       </ul>
       <div class="hero-cta">
         <a class="btn btn-gold" href="#estimate">예상 견적 보기<span class="arw" aria-hidden="true">→</span></a>
+        <button class="btn btn-ghost js-open-inq" type="button">상담 신청</button>
         <a class="btn btn-ghost" href="tel:029786677">예약실 02-978-6677</a>
       </div>
       <p class="hero-foot"><b>돌잔치 · 가족연 · 기업행사 · 결혼식 피로연 · 출장 케이터링</b> 전문</p>
@@ -994,8 +995,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="mobile-cta" id="mobileCta">
-  <a class="btn btn-line" href="#estimate">예상 견적</a>
-  <a class="btn btn-gold" href="tel:029786677">📞 02-978-6677</a>
+  <a class="btn btn-line" href="#estimate">견적 보기</a>
+  <button class="btn btn-gold js-open-inq" type="button">상담 신청</button>
+  <a class="btn btn-line" href="tel:029786677">전화</a>
 </div>
 
 <script>
@@ -2415,7 +2417,7 @@
     renderInqList();
   });
 
-  if($('btnInquiry')) $('btnInquiry').addEventListener('click', function(){
+  function onInquiryClick(){
     /* 날짜·시간을 아직 고르지 않았으면 상담 창 안에서 한 번 더 짚어 주고, 창을 닫으면 그 칸으로 데려간다.
        상담 신청 자체는 막지 않는다 — 문의가 먼저 남아야 예약실에서 연락할 수 있으니까. */
     guideOnClose = '';
@@ -2424,7 +2426,9 @@
       if(noDate || noSlot) guideOnClose = noDate ? 'date' : 'slot';
     }
     openInq();
-  });
+  }
+  if($('btnInquiry')) $('btnInquiry').addEventListener('click', onInquiryClick);
+  [].forEach.call(document.querySelectorAll('.js-open-inq'), function(b){ b.addEventListener('click', onInquiryClick); });
   if($('inqClose')) $('inqClose').addEventListener('click', function(){ inqShow(false); });
   if($('inqDoneClose')) $('inqDoneClose').addEventListener('click', function(){ inqShow(false); });
   if($('inqModal')) $('inqModal').addEventListener('click', function(e){ if(e.target === this) inqShow(false); });
