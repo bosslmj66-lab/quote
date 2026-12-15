@@ -761,7 +761,6 @@
                 <label for="hSoundSel">음향장비</label>
                 <select id="hSoundSel" autocomplete="off">
                   <option value="" selected>선택해 주세요</option>
-                  <option value="0">기본 포함 (음향·조명·무대)</option>
                   <option value="band">밴드 (500,000원)</option>
                   <option value="norae">노래방기기 (250,000원)</option>
                   <option value="none">사용 안 함</option>
@@ -1813,7 +1812,7 @@
     var v = el ? el.value : '0';
     var fee = SOUND_FEE[v] || 0;
     return {
-      none: v === 'none',
+      none: v === 'none' || v === '0',
       name: SOUND_NAME[v] || '',
       fee: fee
     };
@@ -1858,7 +1857,7 @@
       lines.push(['홀 대관료 (2시간 30분)', won(rent) + '원']);
       if(deco) lines.push(['상차림 · 포토존', won(deco) + '원']);
       drinkInfoH.lines.forEach(function(l){ lines.push(l); });
-      lines.push([sound.name ? '음향장비 · ' + sound.name : '음향장비', soundText(sound, '기본 포함')]);
+      lines.push([sound.name ? '음향장비 · ' + sound.name : '음향장비', soundText(sound, '미선택')]);
       if(banner === 'ask') lines.push(['현수막', '별도 상담']);
 
       perks = ['뷔페 130여 가지', '음향·조명·무대', '무료 주차'];
@@ -1878,7 +1877,7 @@
         '· 희망 홀: ' + (h.name) + ' (' + h.cap + ')' + ($('hHall').value === 'recommend' ? ' — 추천' : '') + '\n' +
         '· 홀 대관료: ' + won(rent) + '원 (2시간 30분)\n' +
         '· 음료·주류: ' + drinkInfoH.label + '\n' +
-        '· 음향장비: ' + soundText(sound, '기본 음향·조명 포함') + '\n' +
+        '· 음향장비: ' + soundText(sound, '미선택') + '\n' +
         '· 상차림: ' + (($('hDeco').selectedOptions[0] ? $('hDeco').selectedOptions[0].textContent : '미선택')) + '\n' +
         '· 현수막: ' + (banner === 'ask' ? '사용' : banner === '0' ? '사용 안 함' : '미선택') + '\n' +
         '· 예상 금액: ' + won(total) + '원 (VAT 포함, 예상)\n' +
@@ -1897,7 +1896,7 @@
 
       lines.push(m.p ? ['뷔페 ' + won(m.p) + '원 × ' + g + '명', won(food) + '원'] : ['메뉴 구성', '아직 선택 안 함']);
       drinkInfoC.lines.forEach(function(l){ lines.push(l); });
-      lines.push([sound.name ? '음향장비 · ' + sound.name : '음향장비', sound.fee ? won(sound.fee) + '원' : '미사용']);
+      lines.push([sound.name ? '음향장비 · ' + sound.name : '음향장비', sound.fee ? won(sound.fee) + '원' : (sound.none ? '사용 안 함' : '미선택')]);
       lines.push(['출장 · 운반비', '거리별 별도']);
       lines.push(['현장 세팅비', '현장 조건에 따라 별도']);
 
@@ -1917,7 +1916,7 @@
         '· 인원: ' + g + '명\n' +
         '· 메뉴: ' + m.n + ' (' + m.d + ') · ' + (vatEx ? '부가세 별도' : 'VAT 포함') + '\n' +
         '· 음료·주류: ' + drinkInfoC.label + '\n' +
-        '· 음향장비: ' + (sound.fee ? (sound.name ? sound.name + ' ' : '') + won(sound.fee) + '원' : (sound.name ? sound.name + ' — 상담' : '미사용')) + '\n' +
+        '· 음향장비: ' + (sound.fee ? (sound.name ? sound.name + ' ' : '') + won(sound.fee) + '원' : (sound.name ? sound.name + ' — 상담' : (sound.none ? '사용 안 함' : '미선택'))) + '\n' +
         '· 예상 금액: ' + won(total) + '원 (' + (vatEx ? 'VAT 별도 · 10% 추가, 예상' : 'VAT 포함, 예상') + ' · 출장비 별도)\n' +
         '문의: 02-978-6677';
     }
@@ -1930,7 +1929,7 @@
       perEl.innerHTML = tab === 'hall' ? '날짜·시간·홀과<br>인원을 고르시면<br>금액이 나옵니다' : '인원과 메뉴를<br>고르시면<br>금액이 나옵니다';
     }
     linesEl.innerHTML = lines.map(function(l){
-      return '<li' + (l[1] === '당일 소모량 정산' || l[1] === '미선택' || l[1] === '별도 상담' || l[1] === '거리별 별도' || l[1] === '현장 조건에 따라 별도' || l[1] === '미포함' || l[1] === '미사용' || l[1] === '사용 안 함' || l[1] === '기본 포함' ? ' class="sub"' : '') + '><span>' + l[0] + '</span><span>' + l[1] + '</span></li>';
+      return '<li' + (l[1] === '당일 소모량 정산' || l[1] === '미선택' || l[1] === '별도 상담' || l[1] === '거리별 별도' || l[1] === '현장 조건에 따라 별도' || l[1] === '미포함' || l[1] === '미사용' || l[1] === '사용 안 함' ? ' class="sub"' : '') + '><span>' + l[0] + '</span><span>' + l[1] + '</span></li>';
     }).join('');
     perksEl.innerHTML = perks.map(function(p){ return '<li>' + p + '</li>'; }).join('');
     noteEl.textContent = note;
