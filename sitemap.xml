@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://bosslmj66-lab.github.io/quote/promo.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://bosslmj66-lab.github.io/quote/assets/food-zone.webp</image:loc>
+      <image:title>하늘정원더파티 뷔페 푸드존</image:title>
+      <image:caption>중랑구 묵동 하늘정원더파티 오픈 뷔페 라인</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://bosslmj66-lab.github.io/quote/assets/hall-gold.webp</image:loc>
+      <image:title>골드엔젤홀 전경</image:title>
+      <image:caption>샹들리에와 플라워 아치 — 70~125석 메인 연회홀</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://bosslmj66-lab.github.io/quote/assets/hall-violet.webp</image:loc>
+      <image:title>바이올렛홀 전경</image:title>
+      <image:caption>돌잔치와 생신연회 — 최대 100석</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://bosslmj66-lab.github.io/quote/assets/hero-lobby.webp</image:loc>
+      <image:title>하늘정원더파티 입구 로비</image:title>
+      <image:caption>샹들리에와 뷔페 라인이 있는 로비</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://bosslmj66-lab.github.io/quote/assets/hero-catering.webp</image:loc>
+      <image:title>서울·경기 출장 케이터링 현장</image:title>
+      <image:caption>야외 출장 케이터링 뷔페 세팅</image:caption>
+    </image:image>
+  </url>
+</urlset>
