@@ -784,7 +784,7 @@
                   <input type="date" id="cDate" autocomplete="off" />
                 </div>
                 <div class="field">
-                  <label for="cGuests">예상 인원 <span class="hint">최소 10명부터</span></label>
+                  <label for="cGuests">예상 인원</label>
                   <input type="number" id="cGuests" autocomplete="off" min="10" max="1000" step="1" inputmode="numeric" placeholder="예: 60" />
                 </div>
               </div>
@@ -1903,7 +1903,7 @@
       if(vatEx) lines.push(['부가세 (VAT 10%)', '별도']);
 
       perks = ['현장 조리 · 세팅', '테이블 웨어', '잔반 수거'];
-      note = (g > 0 && g < 10 ? '출장 케이터링은 최소 10명부터 가능합니다. 인원이 적으시면 예약실로 상담해 주세요. ' : '') + '출장·운반비와 현장 세팅비는 장소와 조건에 따라 별도로 안내해 드립니다. 최소 인원과 메뉴 구성은 예약실 상담으로 확정됩니다.';
+      note = '출장·운반비와 현장 세팅비는 장소와 조건에 따라 별도로 안내해 드립니다. 메뉴 구성은 예약실 상담으로 확정됩니다.';
       note += vatEx
         ? ' 선택하신 일반행사 메뉴는 부가세 별도 금액이라 위 금액에 부가세 10%가 더해집니다.'
         : ' 위 금액은 부가세(VAT) 포함 금액입니다.';
