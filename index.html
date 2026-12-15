@@ -907,6 +907,7 @@
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <p id="bkCateringNote" class="hidden border-b border-indigo-100 bg-indigo-50/80 px-3 py-2 text-[11px] font-semibold text-indigo-800"></p>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs sm:text-sm">
               <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
@@ -1490,6 +1491,8 @@
       </div>
     </div>
 
+    <p id="rcFillHint" class="no-print hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800"></p>
+
     <div id="printableReceipt" class="print-only-box rounded-xl border border-slate-300 bg-white p-5 shadow-sm space-y-4 text-[11px] leading-tight">
       <div class="flex items-start justify-between border-b-2 border-slate-800 pb-2">
         <div class="flex items-center gap-2">
@@ -1842,6 +1845,11 @@
 
     // 구글 시트 예약 장부 웹앱 (Apps Script) 주소
     const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwMUgoEqKv0dVJNqXoBdA59Nn16CC3oPcFsLCOTNGJZGN9Y68w_VjmO-_RTI8K1aAdyQw/exec';
+
+    // ── 표준 금액 (견적서·계약서·영수증·예약금 입금내역이 같은 값을 쓰도록 한곳에서 정의) ──
+    const ADULT_UNIT_DEFAULT = 49000;   // 대인 1인 식대 표준 단가
+    const CHILD_UNIT_DEFAULT = 27000;   // 소인 1인 식대 표준 단가
+    const DEPOSIT_DEFAULT = 300000;     // 예약금이 비어 있을 때 안내와 함께 넣는 기본값
 
     // ── 직원용 비밀번호 잠금 ─────────────────────────────────────
     // 비밀번호는 코드에 넣지 않는다. 사용자가 입력한 번호를 그대로 서버(Apps Script)에
@@ -2396,6 +2404,15 @@
       return parts.join(' · ');
     }
 
+    // 견적서 상차림을 장부의 상차림 표기(기본 상차림·풀 패키지·없음·직접 입력)로 바꾼다
+    function decoBookingLabel(q) {
+      if (!q) return '';
+      if (Number(q.decoFee) >= 550000) return '풀 패키지';
+      if (!Number(q.decoFee)) return '없음';
+      if (q.decoIsCustom) return '직접 입력';
+      return Number(q.decoFee) === 350000 ? '기본 상차림' : '직접 입력';
+    }
+
     function quoteValidUntil(iso) {
       const d = new Date(String(iso) + 'T00:00:00');
       if (isNaN(d.getTime())) return '';
@@ -2584,20 +2601,28 @@ ${discountBlock}
       const hallFilter = document.getElementById('bkFilterHall').value;
       const statusFilter = document.getElementById('bkFilterStatus').value;
 
-      const activeList = bookings.filter(b => b.status !== '취소');
-      const confirmed = bookings.filter(b => b.status === '계약확정').length;
-      const pending = bookings.filter(b => b.status === '가예약').length;
+      // 홀 예약 장부에서는 출장(케이터링) 건을 분리한다 — 홀·시간 잠금과 단가 계산이 맞지 않는다
+      const cateringCount = bookings.filter(isCateringBooking).length;
+      const hallBookings = bookings.filter(b => !isCateringBooking(b));
+      const activeList = hallBookings.filter(b => b.status !== '취소');
+      const confirmed = hallBookings.filter(b => b.status === '계약확정').length;
+      const pending = hallBookings.filter(b => b.status === '가예약').length;
       const soon = activeList.filter(b => {
         const d = diffDaysFromToday(b.date);
         return d !== null && d >= 0 && d <= 7;
       }).length;
 
-      document.getElementById('bkTotal').textContent = `${bookings.length}건`;
+      document.getElementById('bkTotal').textContent = `${hallBookings.length}건`;
       document.getElementById('bkConfirmed').textContent = `${confirmed}건`;
       document.getElementById('bkPending').textContent = `${pending}건`;
       document.getElementById('bkSoon').textContent = `${soon}건`;
+      const ctNote = document.getElementById('bkCateringNote');
+      if (ctNote) {
+        ctNote.textContent = cateringCount ? `출장 케이터링 ${cateringCount}건은 이 장부에서 빠져 있습니다 — catering.html(출장 견적서·계약서)에서 확인하세요.` : '';
+        ctNote.classList.toggle('hidden', !cateringCount);
+      }
 
-      const sorted = [...bookings]
+      const sorted = [...hallBookings]
         .filter(b => (hallFilter === 'all' || b.hall === hallFilter) && (statusFilter === 'all' || b.status === statusFilter))
         .sort((a, b) => a.date.localeCompare(b.date));
 
@@ -3260,6 +3285,8 @@ ${discountBlock}
     const CONTRACT_STORAGE_KEY = 'haneul_contracts_v1';
     let savedContracts = loadContracts();
     let contractDraft = null;
+    let contractExpected = 0;   // 장부의 예상 인원(계약 체결 시 덮어쓰지 않고 그대로 넘긴다)
+    let contractDeco = '';      // 장부·견적서의 상차림 표기(계약 체결 시 기본값으로 덮어쓰지 않는다)
     let contractBreakdown = null;
     let contractBookingId = null;
     let editingContractId = null;
@@ -3542,6 +3569,7 @@ ${discountBlock}
         beverageUnit: m.bevUnit, beverageQty: m.bevQty, beverageFree: m.bevFree,
         deposit: m.deposit, payMethod, discount: m.discount,
         total: m.total, balance: m.balance, service, note,
+        deco: contractDeco || '', expectedGuests: Number(contractExpected) || 0,
         others: m.others, rows: breakdown, bookingId: contractBookingId || null
       };
     }
@@ -3595,6 +3623,9 @@ ${discountBlock}
       contractBookingId = null;
       contractSavedDate = null;
       const q = quoteSnapshot();
+      // 견적서의 상차림을 장부 표기 그대로 넘기고, 예상 인원은 견적서에 없으므로 비워 둔다(기존 장부 값 보존)
+      contractExpected = 0;
+      contractDeco = decoBookingLabel(q);
       const others = [];
       if (q.rentalFee > 0) others.push({ name: '단독홀 대관료', amount: q.rentalFee });
       if (q.decoFee > 0) others.push({ name: '상차림·포토존 (' + q.decoLabel + ')', amount: q.decoFee });
@@ -3625,21 +3656,41 @@ ${discountBlock}
       if (!quiet) showToast('견적서 내용을 계약서에 채웠습니다.');
     }
 
+    // 출장(케이터링) 건인지 — 홀 장부·달력·계약서에서는 분리한다
+    function isCateringBooking(b) {
+      if (!b) return false;
+      return String(b.hall || '').indexOf('출장') >= 0 || String(b.type || '').indexOf('출장') >= 0;
+    }
+
     function openContractFromBooking(id) {
       const b = bookings.find(x => x.id === id);
       if (!b) return;
+      if (isCateringBooking(b)) {
+        showToast('출장 케이터링 예약입니다. 출장 견적서·계약서는 catering.html 화면에서 열어 주세요.');
+        return;
+      }
       contractBookingId = id;
       contractSavedDate = null;
+      contractBreakdown = null;
       const ct = savedContracts.find(c => c.bookingId === id) || null;
       const guests = Number(b.guests) || 0;
       const estimate = Number(b.estimate) || 0;
-      const unit = ct ? ct.unit : (guests > 0 && estimate > 0 ? Math.round(estimate / guests / 1000) * 1000 : Number(document.getElementById('ctUnit').value) || 49000);
+      // 단가는 표준 단가를 쓴다. 예상금액/인원으로 역산하면 53,000원 같은 값이 계약서·영수증·장부로 흘러간다
+      const unit = (ct && Number(ct.unit)) ? Number(ct.unit) : (Number(b.unit) || ADULT_UNIT_DEFAULT);
+      const others = (ct && Array.isArray(ct.others)) ? ct.others.slice() : [];
+      if (!ct) {
+        // 계약서가 없으면 장부 예상금액과의 차액을 부대품목(조정) 줄로 남긴다
+        const adj = estimateAdjustmentRow(estimate, guests, unit, 0, CHILD_UNIT_DEFAULT, 0);
+        if (adj) others.push(adj);
+      }
+      contractExpected = Number(b.expectedGuests) || 0;
+      contractDeco = b.deco || '';
       const payload = {
         date: b.date, slot: b.slot, customer: b.customer, phone: b.phone || '',
         hall: b.hall, eventName: ct ? (ct.eventName || b.type) : b.type,
         adult: guests, child: ct ? (ct.child || 0) : 0,
         unit, service: b.service || '', note: b.memo || '',
-        others: ct && Array.isArray(ct.others) ? ct.others : []
+        others: others
       };
       if (ct) {
         payload.unitChild = ct.unitChild;
@@ -3650,7 +3701,7 @@ ${discountBlock}
         payload.discount = ct.discount;
       } else {
         // 연결된 계약서가 없으면 앞서 열어 둔 다른 건의 주류·음료·할인이 그대로 남지 않게 기본값으로 둔다
-        payload.unitChild = 27000;
+        payload.unitChild = CHILD_UNIT_DEFAULT;
         payload.alcoholUnit = 5000;
         payload.alcoholQty = 0;
         payload.beverageUnit = 1000;
@@ -3659,7 +3710,8 @@ ${discountBlock}
         payload.discount = 0;
       }
       setContractValues(payload);
-      document.getElementById('ctSourceLabel').textContent = '예약 장부의 ' + b.date + ' ' + b.slot + ' ' + b.customer + '님 예약으로 채웠습니다.';
+      document.getElementById('ctSourceLabel').textContent = '예약 장부의 ' + b.date + ' ' + b.slot + ' ' + b.customer + '님 예약으로 채웠습니다.'
+        + (estimate && !ct ? ' (장부 예상금액 ' + money(estimate) + '원과의 차액은 부대품목 「조정」으로 넣었습니다)' : '');
       switchTab('contract');
       showToast('예약 장부 내용을 계약서에 채웠습니다.');
     }
@@ -3935,6 +3987,11 @@ ${discountBlock}
       contractBreakdown = c.rows && c.rows.length > 3 ? c.rows.slice(0, c.rows.length - 3) : null;
       contractBookingId = c.bookingId || null;
       contractSavedDate = c.savedDate || null;
+      // 예상 인원·상차림은 연결된 장부 행의 값을 그대로 지킨다
+      const linked = (c.bookingId ? bookings.find(b => String(b.id) === String(c.bookingId)) : null)
+        || bookings.find(b => String(b.customer || '').trim() === String(c.customer || '').trim() && String(b.date || '') === String(c.date || ''));
+      contractExpected = Number(linked && linked.expectedGuests) || 0;
+      contractDeco = (linked && linked.deco) || c.deco || '';
       setContractValues({
         date: c.date, slot: c.slot, customer: c.customer, phone: c.phone,
         counselor: c.counselor, hall: c.hall, eventName: c.eventName || c.type,
@@ -4003,7 +4060,7 @@ ${discountBlock}
       const today = localISO();
       const pastChk = document.getElementById('ctShowPastBookings');
       const showPast = !!(pastChk && pastChk.checked);
-      const active = bookings.filter(b => b.status !== '취소');
+      const active = bookings.filter(b => b.status !== '취소' && !isCateringBooking(b));
       const past = active.filter(b => String(b.date || '') < today);
       const list = (showPast ? active : active.filter(b => String(b.date || '') >= today))
         .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slot).localeCompare(String(b.slot)));
@@ -4021,6 +4078,8 @@ ${discountBlock}
       contractBookingId = null;
       contractSavedDate = null;
       contractBreakdown = null;
+      contractExpected = 0;
+      contractDeco = '';
       setContractValues({
         date: localISO(), slot: SLOTS[0], customer: '', phone: '', counselor: '', eventName: '',
         hall: '골드엔젤홀', address: '', email: '', adult: 60, child: 0, unit: 49000, unitChild: 27000,
@@ -4152,7 +4211,7 @@ ${discountBlock}
       const sel = document.getElementById('qtBookingSelect');
       if (!sel) return;
       const prev = sel.value;
-      const list = bookings.filter(b => b.status !== '취소')
+      const list = bookings.filter(b => b.status !== '취소' && !isCateringBooking(b))
         .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slot).localeCompare(String(b.slot)));
       sel.innerHTML = '<option value="">-- 예약 장부에서 고르세요 --</option>' + list.map(b => {
         const ct = savedContracts.find(c => c.bookingId && String(c.bookingId) === String(b.id));
@@ -4320,6 +4379,8 @@ ${discountBlock}
       const item = savedQuotes.find(x => x.id === id);
       if (!item) return;
       applyQuoteToForm(item);
+      // 다른 견적서(B)를 계약서로 가져올 때 앞서 수정 중이던 견적서(A)의 덮어쓰기 상태를 끊는다
+      setQuoteEditing(null);
       contractBreakdown = null;
       contractBookingId = null;
       switchTab('contract');
@@ -4476,7 +4537,7 @@ ${discountBlock}
       let monthCount = 0;
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-        const dayBookings = bookings.filter(b => b.date === dateStr && b.status !== '취소');
+        const dayBookings = bookings.filter(b => b.date === dateStr && b.status !== '취소' && !isCateringBooking(b));
         monthCount += dayBookings.length;
         const isToday = dateStr === localISO();
         const badges = dayBookings.map(b => {
@@ -4495,7 +4556,7 @@ ${discountBlock}
 
     function showCalDay(dateStr) {
       selectedCalDate = dateStr;
-      const items = bookings.filter(b => b.date === dateStr && b.status !== '취소');
+      const items = bookings.filter(b => b.date === dateStr && b.status !== '취소' && !isCateringBooking(b));
       document.getElementById('calDayDetailTitle').textContent = dateLabel(dateStr, '') + ' 일정 (' + items.length + '건)';
       const addBtn = document.getElementById('calAddBtn');
       addBtn.classList.remove('hidden');
@@ -4765,6 +4826,7 @@ ${discountBlock}
       });
       bookings.forEach(b => {
         if (!b || b.status === '취소') return;
+        if (isCateringBooking(b)) return;   // 출장 건은 catering.html 장부에서 본다
         if (covered[String(b.id)]) return;
         if (covered['k:' + String(b.customer || '') + '|' + String(b.date || '')]) return;
         const reg = String(b.createdAt || '').slice(0, 10) || b.date;
@@ -4774,7 +4836,8 @@ ${discountBlock}
           reserveDate: shortMD(reg),
           name: (b.customer || '') + '(' + (b.guests || 0) + ')',
           eventDate: b.date ? shortDateLabel(b.date) : '',
-          meal: b.guests && b.estimate ? Math.round(Number(b.estimate) / Number(b.guests) / 100) * 100 : 0,
+          // 장부만 있는 건도 표준 단가로 적는다(예상금액/인원 역산 시 54,400원 같은 값이 찍힌다)
+          meal: b.guests ? (Number(b.unit) || ADULT_UNIT_DEFAULT) : 0,
           deposit: 0,
           method: '',
           note: [b.type, b.memo].filter(Boolean).join(' / '),
@@ -4965,7 +5028,7 @@ ${discountBlock}
       const sel = document.getElementById('rcSourceSelect');
       if (!sel) return;
       const prev = sel.value;
-      const active = bookings.filter(b => b.status !== '취소').slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      const active = bookings.filter(b => b.status !== '취소' && !isCateringBooking(b)).slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
       sel.innerHTML = '<option value="">예약 선택…</option>' + active.map(b =>
         `<option value="${b.id}">${esc(b.date)} ${esc(b.slot)} · ${esc(b.customer)} (${b.guests || 0}명)</option>`
       ).join('');
@@ -5069,6 +5132,26 @@ ${discountBlock}
       return ct ? { data: ct, key: 'bk:' + b.id } : null;
     }
 
+    // 장부 예상금액과 표준단가 계산액의 차액을 부대품목(조정) 한 줄로 만든다 (단가 역산 대신)
+    function estimateAdjustmentRow(estimate, adult, unit, child, unitChild, othersTotal) {
+      const est = Number(estimate) || 0;
+      if (!est || !(Number(adult) || Number(child))) return null;
+      const calc = (Number(adult) || 0) * (Number(unit) || 0)
+        + (Number(child) || 0) * (Number(unitChild) || 0)
+        + (Number(othersTotal) || 0);
+      const diff = Math.round(est - calc);
+      if (!diff) return null;
+      return { name: diff > 0 ? '장부 예상금액 조정' : '장부 예상금액 조정(차감)', amount: diff };
+    }
+
+    // 영수증 상단 안내(기본 예약금을 넣었을 때 등) 보이기/숨기기
+    function setReceiptFillHint(msg) {
+      const el = document.getElementById('rcFillHint');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.classList.toggle('hidden', !msg);
+    }
+
     function fillReceiptFromBooking(id, opts) {
       opts = opts || {};
       const b = bookings.find(x => String(x.id) === String(id));
@@ -5077,12 +5160,25 @@ ${discountBlock}
       const c = found ? found.data : null;
       const guests = numValue(b.guests);
       const estimate = numValue(b.estimate);
+      // 단가는 표준 단가를 쓴다(예상금액/인원 역산 금지 — 45,000·53,000원 같은 값이 문서로 흘러간다)
       let unit = c ? numValue(firstValue(c.unit)) : 0;
       if (!unit) unit = numValue(b.unit);
-      if (!unit) unit = (guests && estimate) ? Math.max(0, Math.round(estimate / guests / 1000) * 1000) : 45000;
+      if (!unit) unit = ADULT_UNIT_DEFAULT;
       const adult = c ? numValue(firstValue(c.adult, c.guests), guests) : numValue(firstValue(b.adult), guests);
       const child = c ? numValue(c.child) : numValue(b.child);
-      const unitChild = c ? numValue(firstValue(c.unitChild), 27000) : numValue(firstValue(b.unitChild), 27000);
+      const unitChild = c ? numValue(firstValue(c.unitChild), CHILD_UNIT_DEFAULT) : numValue(firstValue(b.unitChild), CHILD_UNIT_DEFAULT);
+      const others = (c && Array.isArray(c.others) && c.others.length) ? c.others.slice() : (Array.isArray(b.others) ? b.others.slice() : []);
+      // 계약서 없이 장부만 있는 건: 예상금액과 표준단가 계산액의 차액을 부대품목(조정) 줄로 남긴다
+      if (!c) {
+        const adj = estimateAdjustmentRow(estimate, adult, unit, child, unitChild, 0);
+        if (adj) others.push(adj);
+      }
+      let deposit = numValue(c ? firstValue(c.deposit, b.deposit) : b.deposit);
+      let hint = '';
+      if (!deposit) {
+        deposit = DEPOSIT_DEFAULT;
+        hint = '예약금이 장부·계약서에 없어 기본 ' + money(DEPOSIT_DEFAULT) + '원으로 넣었습니다. 실제 입금액으로 고쳐 주세요.';
+      }
       applyReceiptValues({
         eventName: receiptEventName(b.customer, c ? (c.eventName || c.type) : (b.type || '')),
         date: b.date,
@@ -5096,11 +5192,12 @@ ${discountBlock}
         bevUnit: c ? firstValue(c.bevUnit, c.beverageUnit, b.bevUnit) : b.bevUnit,
         bevQty: c ? firstValue(c.bevQty, c.beverageQty, b.bevQty) : b.bevQty,
         bevFree: c ? firstValue(c.bevFree, c.beverageFree, b.bevFree, true) : firstValue(b.bevFree, true),
-        deposit: c ? firstValue(c.deposit, b.deposit) : b.deposit,
+        deposit: deposit,
         discount: c ? firstValue(c.discount, b.discount) : b.discount,
-        others: (c && Array.isArray(c.others) && c.others.length) ? c.others : (Array.isArray(b.others) ? b.others : []),
+        others: others,
         service: b.service
       }, found ? found.key : 'bk:' + b.id);
+      setReceiptFillHint(hint);
       if (!opts.silent) showToast((b.customer || '예약') + '님 영수증을 채웠습니다.');
       return true;
     }
@@ -5136,6 +5233,7 @@ ${discountBlock}
         others: Array.isArray(d.others) ? d.others : [],
         service: d.service
       }, contractKeyOf(d));
+      setReceiptFillHint('');
       if (!opts.silent) showToast('계약서 값으로 영수증을 채웠습니다.');
       return true;
     }
@@ -5423,6 +5521,13 @@ ${discountBlock}
 
     // 견적서 폼을 처음 상태로 (수정 중이던 보관 견적서 연결도 끊는다)
     function resetQuoteForm(quiet) {
+      resetQuoteFields();
+      setQuoteEditing(null);
+      showToast(quiet ? '새 견적서를 시작합니다. (수정 중이던 견적서와 분리)' : '기본값으로 초기화했습니다.');
+    }
+
+    // 견적 입력칸만 기본값으로 되돌린다 (알림·편집 상태는 건드리지 않는다 — 상담 문의 채우기가 먼저 부른다)
+    function resetQuoteFields() {
       selectedHallId = 'gold';
       quoteIgnoreBookingId = '';
       document.getElementById('customerName').value = '';
@@ -5432,8 +5537,8 @@ ${discountBlock}
       document.getElementById('adultCount').value = 60;
       document.getElementById('adultCountInput').value = 60;
       document.getElementById('childCount').value = 5;
-      document.getElementById('adultPrice').value = 49000;
-      document.getElementById('childPrice').value = 27000;
+      document.getElementById('adultPrice').value = ADULT_UNIT_DEFAULT;
+      document.getElementById('childPrice').value = CHILD_UNIT_DEFAULT;
       document.getElementById('rentalFee').value = 250000;
       document.getElementById('decoFee').value = '350000';
       document.getElementById('decoFeeCustom').value = '';
@@ -5457,8 +5562,6 @@ ${discountBlock}
       document.getElementById('discOffPeak').checked = false;
       renderHalls();
       calculateAndRender();
-      setQuoteEditing(null);
-      showToast(quiet ? '새 견적서를 시작합니다. (수정 중이던 견적서와 분리)' : '기본값으로 초기화했습니다.');
     }
 
     document.getElementById('resetBtn').addEventListener('click', () => resetQuoteForm(false));
@@ -5537,7 +5640,13 @@ ${discountBlock}
         const item = bookings.find(b => b.id === toggleBtn.dataset.bkToggle);
         if (!item) return;
         const order = ['가예약', '계약확정', '취소'];
-        item.status = order[(order.indexOf(item.status) + 1) % order.length];
+        const next = order[(order.indexOf(item.status) + 1) % order.length];
+        // 배지를 한 번 잘못 누르면 계약이 취소되는 일이 없도록 취소로 넘어갈 때만 확인한다
+        if (next === '취소') {
+          const ok = window.confirm(`'${item.customer || '고객'}'님 예약(${item.date} ${item.slot} · ${item.hall})을 「취소」로 바꿀까요?\n취소하면 그 홀·시간의 잠금이 풀리고 구글 시트에도 「취소」로 저장됩니다.`);
+          if (!ok) return;
+        }
+        item.status = next;
         saveBookings();
         renderBookings();
         pushBooking(item);
@@ -5572,6 +5681,11 @@ ${discountBlock}
       }
       const delBtn = e.target.closest('button[data-bk-del]');
       if (delBtn) {
+        const item = bookings.find(b => String(b.id) === String(delBtn.dataset.bkDel));
+        const who = item ? (item.customer || '예약') : '예약';
+        const when = item ? (' (' + [item.date, item.slot, item.hall].filter(Boolean).join(' ') + ')') : '';
+        const ok = window.confirm(`'${who}'님 예약${when}을 장부에서 지울까요?\n구글 시트의 행도 함께 지워져 되돌릴 수 없습니다. 계약서·영수증에 영향이 없는지 먼저 확인해 주세요.`);
+        if (!ok) return;
         bookings = bookings.filter(b => b.id !== delBtn.dataset.bkDel);
         saveBookings();
         renderBookings();
@@ -5687,6 +5801,14 @@ ${discountBlock}
     document.getElementById('saveContractBtn').addEventListener('click', () => {
       renderContract();
       const d = contractDraft;
+      // 고객명이 비었거나 '고객님'이면 저장·장부 기록(홀 잠금)을 멈춘다 — 가짜 계약이 시트에 남지 않게
+      const rawCustomer = String(document.getElementById('ctCustomer').value || '').trim();
+      if (!rawCustomer || rawCustomer === '고객님') {
+        showToast('고객명을 먼저 넣어 주세요. (계약서 저장·예약 장부 기록을 멈쳤습니다)');
+        const el = document.getElementById('ctCustomer');
+        if (el) { try { el.focus(); el.scrollIntoView({ block: 'center' }); } catch (e) {} }
+        return;
+      }
       // 수정 중인 계약서가 있으면 그 항목을 덮어쓴다(새 항목을 추가하지 않음)
       const prev = editingContractId ? savedContracts.find(x => x.id === editingContractId) : null;
       const item = Object.assign({}, d, { id: prev ? prev.id : 'ct_' + Date.now() });
@@ -5705,16 +5827,21 @@ ${discountBlock}
         return;
       }
       const bookingId = (prev && prev.bookingId) || d.bookingId || ('bk_' + Date.now());
+      const existing = bookings.find(b => b.id === bookingId) || null;
       const booking = {
         id: bookingId,
         date: d.date, slot: d.slot, hall: d.hall, type: d.type,
         customer: d.customer, phone: d.phone === '-' ? '' : d.phone,
-        guests: d.guests || 0, expectedGuests: d.expected || 0,
-        deco: d.deco || '기본 상차림', status: '계약확정',
+        guests: d.guests || 0,
+        // 장부의 예상 인원·상차림을 기본값으로 덮어쓰지 않는다
+        expectedGuests: (existing && Number(existing.expectedGuests) > 0)
+          ? existing.expectedGuests
+          : (Number(d.expectedGuests) || d.expected || 0),
+        deco: d.deco || (existing && existing.deco) || '기본 상차림',
+        status: '계약확정',
         memo: d.note === '없음' ? '' : d.note, service: d.service === '-' ? '' : d.service,
         estimate: d.total || 0
       };
-      const existing = bookings.find(b => b.id === booking.id);
       if (existing) Object.assign(existing, booking);
       else bookings.push(booking);
       saveBookings();
@@ -5975,8 +6102,8 @@ ${discountBlock}
         const el = document.getElementById(id);
         if (el && (el.value === '' || el.value === undefined)) el.value = v;
       };
-      set('rcBufAUnit', 45000); set('rcBufAQty', 30);
-      set('rcBufCUnit', 27000); set('rcBufCQty', 0);
+      set('rcBufAUnit', ADULT_UNIT_DEFAULT); set('rcBufAQty', 30);
+      set('rcBufCUnit', CHILD_UNIT_DEFAULT); set('rcBufCQty', 0);
       set('rcAlcUnit', 5000); set('rcAlcQty', 0);
       set('rcBevUnit', 1000); set('rcBevQty', 0);
       set('rcVatRate', 10); set('rcDiscount', 0); set('rcDeposit', 200000); set('rcGuests', 30);
@@ -6452,6 +6579,10 @@ ${discountBlock}
   (function () {
     // 문의 내용을 「1. 10초 견적서」 칸에 그대로 채운다
     function hallFillFromInquiry(rec) {
+      // 앞 손님의 음료·주류·아더·기타·할인·상차림이 남지 않도록 폼을 기본값으로 되돌린 뒤 채운다
+      try { resetQuoteFields(); } catch (e) { console.warn('[inquiry] 견적 폼 초기화', e); }
+      // 보관된 앞 견적서를 「수정 저장(덮어쓰기)」으로 덮어쓰지 않도록 편집 상태를 끊는다
+      try { setQuoteEditing(null); } catch (e) { console.warn('[inquiry] 편집 상태 해제', e); }
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       set('customerName', rec.name || '');
       set('customerPhone', rec.phone || '');

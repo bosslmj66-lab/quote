@@ -675,6 +675,12 @@
                       <span class="ct-amt"><input id="ctOtherLabel" type="text" placeholder="항목명" class="fill-in ct-left" /><input id="ctOtherFee" type="text" inputmode="numeric" value="0" class="fill-in" /><span class="ct-unit">원</span></span>
                     </td>
                   </tr>
+                  <tr id="ctVatRow" class="hidden">
+                    <th class="ct-mh">공급가액</th>
+                    <td class="ct-mv"><span class="ct-amt"><input id="ctSupply" type="text" class="fill-in" readonly /><span class="ct-unit">원</span></span></td>
+                    <th class="ct-mh">부가세 (VAT 10%)</th>
+                    <td class="ct-mv"><span class="ct-amt"><input id="ctVatAmt" type="text" class="fill-in" readonly /><span class="ct-unit">원</span></span></td>
+                  </tr>
                   <tr class="ct-total">
                     <th class="ct-mh">총 계약 금액<br /><span id="ctTotalVatNote" class="text-[9.5px] font-normal text-slate-500">(부가가치세 포함)</span></th>
                     <td class="ct-mv" colspan="3"><span class="ct-amt"><input id="ctTotal" type="text" class="fill-in ct-amt-big" readonly /><span class="ct-unit">원</span></span></td>
@@ -1264,6 +1270,7 @@
     let receipts = [];
     let ledger = [];
     let selectedMenuId = null;
+    let menuUnselected = false;   // 상담 문의의 메뉴를 메뉴판에서 못 찾아 「미선택」으로 비운 상태
     let editingQuoteId = null;
     let editingContractId = null;
     let editingMenuId = null;
@@ -1451,7 +1458,7 @@
         box.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">메뉴가 없습니다. [메뉴판] 탭에서 새 메뉴를 추가해 주세요.</div>';
         return;
       }
-      if (!findMenu(selectedMenuId) && list.length) selectedMenuId = list[0].id;
+      if (!findMenu(selectedMenuId) && list.length && !menuUnselected) selectedMenuId = list[0].id;
       box.innerHTML = list.map((m) => {
         const on = m.id === selectedMenuId;
         return '<div class="rounded-xl border ' + (on ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-200' : 'border-slate-200 bg-white') + '">'
@@ -2496,10 +2503,14 @@
       const travel = num('ctTravel');
       const setup = num('ctSetup');
       const other = num('ctOtherFee');
-      const total = food + drink + travel + setup + other;
+      // 공급가액 · VAT · 합계(VAT 포함)를 갈라 계산한다 (부가세 별도 메뉴는 합계가 VAT 포함 금액)
+      const supply = food + drink + travel + setup + other;
+      const vatEx = !!(ctMenuSnapshot && ctMenuSnapshot.vatIncluded === false);
+      const vat = vatEx ? Math.round(supply * 0.1) : 0;
+      const total = supply + vat;
       let deposit;
       if (ctDepositAuto) {
-        deposit = total ? Math.round(total * 0.1) : 0;
+        deposit = supply ? Math.round(supply * 0.1) : 0;
         if ($('ctDeposit')) $('ctDeposit').value = deposit ? money(deposit) : '';
       } else {
         deposit = Math.max(0, Math.round(num('ctDeposit')));
@@ -2507,14 +2518,16 @@
       const balance = Math.max(0, total - deposit);
       renderContractMenuSheet();
       if ($('ctTotalVatNote')) {
-        const vatEx = !!(ctMenuSnapshot && ctMenuSnapshot.vatIncluded === false);
-        $('ctTotalVatNote').textContent = vatEx ? '(부가가치세 별도 · VAT 10%)' : '(부가가치세 포함)';
+        $('ctTotalVatNote').textContent = vatEx ? '(공급가액 + 부가세 10% = 합계)' : '(부가가치세 포함)';
       }
+      if ($('ctVatRow')) $('ctVatRow').classList.toggle('hidden', !vatEx);
+      if ($('ctSupply')) $('ctSupply').value = money(supply);
+      if ($('ctVatAmt')) $('ctVatAmt').value = money(vat);
       $('ctFood').value = money(food);
       $('ctDrinkFee').value = money(drink);
       $('ctTotal').value = money(total);
       $('ctBalance').value = money(balance);
-      return { unit, guests, food, drink, travel, setup, other, total, deposit, balance };
+      return { unit, guests, food, drink, travel, setup, other, supply, vat, total, deposit, balance, vatEx };
     }
 
     function contractKakaoText() {
@@ -2552,6 +2565,7 @@
         unit: c.unit, guests: c.guests, food: c.food,
         drinkLabel: val('ctDrinkLabel'), drinkPer: ctDrinkPer, drink: c.drink,
         travel: c.travel, setup: c.setup, otherLabel: val('ctOtherLabel'), other: c.other,
+        supply: c.supply, vat: c.vat, vatEx: c.vatEx,
         total: c.total, deposit: c.deposit, balance: c.balance,
         note: val('ctNote'), contractDate: val('ctDate'), signDate: val('ctSignDate'),
         received: prev && Array.isArray(prev.received) ? prev.received : [],
@@ -2651,7 +2665,7 @@
           + '<p class="truncate text-xs font-bold text-slate-900">' + esc(x.customer || '이름 없음') + ' <span class="font-medium text-slate-500">' + esc(x.eventType || '') + '</span></p>'
           + '<span class="text-[10px] font-semibold text-slate-400">' + esc(x.no || '') + '</span></div>'
           + '<p class="mt-0.5 text-[11px] text-slate-500">' + esc(dateLabel(x.date)) + ' ' + esc(x.time || '') + ' · ' + esc(x.place || '장소 미정') + '</p>'
-          + '<p class="text-[11px] text-slate-500">' + esc(x.menuName || '') + ' · ' + esc(x.guests) + '명 · 총 <b class="text-slate-700">' + won(x.total) + '</b>' + (x.sheetId ? ' · <span class="font-semibold text-emerald-600">장부등록</span>' : '') + '</p>'
+          + '<p class="text-[11px] text-slate-500">' + esc(x.menuName || '') + ' · ' + esc(x.guests) + '명 · 총 <b class="text-slate-700">' + won(contractAmounts(x).total) + '</b>' + (x.sheetId ? ' · <span class="font-semibold text-emerald-600">장부등록</span>' : '') + '</p>'
           + '<div class="mt-1.5 flex flex-wrap gap-1">'
           + '<button type="button" data-ct-load="' + esc(x.id) + '" class="rounded-lg border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">불러오기</button>'
           + '<button type="button" data-ct-print="' + esc(x.id) + '" class="rounded-lg border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">🖨</button>'
@@ -2675,7 +2689,7 @@
         + '<div class="flex flex-wrap items-baseline justify-between gap-1">'
         + '<p class="truncate text-xs font-bold text-slate-800">' + esc(x.customer || '이름 없음') + '</p>'
         + '<span class="text-[10px] font-semibold text-rose-500">' + esc(x.canceledAt || '') + '</span></div>'
-        + '<p class="mt-0.5 text-[11px] text-slate-500">' + esc(dateLabel(x.date)) + ' ' + esc(x.time || '') + ' · ' + esc(x.place || '') + ' · ' + won(x.total) + '</p>'
+        + '<p class="mt-0.5 text-[11px] text-slate-500">' + esc(dateLabel(x.date)) + ' ' + esc(x.time || '') + ' · ' + esc(x.place || '') + ' · ' + won(contractAmounts(x).total) + '</p>'
         + '<p class="text-[11px] text-rose-600">취소 사유: ' + esc(x.cancelReason || '미기재') + '</p>'
         + '<div class="mt-1.5 flex flex-wrap gap-1">'
         + '<button type="button" data-cx-restore="' + esc(x.id) + '" class="rounded-lg border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-50">♻️ 복구</button>'
@@ -2687,7 +2701,7 @@
       const r = contracts.find((x) => x.id === id);
       if (!r) return;
       cancelTargetId = id;
-      $('ctCancelWho').innerHTML = '<b>' + esc(r.customer || '고객') + '</b> · ' + esc(dateLabel(r.date)) + ' ' + esc(r.time || '') + '<br />' + esc(r.place || '') + ' · ' + won(r.total);
+      $('ctCancelWho').innerHTML = '<b>' + esc(r.customer || '고객') + '</b> · ' + esc(dateLabel(r.date)) + ' ' + esc(r.time || '') + '<br />' + esc(r.place || '') + ' · ' + won(contractAmounts(r).total);
       $('ctCancelReason').value = '';
       $('ctCancelSheetNote').textContent = r.sheetId ? '출장장부에 등록된 건도 상태가 「취소」로 바뀝니다. 취소된 행사 폴더에서 언제든 복구할 수 있습니다.' : '계약서 폴더에서 빠져 「취소된 행사 폴더」로 옮겨집니다. 복구할 수 있습니다.';
       const btn = $('ctCancelConfirm');
@@ -2747,6 +2761,18 @@
     }
 
     // ── 구글 장부 연동 ────────────────────────────────────
+    // 계약서 레코드의 공급가액·VAT·합계(VAT 포함)를 한 곳에서 낸다.
+    // 새 레코드는 supply/vat/total을 직접 담고, 예전 레코드(total=공급가액)는 VAT 별도 메뉴일 때 합계를 다시 계산한다.
+    function contractAmounts(c) {
+      if (!c) return { supply: 0, vat: 0, total: 0, vatEx: false };
+      const supply = (c.supply !== undefined && c.supply !== null) ? (Number(c.supply) || 0) : (Number(c.total) || 0);
+      const vatEx = !!(c.menuSnapshot && c.menuSnapshot.vatIncluded === false);
+      let total;
+      if (c.vat !== undefined && c.vat !== null) total = Number(c.total) || 0;   // 새 형식: total이 이미 합계
+      else total = (Number(c.total) || 0) + (vatEx ? Math.round((Number(c.total) || 0) * 0.1) : 0);
+      return { supply: supply, vat: Math.max(0, total - supply), total: total, vatEx: vatEx };
+    }
+
     function sheetBookingFrom(c, status) {
       return {
         id: c.sheetId || ('bk_ct_' + String(c.id).replace(/[^0-9]/g, '')),
@@ -2761,7 +2787,7 @@
         deco: '',
         status: status || '계약확정',
         memo: '[출장] ' + (c.place || '') + (c.menuName ? ' · ' + c.menuName : ''),
-        estimate: Number(c.total) || 0,
+        estimate: contractAmounts(c).total,
         expectedGuests: Number(c.guests) || 0,
         service: '출장 케이터링' + (c.eventType ? ' · ' + c.eventType : '')
       };
@@ -2881,7 +2907,7 @@
       const sel = $('rcContractSelect');
       if (!sel) return;
       const prev = sel.value;
-      sel.innerHTML = '<option value="">— 보관된 계약서 선택 —</option>' + contracts.map((c) => '<option value="' + esc(c.id) + '">' + esc((c.customer || '고객') + ' · ' + dateLabel(c.date) + ' · ' + won(c.total)) + '</option>').join('');
+      sel.innerHTML = '<option value="">— 보관된 계약서 선택 —</option>' + contracts.map((c) => '<option value="' + esc(c.id) + '">' + esc((c.customer || '고객') + ' · ' + dateLabel(c.date) + ' · ' + won(contractAmounts(c).total)) + '</option>').join('');
       if (contracts.some((c) => c.id === prev)) sel.value = prev;
     }
 
@@ -2893,8 +2919,8 @@
       rcContractSaved = !!(c && contracts.some((x) => x.id === c.id));
       if (!c) { recalcReceipt(); return; }
       $('rcPrev').value = (c.received || []).reduce((a, r) => a + (Number(r.amount) || 0), 0);
-      $('rcTotalInput').value = c.total || 0;
-      const bal = Math.max(0, (Number(c.total) || 0) - Number($('rcPrev').value || 0));
+      $('rcTotalInput').value = contractAmounts(c).total;
+      const bal = Math.max(0, contractAmounts(c).total - Number($('rcPrev').value || 0));
       $('rcAmount').value = bal;
       $('rcType').value = (c.received && c.received.length) ? '잔금 영수' : '계약금 영수';
       $('rcAmount').value = (c.received && c.received.length) ? bal : (c.deposit || bal);
@@ -2935,7 +2961,7 @@
     }
 
     function recalcReceipt() {
-      const total = numberOr($('rcTotalInput') ? $('rcTotalInput').value : (rcContract ? rcContract.total : 0));
+      const total = numberOr($('rcTotalInput') ? $('rcTotalInput').value : (rcContract ? contractAmounts(rcContract).total : 0));
       const prev = numberOr(val('rcPrev'));
       const amount = numberOr(val('rcAmount'));
       const balance = Math.max(0, total - prev - amount);
@@ -2962,8 +2988,10 @@
       $('rcDocMethod').textContent = val('rcMethod');
       renderReceiptMenuSheet();
       if ($('rcDocVat') && rcContract) {
-        $('rcDocVat').textContent = (rcContract.menuSnapshot && rcContract.menuSnapshot.vatIncluded === false)
-          ? '부가가치세 별도' : '부가가치세 포함';
+        const am = contractAmounts(rcContract);
+        $('rcDocVat').textContent = am.vat > 0
+          ? '부가세 별도 — 공급가액 ' + money(am.supply) + '원 + VAT ' + money(am.vat) + '원 = 합계 ' + money(am.total) + '원 (위 금액은 VAT 포함)'
+          : '부가가치세 포함';
       }
       if ($('rcNote')) $('rcNote').textContent = rcContract ? ('계약서 「' + (rcContract.customer || '') + ' · ' + dateLabel(rcContract.date) + '」 기준 · 기수령 ' + won(prev)) : '계약서를 선택하면 행사·메뉴·총액이 자동으로 채워집니다.';
       return { total, prev, amount, balance, no: rcNo };
@@ -3000,7 +3028,7 @@
       if (i >= 0) contracts[i] = rcContract;
       saveReceipts(); saveContracts(); renderContractArchive();
       $('rcPrev').value = rcContract.received.reduce((a, x) => a + (Number(x.amount) || 0), 0);
-      const remaining = Math.max(0, (Number(rcContract.total) || 0) - Number($('rcPrev').value || 0));
+      const remaining = Math.max(0, contractAmounts(rcContract).total - Number($('rcPrev').value || 0));
       if (remaining > 0) $('rcType').value = '잔금 영수';
       $('rcAmount').value = remaining;
       recalcReceipt();
@@ -3065,6 +3093,7 @@
         const r = e.target.closest('input[name="qMenu"]');
         if (!r) return;
         selectedMenuId = r.value;
+        menuUnselected = false;
         pinnedMenuId = null;   // 목록에서 직접 고르면 얹어 둔 메뉴는 뺀다
         renderMenuGrid(); renderMenuDetail(); recalcQuote();
       });
@@ -3073,6 +3102,7 @@
         if (!b) return;
         e.preventDefault();
         selectedMenuId = b.dataset.menuDetail;
+        menuUnselected = false;
         renderMenuGrid(); renderMenuDetail(); recalcQuote();
       });
       $('qMenuFilter').addEventListener('change', renderMenuGrid);
@@ -3224,7 +3254,7 @@
       $('rcType').addEventListener('change', () => {
         if (!rcContract) { recalcReceipt(); return; }
         const prev = numberOr(val('rcPrev'));
-        const bal = Math.max(0, (Number(rcContract.total) || 0) - prev);
+        const bal = Math.max(0, contractAmounts(rcContract).total - prev);
         const t = val('rcType');
         $('rcAmount').value = t === '계약금 영수' ? (rcContract.deposit || bal) : bal;
         recalcReceipt();
@@ -3437,6 +3467,10 @@
     // 「1. 10초 견적서」 칸에 손님이 신청한 내용을 그대로 채운다
     function cateringFillFromInquiry(rec) {
       editingQuoteId = null;
+      // 앞 손님의 음료 선택이 그대로 남지 않게 「음료 없음」으로 되돌린다
+      const noDrink = document.querySelector('input[name="qDrink"][value="0"]');
+      if (noDrink) noDrink.checked = true;
+      menuUnselected = false;
       ['qPlace','qSiteMemo','qTravel','qSetup','qOtherLabel','qOtherFee','qDepositInput'].forEach(function(id){ if ($(id)) $(id).value=''; });
       if ($('qCustomer')) $('qCustomer').value = rec.name || '';
       if ($('qPhone')) $('qPhone').value = rec.phone || '';
@@ -3493,11 +3527,19 @@
         if (r) r.checked = true;
         if (typeof alignMenuFilterToSelectedMenu === 'function') alignMenuFilterToSelectedMenu();
         renderMenuDetail();
+      } else {
+        // 문의한 메뉴를 메뉴판에서 못 찾으면 앞 손님의 메뉴를 그대로 두지 않고 비워 둔다
+        menuUnselected = true;
+        selectedMenuId = null;
+        renderMenuGrid(); renderMenuDetail();
       }
       recalcQuote();
       switchTab('quote');
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
-      try { toast((rec.name || '고객') + '님 상담 문의를 출장 견적서에 채웠습니다. 메뉴와 인원을 확인해 주세요.'); } catch (e) {}
+      try {
+        toast((rec.name || '고객') + '님 상담 문의를 출장 견적서에 채웠습니다.'
+          + (m ? ' 메뉴와 인원을 확인해 주세요.' : ' 문의한 메뉴(' + (rec.menu || '미기재') + ')를 메뉴판에서 찾지 못했습니다 — 메뉴를 직접 골라 주세요.'));
+      } catch (e) {}
       return true;
     }
 
