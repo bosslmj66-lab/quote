@@ -1817,7 +1817,7 @@
       alignMenuFilterToSelectedMenu();
       renderMenuGrid(); renderMenuDetail(); recalcQuote();
       const notes = [];
-      if (!c) notes.push('연결된 계약서가 없아 장부의 이름·날짜·인원만 채웠습니다');
+      if (!c) notes.push('연결된 계약서가 없어 장부의 이름·날짜·인원만 채웠습니다');
       if (c && c.unit) {
         const m = findMenu(selectedMenuId);
         if (m && Number(m.price) !== Number(c.unit)) notes.push('계약 단가 ' + won(c.unit) + '와 메뉴판 단가 ' + won(m.price) + '가 달라 메뉴판 단가로 계산됩니다');
@@ -3436,6 +3436,8 @@
     // ── 📩 온라인 상담 문의 (홍보 페이지 → 구글 폼 응답 → 상단 배너) ──
     // 「1. 10초 견적서」 칸에 손님이 신청한 내용을 그대로 채운다
     function cateringFillFromInquiry(rec) {
+      editingQuoteId = null;
+      ['qPlace','qSiteMemo','qTravel','qSetup','qOtherLabel','qOtherFee','qDepositInput'].forEach(function(id){ if ($(id)) $(id).value=''; });
       if ($('qCustomer')) $('qCustomer').value = rec.name || '';
       if ($('qPhone')) $('qPhone').value = rec.phone || '';
       if (rec.date && $('qDate')) $('qDate').value = rec.date;
