@@ -795,9 +795,9 @@
               <div class="field">
                 <span class="lab">행사 성격</span>
                 <div class="seg" id="cMenuCats" role="group" aria-label="행사 성격">
-                  <button type="button" data-cat="다과 3종" data-label="다과" aria-pressed="false">다과</button>
                   <button type="button" data-cat="웨딩 3종" data-label="예식" aria-pressed="false">예식</button>
-                  <button type="button" data-cat="일반 5종" data-label="일반행사 뷔페" aria-pressed="false">일반행사 뷔페</button>
+                  <button type="button" data-cat="일반 5종" data-label="일반행사" aria-pressed="false">일반행사<small style="display:block;font-size:11px;font-weight:500;opacity:.75">(가족연·기업연·송년회 등)</small></button>
+                  <button type="button" data-cat="다과 3종" data-label="다과" aria-pressed="false">다과</button>
                 </div>
                 <p class="fhint" id="cMenuCatHint">행사 성격을 먼저 고르시면 그 종류의 메뉴만 아래에 보입니다.</p>
               </div>
@@ -1745,7 +1745,7 @@
     }
   }
 
-  /* ── 메뉴 옵션: 행사 성격(다과·예식·일반행사 뷔페)을 먼저 고르면 그 종류 메뉴만 채운다 ── */
+  /* ── 메뉴 옵션: 행사 성격(예식·일반행사·다과)을 먼저 고르면 그 종류 메뉴만 채운다 ── */
   var cMenu = $('cMenu');
   var cMenuCat = '', cMenuCatLabel = '';
   function fillCateringMenus(cat){
