@@ -488,6 +488,7 @@
     .ms-table th{width:38%;white-space:normal}
   }
 .drink-checks{display:flex;flex-wrap:wrap;gap:8px}.drink-checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:10px 14px;cursor:pointer;font-size:14px}.drink-checks input{width:18px;height:18px;accent-color:#8f6f35}
+.drink-counts{margin-top:10px}.drink-counts[hidden]{display:none}.drink-counts .field{margin:0}
 </style>
 </head>
 <body>
@@ -739,13 +740,23 @@
                 </div>
               </div>
               <div class="field">
-                <label>음료 · 주류 <span class="hint">1인 기준 · 중복 선택 가능</span></label>
+                <label>음료 · 주류 <span class="hint">음료는 전체 인원 · 소주·맥주는 명분 따로 입력</span></label>
                 <div class="drink-checks">
                   <label><input type="checkbox" id="hDrinkSoft" autocomplete="off" /> 음료 (1인 2,000원)</label>
-                  <label><input type="checkbox" id="hDrinkSoju" autocomplete="off" /> 소주 (1인 5,000원)</label>
-                  <label><input type="checkbox" id="hDrinkBeer" autocomplete="off" /> 맥주 (1인 5,000원)</label>
+                  <label><input type="checkbox" id="hDrinkSoju" autocomplete="off" /> 소주 (1명분 5,000원)</label>
+                  <label><input type="checkbox" id="hDrinkBeer" autocomplete="off" /> 맥주 (1명분 5,000원)</label>
                 </div>
-                <p class="fhint">선택하지 않으시면 미포함 — 현장 정산입니다.</p>
+                <div class="row2 drink-counts" id="hDrinkCounts" hidden>
+                  <div class="field" id="hSojuCountField" hidden>
+                    <label for="hSojuCount">소주 몇 명분</label>
+                    <input type="number" id="hSojuCount" autocomplete="off" min="0" max="1000" step="1" inputmode="numeric" placeholder="예: 20" />
+                  </div>
+                  <div class="field" id="hBeerCountField" hidden>
+                    <label for="hBeerCount">맥주 몇 명분</label>
+                    <input type="number" id="hBeerCount" autocomplete="off" min="0" max="1000" step="1" inputmode="numeric" placeholder="예: 20" />
+                  </div>
+                </div>
+                <p class="fhint">소주·맥주는 대인·소인 인원과 따로, 드실 분 명분만 적어 주세요. 선택하지 않으시면 미포함 — 현장 정산입니다.</p>
               </div>
               <div class="field">
                 <label for="hDeco">상차림 · 포토존</label>
@@ -814,13 +825,23 @@
                 <div id="cMenuTable"></div>
               </div>
               <div class="field">
-                <label>음료 · 주류 <span class="hint">1인 기준 · 중복 선택 가능</span></label>
+                <label>음료 · 주류 <span class="hint">음료는 전체 인원 · 소주·맥주는 명분 따로 입력</span></label>
                 <div class="drink-checks">
                   <label><input type="checkbox" id="cDrinkSoft" autocomplete="off" /> 음료 (1인 2,000원)</label>
-                  <label><input type="checkbox" id="cDrinkSoju" autocomplete="off" /> 소주 (1인 5,000원)</label>
-                  <label><input type="checkbox" id="cDrinkBeer" autocomplete="off" /> 맥주 (1인 5,000원)</label>
+                  <label><input type="checkbox" id="cDrinkSoju" autocomplete="off" /> 소주 (1명분 5,000원)</label>
+                  <label><input type="checkbox" id="cDrinkBeer" autocomplete="off" /> 맥주 (1명분 5,000원)</label>
                 </div>
-                <p class="fhint">선택하지 않으시면 미포함 — 현장 정산입니다.</p>
+                <div class="row2 drink-counts" id="cDrinkCounts" hidden>
+                  <div class="field" id="cSojuCountField" hidden>
+                    <label for="cSojuCount">소주 몇 명분</label>
+                    <input type="number" id="cSojuCount" autocomplete="off" min="0" max="1000" step="1" inputmode="numeric" placeholder="예: 20" />
+                  </div>
+                  <div class="field" id="cBeerCountField" hidden>
+                    <label for="cBeerCount">맥주 몇 명분</label>
+                    <input type="number" id="cBeerCount" autocomplete="off" min="0" max="1000" step="1" inputmode="numeric" placeholder="예: 20" />
+                  </div>
+                </div>
+                <p class="fhint">소주·맥주는 대인·소인 인원과 따로, 드실 분 명분만 적어 주세요. 선택하지 않으시면 미포함 — 현장 정산입니다.</p>
               </div>
               <div class="field" style="margin-bottom:0">
                 <label for="cSoundSel">음향장비</label>
@@ -1822,16 +1843,38 @@
     if(s.fee > 0) return (s.name ? s.name + ' ' : '') + won(s.fee) + '원';
     return s.name ? s.name + ' — 별도 상담' : baseLabel;
   }
-  function drinkInfo(prefix){
-    var items=[];
-    if($(prefix+'DrinkSoft') && $(prefix+'DrinkSoft').checked) items.push({name:'음료',price:2000});
-    if($(prefix+'DrinkSoju') && $(prefix+'DrinkSoju').checked) items.push({name:'소주',price:5000});
-    if($(prefix+'DrinkBeer') && $(prefix+'DrinkBeer').checked) items.push({name:'맥주',price:5000});
-    var per=items.reduce(function(a,x){return a+x.price;},0);
-    var label=items.length ? items.map(function(x){return x.name+' (1인 '+won(x.price)+'원)';}).join(' + ') : '미포함 — 현장 정산';
-    return {per:per,label:label,items:items};
+  function syncDrinkCounts(){
+    ['h','c'].forEach(function(prefix){
+      var soju = $(prefix+'DrinkSoju') && $(prefix+'DrinkSoju').checked;
+      var beer = $(prefix+'DrinkBeer') && $(prefix+'DrinkBeer').checked;
+      if($(prefix+'DrinkCounts')) $(prefix+'DrinkCounts').hidden = !(soju || beer);
+      if($(prefix+'SojuCountField')) $(prefix+'SojuCountField').hidden = !soju;
+      if($(prefix+'BeerCountField')) $(prefix+'BeerCountField').hidden = !beer;
+    });
+  }
+  function drinkInfo(prefix, guests){
+    var parts=[], lines=[], total=0;
+    if($(prefix+'DrinkSoft') && $(prefix+'DrinkSoft').checked){
+      var softTotal = 2000 * guests;
+      total += softTotal;
+      parts.push('음료 (전체 ' + guests + '명 × 1인 2,000원)');
+      lines.push(['음료 전체 ' + guests + '명 × 2,000원', won(softTotal) + '원']);
+    }
+    [['Soju','소주'],['Beer','맥주']].forEach(function(pair){
+      var box = $(prefix+'Drink'+pair[0]);
+      if(box && box.checked){
+        var count = Math.max(0, Math.round(num($(prefix+pair[0]+'Count'))));
+        var amount = 5000 * count;
+        total += amount;
+        parts.push(pair[1] + ' ' + count + '명분 (1명분 5,000원)');
+        lines.push([pair[1] + ' ' + count + '명분 × 5,000원', count ? won(amount) + '원' : '명분 입력 필요']);
+      }
+    });
+    var label = parts.length ? parts.join(' + ') : '미포함 — 현장 정산';
+    return {total:total,label:label,lines:lines};
   }
   function render(){
+    syncDrinkCounts();
     var totalEl = $('rTotal'), perEl = $('rPer'), linesEl = $('rLines'), perksEl = $('rPerks'), noteEl = $('rNote');
     var lines = [], total = 0, per = 0, perks = [], note = '';
 
@@ -1840,7 +1883,7 @@
       var c = Math.max(0, Math.round(num($('hChild'))));
       var guests = a + c;
       var h = hallFor(guests);
-      var drinkInfoH = drinkInfo('h'); var drink = drinkInfoH.per;
+      var drinkInfoH = drinkInfo('h', guests); var drink = drinkInfoH.total;
       var deco = num($('hDeco'));
       var rent = Math.max(0, Math.round(num($('hRent'))));
       var sound = soundInfo('hSoundSel');
@@ -1848,7 +1891,7 @@
       var mealA = a * ADULT, mealC = c * CHILD;
       var when = hallWhenText();
 
-      total = mealA + mealC + rent + deco + sound.fee + drink * guests;
+      total = mealA + mealC + rent + deco + sound.fee + drink;
       per = guests ? Math.round(total / guests / 100) * 100 : 0;
 
       lines.push(['희망 일시', when]);
@@ -1856,7 +1899,8 @@
       if(c) lines.push(['소인 ' + c + '명 × ' + won(CHILD) + '원', won(mealC) + '원']);
       lines.push(['홀 대관료 (2시간 30분)', won(rent) + '원']);
       if(deco) lines.push(['상차림 · 포토존', won(deco) + '원']);
-      lines.push([drink ? '음료·주류 ' + guests + '명 × ' + won(drink) + '원' : '음료·주류', drink ? won(drink * guests) + '원' : '현장 정산']);
+      if(drinkInfoH.lines.length) drinkInfoH.lines.forEach(function(l){ lines.push(l); });
+      else lines.push(['음료·주류', '현장 정산']);
       lines.push([sound.name ? '음향장비 · ' + sound.name : '음향장비', soundText(sound, '기본 포함')]);
       if(banner === 'ask') lines.push(['현수막', '별도 상담']);
 
@@ -1887,15 +1931,15 @@
       var m = MENUS.filter(function(x){ return x.v === cMenu.value; })[0] || { p:0, n:'메뉴 미선택', d:'', vat:true };
       var vatEx = m.vat === false;
       if($('rVatLab')) $('rVatLab').textContent = vatEx ? '예상 공급가액 (VAT 별도)' : '예상 총액 (VAT 포함)';
-      var drinkInfoC = drinkInfo('c'); var cd = drinkInfoC.per;
+      var drinkInfoC = drinkInfo('c', g);
       var sound = soundInfo('cSoundSel');
       var food = m.p * g;
-      var drinkTotal = cd * g;
+      var drinkTotal = drinkInfoC.total;
       total = food + drinkTotal + sound.fee;
       per = g ? Math.round(total / g / 100) * 100 : 0;
 
       lines.push(m.p ? ['뷔페 ' + won(m.p) + '원 × ' + g + '명', won(food) + '원'] : ['메뉴 구성', '아직 선택 안 함']);
-      if(drinkTotal) lines.push(['음료·주류 ' + drinkInfoC.label + ' × ' + g + '명', won(drinkTotal) + '원']);
+      if(drinkInfoC.lines.length) drinkInfoC.lines.forEach(function(l){ lines.push(l); });
       else lines.push(['음료·주류', '미포함']);
       lines.push([sound.name ? '음향장비 · ' + sound.name : '음향장비', sound.fee ? won(sound.fee) + '원' : '미사용']);
       lines.push(['출장 · 운반비', '거리별 별도']);
@@ -2098,7 +2142,7 @@
     });
   }
 
-  ['hAdult','hChild','hDrinkSoft','hDrinkSoju','hDrinkBeer','hDeco','hBanner','hHall','hDate','hRent','hSoundSel','cGuests','cDate','cPlace','cMenu','cDrinkSoft','cDrinkSoju','cDrinkBeer','cSoundSel'].forEach(function(id){
+  ['hAdult','hChild','hDrinkSoft','hDrinkSoju','hDrinkBeer','hSojuCount','hBeerCount','hDeco','hBanner','hHall','hDate','hRent','hSoundSel','cGuests','cDate','cPlace','cMenu','cDrinkSoft','cDrinkSoju','cDrinkBeer','cSojuCount','cBeerCount','cSoundSel'].forEach(function(id){
     var el = $(id);
     if(!el) return;
     el.addEventListener('input', render);
@@ -2598,7 +2642,7 @@
 
   /* 새로고침·재방문·뒤로가기(bfcache) 시 이전 견적 입력이 남지 않게 모두 빈 칸으로 초기화 */
   function resetEstimateInputs(){
-    ['hDate','hRent','hAdult','hChild','cDate','cGuests','cPlace'].forEach(function(id){
+    ['hDate','hRent','hAdult','hChild','hSojuCount','hBeerCount','cDate','cGuests','cPlace','cSojuCount','cBeerCount'].forEach(function(id){
       if($(id)) $(id).value = '';
     });
     ['hHall','hDeco','hSoundSel','hBanner','cMenu','cSoundSel'].forEach(function(id){
