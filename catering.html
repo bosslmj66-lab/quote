@@ -4297,7 +4297,6 @@
     enqueue(function () {
       var st;
       try { st = stage(kind, 'save'); } catch (e) { window.print(); return; }
-      try { fitOnePage(st.clone); layoutDoc(st.clone); } catch (e) { console.warn('[print] 한 장 맞춤 실패', e); }
       document.body.classList.add('pdf-printing-a4');
       var started = Date.now();
       var finished = false;
@@ -4313,10 +4312,14 @@
         }, wait);
       }
       window.addEventListener('afterprint', done);
+      // 복제본에 화면 스타일(Tailwind CDN)이 반영된 뒤에 높이를 재야 한 장 맞춤이 틀어지지 않는다
       setTimeout(function () {
-        window.print();
-        setTimeout(done, 60000);
-      }, 150);
+        try { fitOnePage(st.clone); layoutDoc(st.clone); } catch (e) { console.warn('[print] 한 장 맞춤 실패', e); }
+        setTimeout(function () {
+          window.print();
+          setTimeout(done, 60000);
+        }, 80);
+      }, 250);
     });
   }
 
