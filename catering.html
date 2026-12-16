@@ -326,6 +326,7 @@
             <label class="block">
               <span class="mb-1 block text-xs font-semibold text-slate-600">행사 성격</span>
               <select id="qEventType" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-rose-400 focus:outline-none">
+                <option value="">행사 성격 선택</option>
                 <option value="결혼식 피로연">결혼식 피로연</option>
                 <option value="리셉션·다과">리셉션·다과</option>
                 <option value="기업 송년회">기업 송년회</option>
@@ -346,7 +347,7 @@
             </label>
             <label class="block">
               <span class="mb-1 block text-xs font-semibold text-slate-600">행사 시간</span>
-              <input id="qTime" type="time" value="18:00" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-rose-400 focus:outline-none" />
+              <input id="qTime" type="time" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-rose-400 focus:outline-none" />
             </label>
             <label class="block sm:col-span-2">
               <span class="mb-1 block text-xs font-semibold text-slate-600">출장 장소 (도로명 주소 / 건물명)</span>
@@ -365,9 +366,9 @@
             <span class="text-xs text-slate-500">최소 10명 ~ 최대 500명 · 최종 인원은 행사 4일 전 확정</span>
           </div>
           <div class="mt-3 flex items-center gap-3">
-            <input id="qGuestsRange" type="range" min="10" max="500" step="5" value="80" class="h-2 w-full accent-rose-600" />
+            <input id="qGuestsRange" type="range" min="0" max="500" step="5" value="0" class="h-2 w-full accent-rose-600" />
             <div class="flex items-center gap-1.5">
-              <input id="qGuests" type="number" min="1" max="500" step="1" value="80" class="w-20 rounded-xl border border-slate-200 px-2.5 py-2 text-right text-sm font-bold focus:border-rose-400 focus:outline-none" />
+              <input id="qGuests" type="number" min="0" max="500" step="1" placeholder="인원 입력" class="w-20 rounded-xl border border-slate-200 px-2.5 py-2 text-right text-sm font-bold focus:border-rose-400 focus:outline-none" />
               <span class="text-sm font-semibold text-slate-600">명</span>
             </div>
           </div>
@@ -401,7 +402,7 @@
           <h2 class="text-sm font-bold text-slate-900">4) 음료 · 주류 옵션</h2>
           <div class="mt-3 space-y-2">
             <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 hover:bg-slate-50">
-              <span class="flex items-center gap-2"><input type="radio" name="qDrink" value="0" checked class="h-4 w-4 accent-rose-600" /><span class="text-sm font-medium">음료 없음 <span class="text-xs text-slate-500">(현장 별도)</span></span></span>
+              <span class="flex items-center gap-2"><input type="radio" name="qDrink" value="0" checked class="h-4 w-4 accent-rose-600" /><span class="text-sm font-medium">음료·주류 <span class="text-xs text-slate-500">당일 소모량 정산</span></span></span>
               <span class="text-sm font-semibold text-slate-600">+0원</span>
             </label>
             <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 hover:bg-slate-50">
@@ -627,11 +628,11 @@
                 <div class="ct-val ct-val--chk">
                   <label class="ct-chk"><input id="ctChkElev" type="checkbox" class="mr-0.5 align-middle" />엘리베이터(화물·승객)</label>
                   <span class="ct-dot">·</span>
-                  <span class="ct-chk">층수 <input id="ctFloor" type="text" placeholder="3" class="fill-in ct-num" />층</span>
+                  <span class="ct-chk">층수 <input id="ctFloor" type="text" placeholder="층수" class="fill-in ct-num" />층</span>
                   <span class="ct-dot">·</span>
                   <label class="ct-chk"><input id="ctChkUnload" type="checkbox" class="mr-0.5 align-middle" />하역 구역</label>
                   <span class="ct-dot">·</span>
-                  <span class="ct-chk"><label><input id="ctChkParking" type="checkbox" class="mr-0.5 align-middle" />주차</label> <input id="ctParking" type="text" placeholder="5" class="fill-in ct-num" />대</span>
+                  <span class="ct-chk"><label><input id="ctChkParking" type="checkbox" class="mr-0.5 align-middle" />주차</label> <input id="ctParking" type="text" placeholder="대수" class="fill-in ct-num" />대</span>
                 </div>
               </div>
               <p class="mt-1 text-[10.5px] leading-snug text-slate-600">현장 사전 점검 사항은 계약 전 협의하며, 협의된 내용을 아래에 적는다.<br /><textarea id="ctSiteNote" rows="1" class="mt-0.5 w-full resize-none border-0 border-b border-dotted border-slate-400 bg-transparent px-0.5 text-[11px] leading-snug focus:bg-amber-50 focus:outline-none" placeholder="예: 화물 엘리베이터 3층 정지, 1층 후문 하역, 지하주차 2시간 무료"></textarea></p>
@@ -653,14 +654,14 @@
                     <th class="ct-mh">1인 단가</th>
                     <td class="ct-mv"><span class="ct-amt"><input id="ctUnit" type="text" inputmode="numeric" class="fill-in" /><span class="ct-unit">원</span></span></td>
                     <th class="ct-mh">보증 인원</th>
-                    <td class="ct-mv"><span class="ct-amt"><input id="ctGuests" type="number" min="1" max="500" class="fill-in" /><span class="ct-unit">명</span></span></td>
+                    <td class="ct-mv"><span class="ct-amt"><input id="ctGuests" type="number" min="0" max="500" class="fill-in" /><span class="ct-unit">명</span></span></td>
                   </tr>
                   <tr>
                     <th class="ct-mh">식사 대금</th>
                     <td class="ct-mv"><span class="ct-amt"><input id="ctFood" type="text" class="fill-in" readonly /><span class="ct-unit">원</span></span></td>
                     <th class="ct-mh">음료 · 주류</th>
                     <td class="ct-mv">
-                      <input id="ctDrinkLabel" type="text" class="fill-in w-full" placeholder="선택 없음" />
+                      <input id="ctDrinkLabel" type="text" class="fill-in w-full" placeholder="당일 소모량 정산" />
                       <span class="ct-amt mt-0.5"><input id="ctDrinkFee" type="text" class="fill-in" readonly /><span class="ct-unit">원</span></span>
                     </td>
                   </tr>
@@ -1192,7 +1193,7 @@
       g30: [2187, 1501], g40: [2187, 1501], g50: [2187, 1501], g60: [2187, 1501], g70: [2187, 1501]
     };
     const sheetOf = (m) => (m && (m.sheetImg || MENU_SHEET[m.id])) || '';
-    const DRINK_LABEL = { '0': '음료 없음', '3000': '탄산·생수 무제한', '7000': '주류·음료 종합' };
+    const DRINK_LABEL = { '0': '당일 소모량 정산', '3000': '탄산·생수 무제한', '7000': '주류·음료 종합' };
 
     const DEFAULT_MENUS = [
       {
@@ -1271,7 +1272,7 @@
     let receipts = [];
     let ledger = [];
     let selectedMenuId = null;
-    let menuUnselected = false;   // 상담 문의의 메뉴를 메뉴판에서 못 찾아 「미선택」으로 비운 상태
+    let menuUnselected = true;   // 처음 열 때·문의 메뉴를 못 찾았을 때는 메뉴 미선택(빈 상태)으로 시작한다
     let editingQuoteId = null;
     let editingContractId = null;
     let editingMenuId = null;
@@ -1316,6 +1317,56 @@
       toast._t = setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
+    // ── 입력 검증 (전화·과거 날짜·음수·계약금·인원·중복) ──
+    function validPhone(v) {
+      const raw = String(v || '').trim();
+      if (!raw) return true;   // 연락처 미입력은 허용, 입력했으면 형식 확인
+      const d = raw.replace(/[\s\-().]/g, '');
+      return /^(\+82|0)\d{8,10}$/.test(d) || /^1[5-9]\d{6}$/.test(d);
+    }
+    function checkPhone(id) {
+      if (validPhone(val(id))) return true;
+      toast('연락처 형식을 확인해 주세요. (예: 010-0000-0000)');
+      const e = $(id); if (e) e.focus();
+      return false;
+    }
+    function confirmPastDate(iso, label) {
+      if (!iso || iso >= todayISO()) return true;
+      return confirm(label + ' 날짜(' + dateLabel(iso) + ')가 지난 날짜입니다.\n그래도 계속할까요?');
+    }
+    function normTime(v) {
+      const m = /(\d{1,2}):(\d{2})/.exec(String(v || ''));
+      return m ? pad(Number(m[1])) + ':' + m[2] : '';
+    }
+    // 같은 날짜·시간의 다른 출장 계약/장부 건 목록 (자기 자신·취소 건 제외)
+    function duplicateContracts(date, time, selfId, selfSheetId) {
+      if (!date) return [];
+      const t = normTime(time);
+      const out = [];
+      contracts.forEach((x) => {
+        if (selfId && String(x.id) === String(selfId)) return;
+        if (x.date === date && normTime(x.time) === t) {
+          out.push((x.customer || '이름 없음') + ' · ' + dateLabel(x.date) + ' ' + (x.time || '시간 미정') + (x.place ? ' · ' + x.place : ''));
+        }
+      });
+      ledger.forEach((b) => {
+        if (b.status === '취소') return;
+        if (selfSheetId && String(b.id) === String(selfSheetId)) return;
+        if (b.date === date && normTime(b.slot) === t) {
+          const line = (b.customer || '이름 없음') + ' · ' + dateLabel(b.date) + ' ' + (normTime(b.slot) || '시간 미정') + ' (출장장부)';
+          if (!out.some((o) => o.indexOf(b.customer || '') === 0)) out.push(line);
+        }
+      });
+      return out;
+    }
+    function confirmDuplicate(date, time, selfId, selfSheetId, actionLabel) {
+      const dups = duplicateContracts(date, time, selfId, selfSheetId);
+      if (!dups.length) return true;
+      return confirm('같은 날짜·시간에 이미 출장 계약이 있습니다:\n- ' + dups.slice(0, 3).join('\n- ')
+        + (dups.length > 3 ? '\n- 외 ' + (dups.length - 3) + '건' : '')
+        + '\n\n그래도 ' + actionLabel + '할까요?');
+    }
+
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -1354,9 +1405,9 @@
     function saveMenus() { saveJSON(MENU_KEY, menus); }
     function saveQuotes() { return saveJSON(QUOTE_KEY, quotes); }
     function saveContracts() { return saveJSON(CT_KEY, contracts); }
-    function saveCanceled() { saveJSON(CX_KEY, canceled); }
-    function saveReceipts() { saveJSON(RC_KEY, receipts); }
-    function saveCanceledQuotes() { saveJSON(CQ_KEY, canceledQuotes); }
+    function saveCanceled() { return saveJSON(CX_KEY, canceled); }
+    function saveReceipts() { return saveJSON(RC_KEY, receipts); }
+    function saveCanceledQuotes() { return saveJSON(CQ_KEY, canceledQuotes); }
 
     // ── 탭 ────────────────────────────────────────────────
     const TAB_IDS = { quote: 'tabQuote', contract: 'tabContract', receipt: 'tabReceipt', ledger: 'tabLedger', menu: 'tabMenu' };
@@ -1532,6 +1583,7 @@
 
     // 견적서 「3) 메뉴 선택」에 보이는 메뉴만 추린다.
     function visibleMenus() {
+      if (!getEventType()) return menus.slice();   // 성격 미선택(빈 상태)이면 전체 메뉴를 보여 준다
       const g = eventMenuGroup();
       const base = menus.filter((m) => menuGroupOfCat(catOfMenu(m)) === g);
       if (pinnedMenuId && !base.some((m) => m.id === pinnedMenuId)) {
@@ -1543,6 +1595,7 @@
 
     // 저장된 견적서·장부의 메뉴는 그대로 두고, 지금 성격의 목록 밖이면 그 메뉴만 목록에 얹는다.
     function pinMenuIfHidden() {
+      if (!getEventType()) { pinnedMenuId = null; return; }
       const cur = findMenu(selectedMenuId);
       pinnedMenuId = (cur && menuGroupOfCat(catOfMenu(cur)) !== eventMenuGroup()) ? cur.id : null;
     }
@@ -1562,6 +1615,13 @@
     function applyEventTypeMenuFilter() {
       const sel = $('qMenuFilter');
       if (!sel) return;
+      if (!getEventType()) {
+        pinnedMenuId = null;
+        renderMenuFilter();
+        sel.value = '';
+        renderMenuGrid(); renderMenuDetail(); recalcQuote();
+        return;
+      }
       const g = eventMenuGroup();
       const cur = findMenu(selectedMenuId);
       pinnedMenuId = null;   // 성격을 바꾸면 그 성격의 메뉴만 보여 준다
@@ -1646,6 +1706,7 @@
       const name = val('mnName');
       const price = num('mnPrice');
       if (!name) { toast('메뉴명을 입력해 주세요.'); return; }
+      if (price < 0) { toast('1인 단가는 음수로 입력할 수 없습니다.'); return; }
       if (!price) { toast('1인 단가를 입력해 주세요.'); return; }
       const groups = parseGroups(val('mnGroups'));
       if (!groups.length) { toast('음식 구성을 한 줄 이상 입력해 주세요.'); return; }
@@ -1671,14 +1732,15 @@
       if (!m) return;
       if (!confirm('「' + m.name + '」 메뉴를 삭제할까요?\n저장된 견적서에는 메뉴 이름이 그대로 남습니다.')) return;
       menus = menus.filter((x) => x.id !== id);
-      if (selectedMenuId === id) selectedMenuId = menus.length ? menus[0].id : null;
+      if (selectedMenuId === id) { selectedMenuId = null; menuUnselected = true; }
       saveMenus(); renderMenuGrid(); renderMenuDetail(); renderMenuAdmin(); recalcQuote();
       toast('메뉴를 삭제했습니다.');
     }
     function resetMenus() {
       if (!confirm('메뉴판을 처음 상태(11종)로 되돌릴까요?\n직접 추가·수정한 메뉴는 사라집니다.')) return;
       menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
-      selectedMenuId = menus[0].id;
+      selectedMenuId = null;
+      menuUnselected = true;
       saveMenus(); renderMenuGrid(); renderMenuDetail(); renderMenuAdmin(); recalcQuote();
       toast('기본 메뉴판으로 되돌렸습니다.');
     }
@@ -1695,7 +1757,14 @@
     }
     function getGuests() {
       const n = Math.round(Number(val('qGuests')) || 0);
-      return Math.min(500, Math.max(1, n || 1));
+      return n > 0 ? Math.min(500, n) : 0;   // 0·빈칸은 그대로 0 — 저장/계약 이동 때 안내하고 막는다
+    }
+    function checkQuoteGuests() {
+      const raw = val('qGuests');
+      const n = Number(raw);
+      if (!raw || !isFinite(n) || n <= 0) { toast('보증 인원을 입력해 주세요. (0명은 저장할 수 없습니다)'); if ($('qGuests')) $('qGuests').focus(); return false; }
+      if (n > 500 || Math.round(n) !== n) { toast('보증 인원은 1~500명의 정수로 입력해 주세요.'); if ($('qGuests')) $('qGuests').focus(); return false; }
+      return true;
     }
 
     function calcQuote() {
@@ -1713,7 +1782,7 @@
       const depRaw = val('qDepositInput');
       const depositManual = depRaw !== '';
       const deposit = depositManual
-        ? Math.max(0, Math.round(Number(String(depRaw).replace(/[^0-9]/g, '')) || 0))
+        ? Math.round(Number(String(depRaw).replace(/[^0-9.-]/g, '')) || 0)
         : Math.round(total * 0.1);
       return { guests, menu: m, unit, base, drinkPer, drink, travel, setup, other, otherLabel: val('qOtherLabel'), total, deposit, depositManual };
     }
@@ -1731,7 +1800,7 @@
         box.innerHTML = rows.map((r) => '<div class="flex items-start justify-between gap-2">'
           + '<span class="text-xs text-slate-600">' + esc(r[0]) + (r[1] ? '<span class="block text-[10px] text-slate-400">' + esc(r[1]) + '</span>' : '') + '</span>'
           + '<span class="whitespace-nowrap text-xs font-semibold text-slate-800">' + won(r[2]) + '</span></div>').join('')
-          + (c.drink ? '' : '<p class="text-[10px] text-slate-400">음료·주류는 현장 별도 정산</p>');
+          + (c.drink ? '' : '<p class="text-[10px] text-slate-400">음료·주류는 당일 소모량 정산 (예상 총액에 포함되지 않습니다)</p>');
       }
       // 부가세 별도 메뉴(일반행사 5종 등)와 포함 메뉴(웨딩 3종·다과 3종)를 갈라 표기한다.
       const vatEx = !!(c.menu && c.menu.vatIncluded === false);
@@ -1767,7 +1836,7 @@
         date: val('qDate'), time: val('qTime'), place: val('qPlace'), siteMemo: val('qSiteMemo'),
         guests: c.guests,
         menuId: c.menu ? c.menu.id : null, menuName: c.menu ? c.menu.name : '',
-        menuSnapshot: c.menu ? snapshotOf(c.menu) : selectedMenuSnapshot,
+        menuSnapshot: c.menu ? snapshotOf(c.menu) : null,
         unit: c.unit, base: c.base, drinkPer: c.drinkPer, drink: c.drink,
         travel: c.travel, setup: c.setup, otherLabel: c.otherLabel, other: c.other,
         total: c.total, deposit: c.deposit, depositManual: c.depositManual
@@ -1776,13 +1845,24 @@
 
     function saveQuote() {
       const q = quoteData();
-      if (!q.customer) { toast('고객명(단체명)을 먼저 입력해 주세요.'); return; }
+      if (!q.customer) { toast('고객명(단체명)을 먼저 입력해 주세요.'); if ($('qCustomer')) $('qCustomer').focus(); return false; }
+      if (!checkQuoteGuests()) return false;
+      if (!checkPhone('qPhone')) return false;
+      if (q.travel < 0 || q.setup < 0 || q.other < 0) { toast('출장·운반비/현장 세팅비/기타 금액은 음수로 입력할 수 없습니다.'); return false; }
+      if (q.deposit < 0) { toast('계약금은 음수로 입력할 수 없습니다. (0원·미수령은 가능합니다)'); if ($('qDepositInput')) $('qDepositInput').focus(); return false; }
+      const vatExQ = !!(q.menuSnapshot && q.menuSnapshot.vatIncluded === false);
+      const payableQ = vatExQ ? q.total + Math.round(q.total * 0.1) : q.total;
+      if (q.deposit > payableQ) { toast('계약금(' + won(q.deposit) + ')이 총 견적 금액(' + won(payableQ) + ')보다 큽니다.'); if ($('qDepositInput')) $('qDepositInput').focus(); return false; }
+      if (!confirmPastDate(q.date, '행사')) return false;
+      const beforeQuotes = quotes.slice();
+      const beforeEditing = editingQuoteId;
       const i = quotes.findIndex((x) => x.id === q.id);
       if (i >= 0) quotes[i] = q; else quotes.unshift(q);
       editingQuoteId = q.id;
-      if (!saveQuotes()) return;
+      if (!saveQuotes()) { quotes = beforeQuotes; editingQuoteId = beforeEditing; return false; }
       renderQuoteArchive();
       toast('견적서를 저장했습니다. (이 기기에 보관)');
+      return true;
     }
 
     // ── 📂 보관된 출장 견적서 → 계약서 ──────────────────────
@@ -1804,19 +1884,21 @@
       $('qEventName').value = q.eventName || '';
       const sel = $('qEventType');
       const preset = Array.prototype.some.call(sel.options, (o) => o.value === q.eventType);
-      if (q.eventType && preset) { sel.value = q.eventType; $('qEventTypeCustom').classList.add('hidden'); }
-      else { sel.value = CUSTOM_TYPE; $('qEventTypeCustom').value = q.eventType || ''; $('qEventTypeCustom').classList.remove('hidden'); }
+      if (!q.eventType) { sel.value = ''; $('qEventTypeCustom').value = ''; $('qEventTypeCustom').classList.add('hidden'); }
+      else if (preset) { sel.value = q.eventType; $('qEventTypeCustom').value = ''; $('qEventTypeCustom').classList.add('hidden'); }
+      else { sel.value = CUSTOM_TYPE; $('qEventTypeCustom').value = q.eventType; $('qEventTypeCustom').classList.remove('hidden'); }
       $('qDate').value = q.date || '';
       $('qTime').value = q.time || '';
       $('qPlace').value = q.place || '';
       $('qSiteMemo').value = q.siteMemo || '';
-      setGuests(q.guests || 80);
-      if (q.menuId && findMenu(q.menuId)) selectedMenuId = q.menuId;
-      else if (q.menuName) {
-        const found = menus.find((m) => m.name === q.menuName);
-        if (found) selectedMenuId = found.id;
-      }
-      const r = document.querySelector('input[name="qDrink"][value="' + String(q.drinkPer || 0) + '"]');
+      setGuests(q.guests);
+      if (q.menuId && findMenu(q.menuId)) { selectedMenuId = q.menuId; menuUnselected = false; }
+      else if (q.menuName && menus.find((m) => m.name === q.menuName)) {
+        selectedMenuId = menus.find((m) => m.name === q.menuName).id;
+        menuUnselected = false;
+      } else { selectedMenuId = null; menuUnselected = true; pinnedMenuId = null; }
+      const r = document.querySelector('input[name="qDrink"][value="' + String(q.drinkPer || 0) + '"]')
+        || document.querySelector('input[name="qDrink"][value="0"]');
       if (r) r.checked = true;
       $('qTravel').value = q.travel || '';
       $('qSetup').value = q.setup || '';
@@ -2140,10 +2222,17 @@
       const q = quotes.find((x) => x.id === id);
       if (!q) { closeQuoteCancel(); return; }
       const moved = Object.assign({}, q, { canceledAt: nowLabel(), cancelReason: val('qCancelReason') });
+      const beforeQ = quotes.slice(), beforeCQ = canceledQuotes.slice(), beforeEd = editingQuoteId;
       canceledQuotes.unshift(moved);
       quotes = quotes.filter((x) => x.id !== id);
       if (editingQuoteId === id) editingQuoteId = null;
-      saveQuotes(); saveCanceledQuotes(); renderQuoteArchive();
+      if (!saveQuotes() || !saveCanceledQuotes()) {
+        quotes = beforeQ; canceledQuotes = beforeCQ; editingQuoteId = beforeEd;
+        saveQuotes(); saveCanceledQuotes(); renderQuoteArchive();
+        toast('저장에 실패해 견적 취소를 되돌렸습니다.');
+        return;
+      }
+      renderQuoteArchive();
       closeQuoteCancel();
       toast('견적을 취소하고 「취소된 견적 폴더」로 옮겼습니다.');
     }
@@ -2152,17 +2241,26 @@
       if (!q) return;
       const back = Object.assign({}, q);
       delete back.canceledAt; delete back.cancelReason;
+      const beforeQ = quotes.slice(), beforeCQ = canceledQuotes.slice();
       quotes.unshift(back);
       canceledQuotes = canceledQuotes.filter((x) => x.id !== id);
-      saveQuotes(); saveCanceledQuotes(); renderQuoteArchive();
+      if (!saveQuotes() || !saveCanceledQuotes()) {
+        quotes = beforeQ; canceledQuotes = beforeCQ;
+        saveQuotes(); saveCanceledQuotes(); renderQuoteArchive();
+        toast('저장에 실패해 견적 복구를 되돌렸습니다.');
+        return;
+      }
+      renderQuoteArchive();
       toast('취소된 견적을 복구했습니다.');
     }
     function deleteCanceledQuote(id) {
       const q = canceledQuotes.find((x) => x.id === id);
       if (!q) return;
       if (!confirm('「' + (q.customer || '고객') + '」 취소된 견적 기록을 완전히 삭제할까요?\n이 기록은 되돌릴 수 없습니다.')) return;
+      const beforeCQ = canceledQuotes.slice();
       canceledQuotes = canceledQuotes.filter((x) => x.id !== id);
-      saveCanceledQuotes(); renderCanceledQuotes();
+      if (!saveCanceledQuotes()) { canceledQuotes = beforeCQ; renderCanceledQuotes(); toast('저장에 실패해 삭제를 되돌렸습니다.'); return; }
+      renderCanceledQuotes();
       toast('취소된 견적 기록을 삭제했습니다.');
     }
 
@@ -2179,7 +2277,7 @@
       lines.push('· 보증 인원 : ' + q.guests + '명');
       lines.push('· 메뉴 : ' + (q.menuName || '미선택') + ' (1인 ' + money(q.unit) + '원'
         + (c.menu && c.menu.vatIncluded === false ? ' · 부가세 별도' : '') + ')');
-      lines.push('· 음료·주류 : ' + (c.drink ? DRINK_LABEL[String(c.drinkPer)] + ' +' + money(c.drinkPer) + '원/인' : '없음(현장 별도)'));
+      lines.push('· 음료·주류 : ' + (c.drink ? DRINK_LABEL[String(c.drinkPer)] + ' +' + money(c.drinkPer) + '원/인' : '당일 소모량 정산'));
       if (c.travel) lines.push('· 출장·운반비 : ' + won(c.travel));
       if (c.setup) lines.push('· 현장 세팅비 : ' + won(c.setup));
       if (c.other) lines.push('· 기타(' + (c.otherLabel || '') + ') : ' + won(c.other));
@@ -2246,7 +2344,7 @@
       const fb = [];
       fb.push(['기본 식사 (뷔페식 코스)', c.guests + '명', money(c.unit), money(c.base), (q.menuName || '메뉴 미선택') + ' · 1인 기준']);
       if (c.drink) fb.push(['음료·주류', c.guests + '명', money(c.drinkPer), money(c.drink), drinkLabel + ' (1인 기준)']);
-      else fb.push(['음료·주류', '-', '-', '-', '현장 별도 정산']);
+      else fb.push(['음료·주류', '-', '-', '-', '당일 소모량 정산']);
       while (fb.length < 2) fb.push(['', '', '', '', '']);
 
       const others = [];
@@ -2358,9 +2456,10 @@
 
     // ── 계약서 ────────────────────────────────────────────
     function setGuests(n) {
-      const g = Math.min(500, Math.max(1, Math.round(Number(n) || 1)));
-      if ($('qGuests')) $('qGuests').value = g;
-      if ($('qGuestsRange')) $('qGuestsRange').value = Math.min(500, g);
+      const raw = Math.round(Number(n) || 0);
+      const g = raw > 0 ? Math.min(500, raw) : 0;
+      if ($('qGuests')) $('qGuests').value = g || '';
+      if ($('qGuestsRange')) $('qGuestsRange').value = g;
     }
 
     let ctMenuSnapshot = null;
@@ -2391,8 +2490,31 @@
       syncMenuSheetCard('ctMenuSheetCard', 'ctMenuSheetThumb', ctMenuSnapshot);
     }
 
-    function applyQuoteToContract(quiet) {
-      const q = quoteData();
+    function applyQuoteToContract(quiet, sourceQuote) {
+      const q = sourceQuote || quoteData();
+      if (!q.guests || q.guests <= 0) {
+        toast('보증 인원을 먼저 입력해 주세요. (0명은 계약서로 넘길 수 없습니다)');
+        switchTab('quote');
+        if ($('qGuests')) $('qGuests').focus();
+        return false;
+      }
+      if (q.travel < 0 || q.setup < 0 || q.other < 0 || q.deposit < 0) {
+        toast('금액은 음수로 입력할 수 없습니다. 견적서 금액을 확인해 주세요.');
+        switchTab('quote');
+        return false;
+      }
+      const vatExA = !!(q.menuSnapshot && q.menuSnapshot.vatIncluded === false);
+      const payableA = vatExA ? q.total + Math.round(q.total * 0.1) : q.total;
+      if (q.deposit > payableA) {
+        toast('계약금(' + won(q.deposit) + ')이 총 견적 금액(' + won(payableA) + ')보다 큽니다.');
+        switchTab('quote');
+        return false;
+      }
+      // 앞 손님의 현장 점검(층수·주차·체크)·계약일·영수증 상태가 남지 않게 비운다
+      ['ctFloor', 'ctParking'].forEach((id) => { if ($(id)) $(id).value = ''; });
+      ['ctChkElev', 'ctChkUnload', 'ctChkParking'].forEach((id) => { if ($(id)) $(id).checked = false; });
+      if ($('ctQuoteSelect')) $('ctQuoteSelect').value = sourceQuote && sourceQuote.id ? sourceQuote.id : '';
+      resetReceiptState();
       $('ctCustomer').value = q.customer || '';
       $('ctSignCustomer').value = q.customer || '';
       $('ctPhone').value = q.phone || '';
@@ -2403,11 +2525,11 @@
       $('ctPlace').value = q.place || '';
       $('ctSiteNote').value = q.siteMemo || '';
       $('ctMenu').value = q.menuName || '';
-      ctMenuSnapshot = q.menuSnapshot || snapshotOf(q.menu || null) || selectedMenuSnapshot || null;
+      ctMenuSnapshot = q.menuSnapshot || (q.menuName ? snapshotOf(menus.find((m) => m.name === q.menuName) || null) : null);
       $('ctUnit').value = q.unit || '';
       $('ctGuests').value = q.guests || '';
       ctDrinkPer = q.drinkPer || 0;
-      $('ctDrinkLabel').value = q.drinkPer ? DRINK_LABEL[String(q.drinkPer)] : '선택 없음';
+      $('ctDrinkLabel').value = q.drinkPer ? DRINK_LABEL[String(q.drinkPer)] : '당일 소모량 정산';
       $('ctTravel').value = q.travel || 0;
       $('ctSetup').value = q.setup || 0;
       $('ctOtherLabel').value = q.otherLabel || '';
@@ -2415,8 +2537,8 @@
       ctDepositAuto = !q.depositManual;
       $('ctDeposit').value = q.depositManual ? money(q.deposit) : '';
       $('ctNote').value = '';
-      if (!$('ctDate').value) $('ctDate').value = todayISO();
-      if (!$('ctSignDate').value) $('ctSignDate').value = todayISO();
+      $('ctDate').value = todayISO();      // 앞 계약의 계약일을 물려받지 않는다
+      $('ctSignDate').value = todayISO();
       editingContractId = null;
       $('ctNoLabel').textContent = '—';
       $('ctSourceLabel').textContent = '견적서에서 넘어왔습니다 (' + (q.customer || '고객') + ' · ' + (q.menuName || '메뉴 미선택') + ') · 계약서 안의 밑줄 친 칸은 직접 고칠 수 있습니다.';
@@ -2424,6 +2546,7 @@
       recalcContract();
       formatMoneyFields();
       if (!quiet) switchTab('contract');
+      return true;
     }
 
     function formatMoneyFields() {
@@ -2465,7 +2588,7 @@
         deposit = supply ? Math.round(supply * 0.1) : 0; // 공급가액 10% (계약금 0원은 직접 입력으로 가능)
         if ($('ctDeposit')) $('ctDeposit').value = deposit ? money(deposit) : '';
       } else {
-        deposit = Math.max(0, Math.round(num('ctDeposit')));
+        deposit = Math.round(num('ctDeposit'));   // 음수는 그대로 드러내 저장 때 막는다
       }
       const balance = Math.max(0, total - deposit);
       renderContractMenuSheet();
@@ -2512,10 +2635,10 @@
         floor: val('ctFloor'), parkingCount: val('ctParking'),
         elev: chk('ctChkElev'), unload: chk('ctChkUnload'), parking: chk('ctChkParking'),
         siteNote: val('ctSiteNote'),
-        menuId: selectedMenuId, menuName: val('ctMenu'),
+        menuId: (ctMenuSnapshot && ctMenuSnapshot.id) || ((menus.find((m) => m.name === val('ctMenu')) || {}).id || null), menuName: val('ctMenu'),
         menuSnapshot: ctMenuSnapshot || null,
         unit: c.unit, guests: c.guests, food: c.food,
-        drinkLabel: val('ctDrinkLabel'), drinkPer: ctDrinkPer, drink: c.drink,
+        drinkLabel: (!ctDrinkPer && (!val('ctDrinkLabel') || ['선택 없음', '음료 없음', '없음(현장 별도)', '현장 별도 정산'].indexOf(val('ctDrinkLabel')) >= 0)) ? '당일 소모량 정산' : val('ctDrinkLabel'), drinkPer: ctDrinkPer, drink: c.drink,
         travel: c.travel, setup: c.setup, otherLabel: val('ctOtherLabel'), other: c.other,
         supply: c.supply, vat: c.vat, vatEx: c.vatEx,
         total: c.total, deposit: c.deposit, balance: c.balance,
@@ -2526,26 +2649,52 @@
       };
     }
 
-    function saveContract() {
+    function saveContract(opts) {
+      opts = opts || {};
       const rec = collectContract();
-      if (!rec.customer) { toast('발주자(갑) 성명/단체명을 먼저 입력해 주세요.'); return; }
+      if (!rec.customer) { toast('발주자(갑) 성명/단체명을 먼저 입력해 주세요.'); if ($('ctCustomer')) $('ctCustomer').focus(); return false; }
+      const guestsRaw = val('ctGuests');
+      if (!guestsRaw || !(Number(guestsRaw) > 0) || Number(guestsRaw) > 500 || Math.round(Number(guestsRaw)) !== Number(guestsRaw)) {
+        toast('보증 인원을 1~500명의 정수로 입력해 주세요. (0명은 저장할 수 없습니다)');
+        if ($('ctGuests')) $('ctGuests').focus();
+        return false;
+      }
+      if (!checkPhone('ctPhone')) return false;
+      if (rec.unit < 0 || rec.travel < 0 || rec.setup < 0 || rec.other < 0) { toast('단가·출장비·세팅비·기타 금액은 음수로 입력할 수 없습니다.'); return false; }
+      if (rec.deposit < 0) { toast('계약금은 음수로 입력할 수 없습니다. (0원·미수령은 가능합니다)'); if ($('ctDeposit')) $('ctDeposit').focus(); return false; }
+      if (rec.deposit > rec.total) { toast('계약금(' + won(rec.deposit) + ')이 총 계약 금액(' + won(rec.total) + ')보다 큽니다.'); if ($('ctDeposit')) $('ctDeposit').focus(); return false; }
+      if (!confirmPastDate(rec.date, '행사')) return false;
+      if (!opts.skipDuplicateConfirm && !confirmDuplicate(rec.date, rec.time, editingContractId, rec.sheetId, '저장')) return false;
+      // 계약일/서명일이 비어 있으면 저장하는 오늘로 기록한다 (새 계약서 화면은 빈 상태로 시작)
+      if (!rec.contractDate) { rec.contractDate = todayISO(); if ($('ctDate')) $('ctDate').value = rec.contractDate; }
+      if (!rec.signDate) { rec.signDate = rec.contractDate; if ($('ctSignDate')) $('ctSignDate').value = rec.signDate; }
       if (!rec.no) {
         const day = todayISO().replace(/-/g, '');
         const n = contracts.filter((x) => String(x.no || '').indexOf('CT-' + day) === 0).length + 1;
         rec.no = 'CT-' + day + '-' + pad(n);
       }
+      const beforeContracts = contracts.slice();
+      const beforeEditing = editingContractId;
+      const beforeNo = $('ctNoLabel') ? $('ctNoLabel').textContent : '—';
       const i = contracts.findIndex((x) => x.id === rec.id);
       if (i >= 0) contracts[i] = rec; else contracts.unshift(rec);
       editingContractId = rec.id;
       $('ctNoLabel').textContent = rec.no;
-      if (!saveContracts()) return;
+      if (!saveContracts()) {
+        contracts = beforeContracts; editingContractId = beforeEditing;
+        if ($('ctNoLabel')) $('ctNoLabel').textContent = beforeNo;
+        return false;
+      }
       renderContractArchive(); renderReceiptContractSelect();
       toast('계약서를 보관 폴더에 저장했습니다. (' + rec.no + ')');
+      return true;
     }
 
     function loadContract(id) {
       const r = contracts.find((x) => x.id === id);
       if (!r) return;
+      if (String(editingContractId || '') !== String(r.id)) resetReceiptState();
+      if ($('ctQuoteSelect')) $('ctQuoteSelect').value = '';
       editingContractId = r.id;
       $('ctNoLabel').textContent = r.no || '—';
       $('ctCustomer').value = r.customer || '';
@@ -2567,14 +2716,14 @@
       $('ctUnit').value = r.unit || '';
       $('ctGuests').value = r.guests || '';
       ctDrinkPer = Number(r.drinkPer) || 0;
-      $('ctDrinkLabel').value = r.drinkLabel || '';
+      $('ctDrinkLabel').value = (!Number(r.drinkPer) && (!r.drinkLabel || ['선택 없음', '음료 없음', '없음(현장 별도)', '현장 별도 정산'].indexOf(r.drinkLabel) >= 0)) ? '당일 소모량 정산' : (r.drinkLabel || '');
       $('ctTravel').value = r.travel || 0;
       $('ctSetup').value = r.setup || 0;
       $('ctOtherLabel').value = r.otherLabel || '';
       $('ctOtherFee').value = r.other || 0;
       $('ctNote').value = r.note || '';
-      $('ctDate').value = r.contractDate || r.savedAt.slice(0, 10) || todayISO();
-      $('ctSignDate').value = r.signDate || r.contractDate || todayISO();
+      $('ctDate').value = r.contractDate || '';
+      $('ctSignDate').value = r.signDate || '';
       ctDepositAuto = false;
       $('ctDeposit').value = (r.deposit || r.deposit === 0) ? money(r.deposit) : '';
       recalcContract();
@@ -2592,9 +2741,12 @@
       ['ctChkElev', 'ctChkUnload', 'ctChkParking'].forEach((id) => { const e = $(id); if (e) e.checked = false; });
       ctDepositAuto = true;
       $('ctDeposit').value = '';
-      $('ctDate').value = todayISO();
-      $('ctSignDate').value = todayISO();
-      $('ctTime').value = '18:00';
+      $('ctDate').value = '';
+      $('ctSignDate').value = '';
+      $('ctTime').value = '';
+      $('ctDrinkLabel').value = '당일 소모량 정산';
+      if ($('ctQuoteSelect')) $('ctQuoteSelect').value = '';
+      resetReceiptState();
       ctDrinkPer = 0;
       ctMenuSnapshot = null;
       if ($('ctMenuSheet')) $('ctMenuSheet').innerHTML = '';
@@ -2669,6 +2821,18 @@
       $('ctCancelModal').classList.remove('flex');
       cancelTargetId = null;
     }
+    // 계약 취소·복구를 출장장부(시트)에도 양쪽으로 반영한다
+    function syncContractSheetStatus(r, status, label) {
+      if (!r || !r.sheetId) return;
+      const local = ledger.find((b) => String(b.id) === String(r.sheetId));
+      if (local) { local.status = status; renderLedger(); }
+      sheetPost('upsert', { booking: sheetBookingFrom(r, status) }).then((data) => {
+        if (!data || !data.ok) throw new Error((data && data.error) || '저장 오류');
+        pullLedger(true);
+      }).catch(() => {
+        toast(label + '은 이 기기에 반영됐지만 출장장부 동기화에 실패했습니다. [🔄 장부 새로고침] 후 계약서에서 [📤 출장장부 등록]으로 다시 맞춰 주세요.');
+      });
+    }
     function confirmCancel() {
       const btn = $('ctCancelConfirm');
       if (btn.dataset.stage !== '2') {
@@ -2682,34 +2846,56 @@
       const r = contracts.find((x) => x.id === id);
       if (!r) { closeCancelModal(); return; }
       const reason = val('ctCancelReason');
+      const beforeContracts = contracts.slice(), beforeCanceled = canceled.slice(), beforeEditing = editingContractId;
+      const beforeStatus = r.status;
       r.status = '취소';
       r.canceledAt = nowLabel();
       r.cancelReason = reason;
       canceled.unshift(r);
       contracts = contracts.filter((x) => x.id !== id);
       if (editingContractId === id) editingContractId = null;
-      saveContracts(); saveCanceled();
+      if (!saveContracts() || !saveCanceled()) {
+        contracts = beforeContracts; canceled = beforeCanceled; editingContractId = beforeEditing;
+        r.status = beforeStatus; delete r.canceledAt; delete r.cancelReason;
+        saveContracts(); saveCanceled();
+        renderContractArchive(); renderReceiptContractSelect();
+        toast('저장에 실패해 계약 취소를 되돌렸습니다.');
+        return;
+      }
       renderContractArchive(); renderReceiptContractSelect();
-      if (r.sheetId) sheetPost('upsert', { booking: sheetBookingFrom(r, '취소') }).catch(() => {});
       closeCancelModal();
       toast('계약을 취소하고 「취소된 행사 폴더」로 옮겼습니다.');
+      syncContractSheetStatus(r, '취소', '계약 취소');
     }
     function restoreCanceled(id) {
       const r = canceled.find((x) => x.id === id);
       if (!r) return;
+      const beforeContracts = contracts.slice(), beforeCanceled = canceled.slice();
+      const beforeCanceledAt = r.canceledAt, beforeReason = r.cancelReason;
       r.status = '계약';
       delete r.canceledAt; delete r.cancelReason;
       contracts.unshift(r);
       canceled = canceled.filter((x) => x.id !== id);
-      saveContracts(); saveCanceled(); renderContractArchive(); renderReceiptContractSelect();
+      if (!saveContracts() || !saveCanceled()) {
+        contracts = beforeContracts; canceled = beforeCanceled;
+        r.status = '취소'; r.canceledAt = beforeCanceledAt; r.cancelReason = beforeReason;
+        saveContracts(); saveCanceled();
+        renderContractArchive(); renderReceiptContractSelect();
+        toast('저장에 실패해 계약 복구를 되돌렸습니다.');
+        return;
+      }
+      renderContractArchive(); renderReceiptContractSelect();
       toast('취소된 계약을 복구했습니다.');
+      syncContractSheetStatus(r, '계약확정', '계약 복구');
     }
     function deleteCanceled(id) {
       const r = canceled.find((x) => x.id === id);
       if (!r) return;
       if (!confirm('「' + (r.customer || '고객') + '」 취소 기록을 완전히 삭제할까요?\n이 기록은 되돌릴 수 없습니다.')) return;
+      const beforeCanceled = canceled.slice();
       canceled = canceled.filter((x) => x.id !== id);
-      saveCanceled(); renderCanceledArchive();
+      if (!saveCanceled()) { canceled = beforeCanceled; renderCanceledArchive(); toast('저장에 실패해 삭제를 되돌렸습니다.'); return; }
+      renderCanceledArchive();
       toast('취소 기록을 삭제했습니다.');
     }
 
@@ -2774,13 +2960,26 @@
       const isCurrent = !id || String(id) === String(editingContractId || '');
       if (isCurrent) {
         if (!val('ctCustomer')) { toast('고객명을 먼저 입력해 주세요.'); return; }
-        saveContract();
+        if (!saveContract({ skipDuplicateConfirm: true })) return;   // 저장 실패·검증 실패면 장부로 넘어가지 않는다
         id = editingContractId;
         if (!id) return;
       }
       const c = contracts.find((x) => x.id === id);
       if (!c) { toast('보관된 계약서를 찾지 못했습니다. 먼저 [💾 계약서 저장]을 눌러 주세요.'); return; }
       if (!c.date) { toast('행사 날짜를 먼저 입력해 주세요.'); return; }
+      if (!isCurrent) {
+        if (!validPhone(c.phone)) { toast('연락처 형식을 확인해 주세요. (예: 010-0000-0000)'); return; }
+        if (!(Number(c.guests) > 0)) { toast('보증 인원이 0명인 계약은 장부에 등록할 수 없습니다. 계약서를 열어 인원을 입력해 주세요.'); return; }
+        if (Number(c.unit) < 0 || Number(c.travel) < 0 || Number(c.setup) < 0 || Number(c.other) < 0 || Number(c.deposit) < 0) {
+          toast('음수 금액이 있는 계약은 장부에 등록할 수 없습니다. 계약서를 열어 금액을 확인해 주세요.'); return;
+        }
+        if (Number(c.deposit) > contractAmounts(c).total) { toast('계약금이 총 계약 금액보다 큰 계약은 장부에 등록할 수 없습니다.'); return; }
+        if (!confirmPastDate(c.date, '행사')) return;
+      }
+      if (!confirmDuplicate(c.date, c.time, c.id, c.sheetId, '장부에 등록')) {
+        toast(isCurrent ? '장부 등록을 취소했습니다. (계약서는 이 기기에 저장되어 있습니다)' : '장부 등록을 취소했습니다.');
+        return;
+      }
       if (!c.sheetId) c.sheetId = 'bk_ct_' + String(c.id).replace(/[^0-9]/g, '');
       $('ctSheetNote').classList.remove('hidden');
       $('ctSheetNote').textContent = '⏳ 출장장부에 등록하는 중…';
@@ -2869,11 +3068,21 @@
 
     let rcContract = null;
     let rcContractSaved = false; // 보관 폴더에 있는 계약서인지(저장 전 초안이면 false)
+    let lastReceiptRecordAt = 0;
+    function resetReceiptState() {
+      rcContract = null;
+      rcContractSaved = false;
+      if ($('rcContractSelect')) $('rcContractSelect').value = '';
+      ['rcTotalInput', 'rcAmount', 'rcPrev'].forEach((id) => { if ($(id)) $(id).value = id === 'rcAmount' ? '' : 0; });
+      if ($('rcType')) $('rcType').value = '계약금 영수';
+      if ($('rcDate')) $('rcDate').value = todayISO();
+      try { recalcReceipt(); } catch (e) {}
+    }
     function fillReceiptFromContract(idOrRec) {
       const c = (idOrRec && typeof idOrRec === 'object') ? idOrRec : contracts.find((x) => x.id === idOrRec);
       rcContract = c || null;
       rcContractSaved = !!(c && contracts.some((x) => x.id === c.id));
-      if (!c) { recalcReceipt(); return; }
+      if (!c) { resetReceiptState(); return; }
       $('rcPrev').value = (c.received || []).reduce((a, r) => a + (Number(r.amount) || 0), 0);
       $('rcTotalInput').value = contractAmounts(c).total;
       const bal = Math.max(0, contractAmounts(c).total - Number($('rcPrev').value || 0));
@@ -2886,6 +3095,7 @@
 
     // 영수증 탭을 열 때: 계약서 화면에 열려 있는 건(또는 같은 고객·날짜의 보관 계약서)을 자동으로 골라 채운다
     function autoFillReceiptOnOpen() {
+      if (rcContract && rcContractSaved && editingContractId && String(rcContract.id) !== String(editingContractId)) resetReceiptState();
       if (rcContract) { recalcReceipt(); return; }
       let id = '';
       if (editingContractId && contracts.some((c) => c.id === editingContractId)) id = editingContractId;
@@ -2972,17 +3182,51 @@
       const r = recalcReceipt();
       if (!rcContract) { toast('먼저 계약서를 선택해 주세요.'); return; }
       if (!rcContractSaved) { toast('계약서를 먼저 보관 폴더에 저장해 주세요.'); return; }
-      if (!r.amount) { toast('금회 영수 금액을 입력해 주세요.'); return; }
+      if (Date.now() - lastReceiptRecordAt < 1200) { toast('방금 영수 기록을 남겼습니다. 이중 기록을 막기 위해 잠시 뒤 다시 눌러 주세요.'); return; }
+      if (!(r.amount > 0)) { toast('금회 영수 금액을 0원보다 크게 입력해 주세요. (음수·0원은 기록할 수 없습니다)'); if ($('rcAmount')) $('rcAmount').focus(); return; }
+      if (r.prev < 0 || r.total < 0) { toast('총 계약 금액·기수령액은 음수로 입력할 수 없습니다.'); return; }
+      const contractTotal = contractAmounts(rcContract).total;
+      if (!(r.total > 0) || !(contractTotal > 0)) { toast('총 계약 금액이 0원이라 영수 기록을 남길 수 없습니다. 계약서 금액을 확인해 주세요.'); return; }
+      if (r.prev > r.total || r.prev + r.amount > r.total) {
+        toast('과납입니다. 기수령액과 금회 영수 금액의 합이 총 계약 금액(' + won(r.total) + ')을 넘습니다. 남은 금액은 ' + won(Math.max(0, r.total - r.prev)) + '입니다.');
+        if ($('rcAmount')) $('rcAmount').focus();
+        return;
+      }
+      if (r.prev + r.amount > contractTotal) {
+        toast('과납입니다. 계약서 총액(' + won(contractTotal) + ')을 넘는 영수는 기록할 수 없습니다. 계약 금액이 바뀌었으면 계약서를 먼저 수정·저장해 주세요.');
+        if ($('rcAmount')) $('rcAmount').focus();
+        return;
+      }
+      const recDate = val('rcDate') || todayISO();
+      const dupReceipt = receipts.some((x) => String(x.contractId) === String(rcContract.id)
+        && Number(x.amount) === r.amount && String(x.date) === recDate
+        && String(x.type) === val('rcType') && String(x.method) === val('rcMethod') && Number(x.prev) === r.prev)
+        || (rcContract.received || []).some((x) => String(x.no) === String(r.no));
+      if (dupReceipt) { toast('같은 영수 기록이 이미 있습니다. 이중 기록을 막았습니다.'); return; }
+      const recordedSum = (rcContract.received || []).reduce((a, x) => a + (Number(x.amount) || 0), 0);
+      if (r.prev !== recordedSum && !confirm('기수령액(' + won(r.prev) + ')이 영수 기록 합계(' + won(recordedSum) + ')와 다릅니다.\n그래도 이 금액으로 기록할까요?')) return;
+      if (r.total !== contractTotal && !confirm('총 계약 금액 입력값(' + won(r.total) + ')이 계약서 총액(' + won(contractTotal) + ')과 다릅니다.\n그래도 기록할까요?')) return;
       const rec = {
         no: r.no, date: val('rcDate') || todayISO(), type: val('rcType'), method: val('rcMethod'),
         amount: r.amount, prev: r.prev, balance: r.balance, contractId: rcContract.id, savedAt: nowLabel()
       };
+      const beforeReceipts = receipts.slice();
+      const beforeReceived = (rcContract.received || []).slice();
       receipts.push(rec);
       rcContract.received = rcContract.received || [];
       rcContract.received.push({ no: rec.no, date: rec.date, type: rec.type, method: rec.method, amount: rec.amount, balance: rec.balance });
       const i = contracts.findIndex((x) => x.id === rcContract.id);
       if (i >= 0) contracts[i] = rcContract;
-      saveReceipts(); saveContracts(); renderContractArchive();
+      if (!saveReceipts() || !saveContracts()) {
+        receipts = beforeReceipts;
+        rcContract.received = beforeReceived;
+        saveReceipts(); saveContracts();
+        renderContractArchive(); recalcReceipt();
+        toast('저장에 실패해 영수 기록을 되돌렸습니다.');
+        return;
+      }
+      lastReceiptRecordAt = Date.now();
+      renderContractArchive();
       $('rcPrev').value = rcContract.received.reduce((a, x) => a + (Number(x.amount) || 0), 0);
       const remaining = Math.max(0, contractAmounts(rcContract).total - Number($('rcPrev').value || 0));
       if (remaining > 0) $('rcType').value = '잔금 영수';
@@ -3033,8 +3277,8 @@
       // 인원
       $('qGuestsRange').addEventListener('input', () => { $('qGuests').value = $('qGuestsRange').value; recalcQuote(); });
       $('qGuests').addEventListener('input', () => {
-        const n = Math.min(500, Math.max(1, Math.round(Number($('qGuests').value) || 1)));
-        $('qGuestsRange').value = Math.min(500, n);
+        const n = Math.round(Number($('qGuests').value) || 0);
+        $('qGuestsRange').value = n > 0 ? Math.min(500, n) : 0;
         recalcQuote();
       });
       $('qGuestPresets').addEventListener('click', (e) => {
@@ -3071,8 +3315,8 @@
       if ($('qDepositInput')) $('qDepositInput').addEventListener('blur', () => {
         const raw = val('qDepositInput');
         if (raw === '') { recalcQuote(); return; }
-        const n = Math.max(0, Math.round(Number(String(raw).replace(/[^0-9]/g, '')) || 0));
-        $('qDepositInput').value = money(n);
+        const n = Math.round(Number(String(raw).replace(/[^0-9.-]/g, '')) || 0);
+        $('qDepositInput').value = n < 0 ? String(n) : money(n);
         recalcQuote();
       });
       if ($('qDepositAutoBtn')) $('qDepositAutoBtn').addEventListener('click', () => {
@@ -3089,15 +3333,15 @@
         const q = quotes.find((x) => String(x.id) === String(id));
         if (!q) { toast('보관된 출장 견적서를 먼저 골라 주세요.'); return; }
         applyQuoteToForm(q);
-        applyQuoteToContract(false);
-        toast('보관된 견적서로 계약서를 채웠습니다.');
+        if (applyQuoteToContract(false, q)) toast('보관된 견적서로 계약서를 채웠습니다.');
       });
       $('qKakaoBtn').addEventListener('click', () => copyText(kakaoText()));
       $('qPrintBtn').addEventListener('click', () => { renderQuotePrint(); printDoc('quote'); });
       $('qToContractBtn').addEventListener('click', () => {
         // 발주자 성명을 아직 안 적었어도 메뉴·인원·금액은 계약서로 넘긴다(영수증까지 이어서 볼 수 있게)
-        applyQuoteToContract(false);
-        toast(val('ctCustomer') ? '계약서로 넘겼습니다. 내용을 확인하고 저장하세요.' : '계약서로 넘겼습니다. 발주자 성명을 넣은 뒤 저장하세요.');
+        if (applyQuoteToContract(false)) {
+          toast(val('ctCustomer') ? '계약서로 넘겼습니다. 내용을 확인하고 저장하세요.' : '계약서로 넘겼습니다. 발주자 성명을 넣은 뒤 저장하세요.');
+        }
       });
       // 💾 백업 모달
       $('backupOpenBtn').addEventListener('click', openBackupModal);
@@ -3125,8 +3369,8 @@
         const remind = e.target.closest('[data-qt-remind]');
         if (remind) { copyCateringReminder(remind.dataset.qtRemind); return; }
         if (load) { const q = quotes.find((x) => x.id === load.dataset.qtLoad); if (q) { applyQuoteToForm(q); toast('견적서를 불러왔습니다.'); } }
-        if (ct) { const q = quotes.find((x) => x.id === ct.dataset.qtCt); if (q) { applyQuoteToForm(q); applyQuoteToContract(false); toast('보관된 견적서로 계약서를 채웠습니다.'); } }
-        if (del) { if (confirm('이 견적서를 삭제할까요?')) { quotes = quotes.filter((x) => x.id !== del.dataset.qtDel); saveQuotes(); renderQuoteArchive(); toast('견적서를 삭제했습니다.'); } }
+        if (ct) { const q = quotes.find((x) => x.id === ct.dataset.qtCt); if (q) { applyQuoteToForm(q); if (applyQuoteToContract(false, q)) toast('보관된 견적서로 계약서를 채웠습니다.'); } }
+        if (del) { if (confirm('이 견적서를 삭제할까요?')) { const beforeQ = quotes.slice(); quotes = quotes.filter((x) => x.id !== del.dataset.qtDel); if (!saveQuotes()) { quotes = beforeQ; renderQuoteArchive(); toast('저장에 실패해 삭제를 되돌렸습니다.'); return; } renderQuoteArchive(); toast('견적서를 삭제했습니다.'); } }
       });
       $('qArchiveList').addEventListener('click', (e) => {
         const cx = e.target.closest('[data-q-cancel]');
@@ -3423,16 +3667,24 @@
     // 「1. 10초 견적서」 칸에 손님이 신청한 내용을 그대로 채운다
     function cateringFillFromInquiry(rec) {
       editingQuoteId = null;
-      // 앞 손님의 음료 선택이 그대로 남지 않게 「음료 없음」으로 되돌린다
+      // 앞 손님의 견적·계약·영수증 정보가 남지 않게 전부 비우고 문의 내용만 채운다
       const noDrink = document.querySelector('input[name="qDrink"][value="0"]');
       if (noDrink) noDrink.checked = true;
-      menuUnselected = false;
-      ['qPlace','qSiteMemo','qTravel','qSetup','qOtherLabel','qOtherFee','qDepositInput'].forEach(function(id){ if ($(id)) $(id).value=''; });
+      menuUnselected = true;
+      selectedMenuId = null;
+      pinnedMenuId = null;
+      ['qCustomer','qPhone','qEventName','qEventTypeCustom','qDate','qTime','qPlace','qSiteMemo','qTravel','qSetup','qOtherLabel','qOtherFee','qDepositInput'].forEach(function(id){ if ($(id)) $(id).value=''; });
+      if ($('qEventType')) $('qEventType').value = '';
+      if ($('qEventTypeCustom')) $('qEventTypeCustom').classList.add('hidden');
+      if ($('qMenuFilter')) $('qMenuFilter').value = '';
+      setGuests(0);
+      newContract();
       if ($('qCustomer')) $('qCustomer').value = rec.name || '';
       if ($('qPhone')) $('qPhone').value = rec.phone || '';
-      if (rec.date && $('qDate')) $('qDate').value = rec.date;
-      if ($('qTime')) $('qTime').value = '';
-      if (rec.guests) setGuests(Number(rec.guests) || 0);
+      if ($('qDate')) $('qDate').value = normIsoDate(rec.date) || '';
+      if ($('qTime')) $('qTime').value = normTime(rec.time) || '';
+      const guestsNum = parseInt(String(rec.guests || '').replace(/[^0-9]/g, ''), 10);
+      if (guestsNum > 0) setGuests(guestsNum);
 
       // 메뉴: 이름이 같은 메뉴를 먼저 찾고, 없으면 금액이 같은 메뉴로 찾는다
       const price = Number(rec.menuPrice) || 0;
@@ -3477,6 +3729,7 @@
 
       if (m) {
         selectedMenuId = m.id;
+        menuUnselected = false;
         pinnedMenuId = menuGroupOfCat(catOfMenu(m)) === eventMenuGroup() ? null : m.id;
         renderMenuGrid();
         const r = document.querySelector('input[name="qMenu"][value="' + m.id + '"]');
@@ -3518,18 +3771,21 @@
     // ── 시작 ──────────────────────────────────────────────
     function init() {
       loadAll();
-      if (!findMenu(selectedMenuId)) {
-        const def = menus.find((m) => m.id === 'g50') || menus[0];
-        selectedMenuId = def ? def.id : null;
-      }
-      $('qDate').value = todayISO();
+      // 열자마자 기본 견적이 잡히지 않게 빈 상태로 시작한다
+      // (오늘 날짜·18:00·80명·결혼식 피로연·웨딩 코스 자동 선택 없음)
+      selectedMenuId = null;
+      menuUnselected = true;
+      pinnedMenuId = null;
+      $('qDate').value = '';
+      $('qTime').value = '';
+      if ($('qEventType')) $('qEventType').value = '';
+      setGuests(0);
       $('rcDate').value = todayISO();
-      $('ctDate').value = todayISO();
-      $('ctSignDate').value = todayISO();
+      $('ctDate').value = '';
+      $('ctSignDate').value = '';
       bindEvents();
       renderMenuAdmin();
-      // 첫 로드의 행사 성격은 「결혼식 피로연」이라 웨딩 뷔페 3종(A코스)으로 시작한다.
-      applyEventTypeMenuFilter();
+      renderMenuFilter(); renderMenuGrid(); renderMenuDetail();
       recalcQuote();
       renderQuoteArchive(); renderCanceledQuotes(); renderContractArchive(); renderReceiptContractSelect(); renderCtQuoteSelect();
       newContract();
@@ -3957,24 +4213,26 @@
     var qNext = document.getElementById('bottomQuoteSaveNext');
     if (qOnly) qOnly.addEventListener('click', function () { click('qSaveBtn'); });
     if (qNext) qNext.addEventListener('click', function () {
-      if (!click('qSaveBtn')) return;
-      setTimeout(function () {
-        var ui = window.__haneulUi || {};
-        try { if (ui.applyQuoteToContract) ui.applyQuoteToContract(true); } catch (e) { console.warn('[save-next] 견적→계약', e); }
-        try { if (ui.switchTab) ui.switchTab('contract'); } catch (e) {}
-        topScroll();
-      }, 350);
+      var ui = window.__haneulUi || {};
+      var saved = false;
+      try { saved = !!(ui.saveQuote && ui.saveQuote()); } catch (e) { console.warn('[save-next] 견적 저장', e); }
+      if (!saved) return;   // 저장 실패·검증 실패면 계약서로 넘어가지 않는다
+      var applied = false;
+      try { applied = !!(ui.applyQuoteToContract && ui.applyQuoteToContract(true)); } catch (e) { console.warn('[save-next] 견적→계약', e); }
+      if (!applied) return;
+      try { if (ui.switchTab) ui.switchTab('contract'); } catch (e) {}
+      topScroll();
     });
     var cOnly = document.getElementById('bottomContractSaveOnly');
     var cNext = document.getElementById('bottomContractSaveNext');
     if (cOnly) cOnly.addEventListener('click', function () { click('ctSaveBtn'); });
     if (cNext) cNext.addEventListener('click', function () {
-      if (!click('ctSaveBtn')) return;
-      setTimeout(function () {
-        var ui = window.__haneulUi || {};
-        try { if (ui.switchTab) ui.switchTab('ledger'); } catch (e) {}
-        topScroll();
-      }, 800);
+      var ui = window.__haneulUi || {};
+      var saved = false;
+      try { saved = !!(ui.saveContract && ui.saveContract()); } catch (e) { console.warn('[save-next] 계약 저장', e); }
+      if (!saved) return;   // 저장 실패·검증 실패·중복 확인 취소면 일정으로 넘어가지 않는다
+      try { if (ui.switchTab) ui.switchTab('ledger'); } catch (e) {}
+      topScroll();
     });
   })();
   </script>
