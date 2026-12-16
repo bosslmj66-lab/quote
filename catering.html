@@ -440,7 +440,7 @@
             <h2 class="text-sm font-bold text-slate-900">6) 계약금 (선금)</h2>
             <button type="button" id="qDepositAutoBtn" class="rounded-xl border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100">10% 자동</button>
           </div>
-          <p class="mt-0.5 text-xs text-slate-500">공급가액의 10%가 일반적입니다. 덜 받을 때는 금액을 직접 적어 주세요. (비워 두면 10% 자동)</p>
+          <p class="mt-0.5 text-xs text-slate-500">공급가액의 10%가 일반적입니다. 덜 받거나 안 받을 때는 금액을 직접 적어 주세요. 계약금 0원(미수령)도 가능합니다. (비워 두면 10% 자동)</p>
           <div class="mt-3 flex flex-wrap items-center gap-2">
             <input id="qDepositInput" type="text" inputmode="numeric" placeholder="자동 (공급가액 10%)" class="w-44 rounded-xl border border-slate-200 px-3 py-2 text-right text-sm font-semibold focus:border-rose-400 focus:outline-none" />
             <span class="text-sm font-semibold text-slate-600">원</span>
@@ -1352,8 +1352,8 @@
       if (!Array.isArray(canceledQuotes)) canceledQuotes = [];
     }
     function saveMenus() { saveJSON(MENU_KEY, menus); }
-    function saveQuotes() { saveJSON(QUOTE_KEY, quotes); }
-    function saveContracts() { saveJSON(CT_KEY, contracts); }
+    function saveQuotes() { return saveJSON(QUOTE_KEY, quotes); }
+    function saveContracts() { return saveJSON(CT_KEY, contracts); }
     function saveCanceled() { saveJSON(CX_KEY, canceled); }
     function saveReceipts() { saveJSON(RC_KEY, receipts); }
     function saveCanceledQuotes() { saveJSON(CQ_KEY, canceledQuotes); }
@@ -1747,10 +1747,12 @@
       if ($('qDepositHint')) $('qDepositHint').textContent = c.depositManual
         ? '직접 입력한 금액으로 계산합니다.'
         : ('자동 계산 ' + won(Math.round(c.total * 0.1)) + ' (공급가액 10%)');
-      if ($('qVatBox')) $('qVatBox').classList.toggle('hidden', !vatEx);
-      if ($('qSupply')) $('qSupply').textContent = won(c.total);
-      if ($('qVatAmt')) $('qVatAmt').textContent = won(vatAmt);
-      if ($('qVatTotal')) $('qVatTotal').textContent = won(c.total + vatAmt);
+      if ($('qVatBox')) $('qVatBox').classList.remove('hidden');
+      const qSupplyAmt = vatEx ? c.total : Math.round(c.total / 1.1);
+      const qVatSplit = vatEx ? vatAmt : c.total - qSupplyAmt;
+      if ($('qSupply')) $('qSupply').textContent = won(qSupplyAmt);
+      if ($('qVatAmt')) $('qVatAmt').textContent = won(qVatSplit);
+      if ($('qVatTotal')) $('qVatTotal').textContent = won(vatEx ? c.total + vatAmt : c.total);
       if ($('qTotal')) $('qTotal').textContent = won(c.total);
       if ($('qDeposit')) $('qDeposit').textContent = won(c.deposit);
     }
@@ -1778,7 +1780,8 @@
       const i = quotes.findIndex((x) => x.id === q.id);
       if (i >= 0) quotes[i] = q; else quotes.unshift(q);
       editingQuoteId = q.id;
-      saveQuotes(); renderQuoteArchive();
+      if (!saveQuotes()) return;
+      renderQuoteArchive();
       toast('견적서를 저장했습니다. (이 기기에 보관)');
     }
 
@@ -2442,13 +2445,24 @@
       const setup = num('ctSetup');
       const other = num('ctOtherFee');
       // 공급가액 · VAT · 합계(VAT 포함)를 갈라 계산한다 (부가세 별도 메뉴는 합계가 VAT 포함 금액)
-      const supply = food + drink + travel + setup + other;
+      // 메뉴명을 직접 입력해도 이름에 「부가세 별도」가 있으면 VAT 10%를 더한다.
+      const typedMenu = val('ctMenu');
+      const byName = menus.find((m) => m.name === typedMenu);
+      if (byName) ctMenuSnapshot = snapshotOf(byName);
+      else if (typedMenu && (!ctMenuSnapshot || ctMenuSnapshot.name !== typedMenu)) {
+        ctMenuSnapshot = /부가세\s*별도/.test(typedMenu)
+          ? { id: '', name: typedMenu, price: unit, cat: '', vatIncluded: false, vatLabel: '부가세 별도', note: '', noteEn: '', sections: [] }
+          : null;
+      }
+      const rawSupply = food + drink + travel + setup + other;
       const vatEx = !!(ctMenuSnapshot && ctMenuSnapshot.vatIncluded === false);
-      const vat = vatEx ? Math.round(supply * 0.1) : 0;
-      const total = supply + vat;
+      // 부가세 별도: 공급가액 + 10% = 총액. 부가세 포함: 총액에서 공급가액·부가세를 나눠 표기.
+      const supply = vatEx ? rawSupply : Math.round(rawSupply / 1.1);
+      const vat = vatEx ? Math.round(rawSupply * 0.1) : rawSupply - supply;
+      const total = vatEx ? rawSupply + vat : rawSupply;
       let deposit;
       if (ctDepositAuto) {
-        deposit = supply ? Math.round(supply * 0.1) : 0;
+        deposit = supply ? Math.round(supply * 0.1) : 0; // 공급가액 10% (계약금 0원은 직접 입력으로 가능)
         if ($('ctDeposit')) $('ctDeposit').value = deposit ? money(deposit) : '';
       } else {
         deposit = Math.max(0, Math.round(num('ctDeposit')));
@@ -2456,9 +2470,9 @@
       const balance = Math.max(0, total - deposit);
       renderContractMenuSheet();
       if ($('ctTotalVatNote')) {
-        $('ctTotalVatNote').textContent = vatEx ? '(공급가액 + 부가세 10% = 합계)' : '(부가가치세 포함)';
+        $('ctTotalVatNote').textContent = vatEx ? '(공급가액 + 부가세 10% = 총액)' : '(공급가액 + 부가세 = 총액 · 부가세 포함)';
       }
-      if ($('ctVatRow')) $('ctVatRow').classList.toggle('hidden', !vatEx);
+      if ($('ctVatRow')) $('ctVatRow').classList.remove('hidden');
       if ($('ctSupply')) $('ctSupply').value = money(supply);
       if ($('ctVatAmt')) $('ctVatAmt').value = money(vat);
       $('ctFood').value = money(food);
@@ -2524,7 +2538,8 @@
       if (i >= 0) contracts[i] = rec; else contracts.unshift(rec);
       editingContractId = rec.id;
       $('ctNoLabel').textContent = rec.no;
-      saveContracts(); renderContractArchive(); renderReceiptContractSelect();
+      if (!saveContracts()) return;
+      renderContractArchive(); renderReceiptContractSelect();
       toast('계약서를 보관 폴더에 저장했습니다. (' + rec.no + ')');
     }
 
@@ -2704,7 +2719,7 @@
     function contractAmounts(c) {
       if (!c) return { supply: 0, vat: 0, total: 0, vatEx: false };
       const supply = (c.supply !== undefined && c.supply !== null) ? (Number(c.supply) || 0) : (Number(c.total) || 0);
-      const vatEx = !!(c.menuSnapshot && c.menuSnapshot.vatIncluded === false);
+      const vatEx = !!((c.menuSnapshot && c.menuSnapshot.vatIncluded === false) || /부가세\s*별도/.test(String(c.menuName || '')));
       let total;
       if (c.vat !== undefined && c.vat !== null) total = Number(c.total) || 0;   // 새 형식: total이 이미 합계
       else total = (Number(c.total) || 0) + (vatEx ? Math.round((Number(c.total) || 0) * 0.1) : 0);
@@ -2754,10 +2769,14 @@
     }
 
     async function pushContractToSheet(id) {
-      if (!id) {
+      // 장부 등록 전 현재 계약서 화면 내용을 먼저 저장한다(옛 내용 등록 방지).
+      // 보관 목록에서 바로 등록하는 경우(id 지정 + 화면이 다른 건)만 저장 없이 그 건을 쓴다.
+      const isCurrent = !id || String(id) === String(editingContractId || '');
+      if (isCurrent) {
         if (!val('ctCustomer')) { toast('고객명을 먼저 입력해 주세요.'); return; }
         saveContract();
         id = editingContractId;
+        if (!id) return;
       }
       const c = contracts.find((x) => x.id === id);
       if (!c) { toast('보관된 계약서를 찾지 못했습니다. 먼저 [💾 계약서 저장]을 눌러 주세요.'); return; }
@@ -2860,7 +2879,7 @@
       const bal = Math.max(0, contractAmounts(c).total - Number($('rcPrev').value || 0));
       $('rcAmount').value = bal;
       $('rcType').value = (c.received && c.received.length) ? '잔금 영수' : '계약금 영수';
-      $('rcAmount').value = (c.received && c.received.length) ? bal : (c.deposit || bal);
+      $('rcAmount').value = (c.received && c.received.length) ? bal : ((c.deposit || c.deposit === 0) ? c.deposit : bal);
       if ($('rcDate') && !$('rcDate').value) $('rcDate').value = todayISO();
       recalcReceipt();
     }
@@ -3193,7 +3212,7 @@
         const prev = numberOr(val('rcPrev'));
         const bal = Math.max(0, contractAmounts(rcContract).total - prev);
         const t = val('rcType');
-        $('rcAmount').value = t === '계약금 영수' ? (rcContract.deposit || bal) : bal;
+        $('rcAmount').value = t === '계약금 영수' ? ((rcContract.deposit || rcContract.deposit === 0) ? rcContract.deposit : bal) : bal;
         recalcReceipt();
       });
       $('rcMethod').addEventListener('change', recalcReceipt);
@@ -3204,8 +3223,8 @@
       // 장부
       $('lgRefreshBtn').addEventListener('click', () => pullLedger(false));
       $('lgAddCurrentBtn').addEventListener('click', () => {
-        if (editingContractId) { pushContractToSheet(editingContractId); return; }
         if (val('ctCustomer')) { pushContractToSheet(null); return; }
+        if (editingContractId) { pushContractToSheet(editingContractId); return; }
         switchTab('contract');
         toast('계약서 탭에서 [📤 출장장부 등록]을 눌러 주세요.');
       });

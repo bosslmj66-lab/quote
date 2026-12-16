@@ -1100,6 +1100,7 @@
           <p class="text-[11px] text-slate-500">대관료·상차림·스냅 등 부대 비용</p>
         </div>
         <div id="ctOtherInputs" class="space-y-1.5"></div>
+        <button type="button" id="ctOtherAddBtn" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">＋ 부대품목 줄 추가</button>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -1108,7 +1109,7 @@
           <input id="ctDiscount" type="number" step="10000" min="0" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
         <div>
-          <label for="ctDeposit" class="mb-1 block text-xs font-semibold text-slate-600">예약금(원)</label>
+          <label for="ctDeposit" class="mb-1 block text-xs font-semibold text-slate-600">예약금(원) · 0원/미수령 가능</label>
           <input id="ctDeposit" type="number" step="50000" min="0" value="300000" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-semibold focus:border-amber-500 focus:outline-none" />
         </div>
         <div>
@@ -1118,6 +1119,7 @@
             <option value="온라인">온라인</option>
             <option value="카드">카드</option>
             <option value="미납">미납</option>
+            <option value="미수령">미수령</option>
           </select>
         </div>
         <div>
@@ -1229,7 +1231,15 @@
       <table class="w-full border-collapse border border-slate-400 text-[11px]">
         <tbody>
           <tr>
-            <th class="border border-slate-400 bg-slate-50 px-1.5 py-1 text-left" style="width:18%">총 행사금액</th>
+            <th class="border border-slate-400 bg-slate-50 px-1.5 py-1 text-left" style="width:18%">공급가액</th>
+            <td id="ctValSupply" class="border border-slate-400 px-1.5 py-1 text-right">-</td>
+            <th class="border border-slate-400 bg-slate-50 px-1.5 py-1 text-left" style="width:14%">부가세 (10%)</th>
+            <td id="ctValVat" class="border border-slate-400 px-1.5 py-1 text-right" style="width:18%">-</td>
+            <th class="border border-slate-400 bg-slate-50 px-1.5 py-1 text-left" style="width:14%">총 행사금액</th>
+            <td id="ctValTotal2" class="border border-slate-400 px-1.5 py-1 text-right font-bold">-</td>
+          </tr>
+          <tr>
+            <th class="border border-slate-400 bg-slate-50 px-1.5 py-1 text-left" style="width:18%">총 행사금액 (부가세 포함)</th>
             <td id="ctValTotal" class="border border-slate-400 px-1.5 py-1 text-right font-bold">-</td>
             <th class="border border-slate-400 bg-slate-50 px-1.5 py-1 text-left" style="width:14%">예약금</th>
             <td id="ctValDeposit2" class="border border-slate-400 px-1.5 py-1 text-right" style="width:18%">-</td>
@@ -1986,11 +1996,15 @@
     function saveLocalBookings() {
       try {
         localStorage.setItem(BOOKING_STORAGE_KEY, JSON.stringify(bookings));
-      } catch (e) {}
+        return true;
+      } catch (e) {
+        showToast('⚠️ 이 기기에 저장하지 못했습니다. 저장 공간을 확인하고 다시 저장해 주세요.');
+        return false;
+      }
     }
 
     function saveBookings() {
-      saveLocalBookings();
+      return saveLocalBookings();
     }
 
     function showToast(msg) {
@@ -3385,7 +3399,8 @@ ${discountBlock}
       return [];
     }
     function saveContracts() {
-      try { localStorage.setItem(CONTRACT_STORAGE_KEY, JSON.stringify(savedContracts)); } catch (e) {}
+      try { localStorage.setItem(CONTRACT_STORAGE_KEY, JSON.stringify(savedContracts)); return true; }
+      catch (e) { showToast('⚠️ 계약서를 이 기기에 저장하지 못했습니다. 저장 공간을 확인해 주세요.'); return false; }
     }
     function money(n) { return (Number(n) || 0).toLocaleString('ko-KR'); }
     function localISO(d) {
@@ -3478,11 +3493,12 @@ ${discountBlock}
       'ctAddress', 'ctEmail', 'ctAdult', 'ctChild', 'ctUnit', 'ctUnitChild', 'ctAlcoholUnit', 'ctAlcoholQty',
       'ctBeverageUnit', 'ctBeverageQty', 'ctBeverageFree', 'ctDeposit', 'ctPayMethod', 'ctDiscount', 'ctService', 'ctNote'];
 
-    const CT_OTHER_ROWS = 4;
+    let CT_OTHER_ROWS = 4;
 
-    function buildContractOtherInputs() {
+    function buildContractOtherInputs(count) {
       const box = document.getElementById('ctOtherInputs');
       if (!box) return;
+      CT_OTHER_ROWS = Math.max(4, Number(count) || CT_OTHER_ROWS || 4);
       let html = '';
       for (let i = 1; i <= CT_OTHER_ROWS; i++) {
         html += `<div class="grid grid-cols-[1fr_7.5rem] items-center gap-1.5">
@@ -3509,6 +3525,7 @@ ${discountBlock}
 
     function writeContractOthers(list) {
       const rows = Array.isArray(list) ? list : [];
+      if (rows.length > CT_OTHER_ROWS) buildContractOtherInputs(rows.length);
       for (let i = 1; i <= CT_OTHER_ROWS; i++) {
         const nameEl = document.getElementById('ctOtherName' + i);
         const amtEl = document.getElementById('ctOtherAmt' + i);
@@ -3541,10 +3558,13 @@ ${discountBlock}
       const discount = num('ctDiscount');
       const deposit = num('ctDeposit');
       const total = Math.max(0, fbTotal + othersTotal - discount);
+      // 총액은 부가세 포함 금액이다. 공급가액·부가세 칸을 따로 나눠 표기한다(10%를 또 더하지 않음).
+      const supply = Math.round(total / 1.1);
+      const vat = total - supply;
       return {
         adult, child, unit, unitChild, alcUnit, alcQty, bevUnit, bevQty, bevFree,
         fbMealA, fbMealC, fbAlc, fbBev, fbTotal, others, othersTotal, discount, deposit,
-        total, balance: Math.max(0, total - deposit)
+        supply, vat, total, balance: Math.max(0, total - deposit)
       };
     }
 
@@ -3574,10 +3594,13 @@ ${discountBlock}
       document.getElementById('ctValAddress').textContent = address;
       document.getElementById('ctValEmail').textContent = email;
       document.getElementById('ctValGuests').textContent = '대인 ' + (m.adult || 0) + '명 / 소인 ' + (m.child || 0) + '명';
-      document.getElementById('ctValDeposit').textContent = money(m.deposit) + '원 (' + payMethod + ')';
-      document.getElementById('ctValDeposit2').textContent = money(m.deposit) + '원';
+      document.getElementById('ctValDeposit').textContent = m.deposit ? money(m.deposit) + '원 (' + payMethod + ')' : '0원 (미수령)';
+      document.getElementById('ctValDeposit2').textContent = m.deposit ? money(m.deposit) + '원' : '0원 (미수령)';
       document.getElementById('ctValUnit').textContent = '대인 ' + money(m.unit) + '원 / 소인 ' + money(m.unitChild) + '원 · 단가·금액: 원 (VAT 포함)';
       document.getElementById('ctValTotal').textContent = money(m.total) + '원';
+      const supEl = document.getElementById('ctValSupply'); if (supEl) supEl.textContent = money(m.supply) + '원';
+      const vatEl = document.getElementById('ctValVat'); if (vatEl) vatEl.textContent = money(m.vat) + '원';
+      const tot2El = document.getElementById('ctValTotal2'); if (tot2El) tot2El.textContent = money(m.total) + '원';
       document.getElementById('ctValBalance').textContent = money(m.balance) + '원';
       document.getElementById('ctValService').textContent = service;
       document.getElementById('ctValNote').textContent = note;
@@ -3625,8 +3648,10 @@ ${discountBlock}
       if (m.fbBev) breakdown.push(['음료', m.bevQty + '병 × ' + money(m.bevUnit) + '원', money(m.fbBev) + '원']);
       m.others.forEach(o => breakdown.push([o.name, '부대품목', money(o.amount) + '원']));
       if (m.discount) breakdown.push(['할인', '특별 할인', '-' + money(m.discount) + '원']);
-      breakdown.push(['총 행사금액', '할인 반영', money(m.total) + '원']);
-      breakdown.push(['예약금 (' + payMethod + ')', '계약 시 납부', money(m.deposit) + '원']);
+      breakdown.push(['공급가액', '부가세 제외', money(m.supply) + '원']);
+      breakdown.push(['부가세 (10%)', '', money(m.vat) + '원']);
+      breakdown.push(['총 행사금액', '부가세 포함 · 할인 반영', money(m.total) + '원']);
+      breakdown.push(['예약금 (' + payMethod + ')', m.deposit ? '계약 시 납부' : '미수령', money(m.deposit) + '원']);
       breakdown.push(['잔금', '행사 당일 정산', money(m.balance) + '원']);
 
       contractDraft = {
@@ -3638,7 +3663,7 @@ ${discountBlock}
         alcoholUnit: m.alcUnit, alcoholQty: m.alcQty,
         beverageUnit: m.bevUnit, beverageQty: m.bevQty, beverageFree: m.bevFree,
         deposit: m.deposit, payMethod, discount: m.discount,
-        total: m.total, balance: m.balance, service, note,
+        supply: m.supply, vat: m.vat, total: m.total, balance: m.balance, service, note,
         deco: contractDeco || '', expectedGuests: Number(contractExpected) || 0,
         others: m.others, rows: breakdown, bookingId: contractBookingId || null
       };
@@ -3758,7 +3783,7 @@ ${discountBlock}
       const payload = {
         date: b.date, slot: b.slot, customer: b.customer, phone: b.phone || '',
         hall: b.hall, eventName: ct ? (ct.eventName || b.type) : b.type,
-        adult: guests, child: ct ? (ct.child || 0) : 0,
+        adult: ct ? (Number(ct.adult) || Math.max(0, guests - (Number(ct.child) || 0))) : guests, child: ct ? (ct.child || 0) : 0,
         unit, service: b.service || '', note: b.memo || '',
         others: others
       };
@@ -4065,7 +4090,7 @@ ${discountBlock}
       setContractValues({
         date: c.date, slot: c.slot, customer: c.customer, phone: c.phone,
         counselor: c.counselor, hall: c.hall, eventName: c.eventName || c.type,
-        adult: c.adult || c.guests, child: c.child || 0,
+        adult: (c.adult !== undefined && c.adult !== null && c.adult !== '') ? c.adult : Math.max(0, (Number(c.guests) || 0) - (Number(c.child) || 0)), child: c.child || 0,
         unit: c.unit, unitChild: c.unitChild, deposit: c.deposit, payMethod: c.payMethod,
         discount: c.discount, address: c.address, email: c.email,
         others: Array.isArray(c.others) ? c.others : [],
@@ -4181,7 +4206,8 @@ ${discountBlock}
       return [];
     }
     function saveQuotes() {
-      try { localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify(savedQuotes)); } catch (e) {}
+      try { localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify(savedQuotes)); return true; }
+      catch (e) { showToast('⚠️ 견적서를 이 기기에 저장하지 못했습니다. 저장 공간을 확인해 주세요.'); return false; }
     }
 
     // 견적서 폼의 모든 입력값을 보관 항목으로 만든다 (prev가 있으면 그 항목의 id·보관일을 유지 = 덮어쓰기)
@@ -4254,7 +4280,7 @@ ${discountBlock}
       } else {
         savedQuotes.unshift(item);
       }
-      saveQuotes();
+      if (!saveQuotes()) return;
       setQuoteEditing(item.id);
       if (prev) {
         showToast(`'${item.customerName || '고객'}'님 견적서를 수정 저장했습니다. (보관 폴더 ${savedQuotes.length}건)`);
@@ -5131,7 +5157,7 @@ ${discountBlock}
       let unit = c ? numValue(firstValue(c.unit)) : 0;
       if (!unit) unit = numValue(b.unit);
       if (!unit) unit = ADULT_UNIT_DEFAULT;
-      const adult = c ? numValue(firstValue(c.adult, c.guests), guests) : numValue(firstValue(b.adult), guests);
+      const adult = c ? numValue(firstValue(c.adult), Math.max(0, guests - numValue(c.child))) : numValue(firstValue(b.adult), Math.max(0, guests - numValue(b.child)));
       const child = c ? numValue(c.child) : numValue(b.child);
       const unitChild = c ? numValue(firstValue(c.unitChild), CHILD_UNIT_DEFAULT) : numValue(firstValue(b.unitChild), CHILD_UNIT_DEFAULT);
       const others = (c && Array.isArray(c.others) && c.others.length) ? c.others.slice() : (Array.isArray(b.others) ? b.others.slice() : []);
@@ -5140,9 +5166,10 @@ ${discountBlock}
         const adj = estimateAdjustmentRow(estimate, adult, unit, child, unitChild, 0);
         if (adj) others.push(adj);
       }
-      let deposit = numValue(c ? firstValue(c.deposit, b.deposit) : b.deposit);
+      const depositRaw = c ? firstValue(c.deposit, b.deposit) : b.deposit;
+      let deposit = numValue(depositRaw);
       let hint = '';
-      if (!deposit) {
+      if (depositRaw === undefined || depositRaw === null || depositRaw === '') {
         deposit = DEPOSIT_DEFAULT;
         hint = '예약금이 장부·계약서에 없어 기본 ' + money(DEPOSIT_DEFAULT) + '원으로 넣었습니다. 실제 입금액으로 고쳐 주세요.';
       }
@@ -5186,7 +5213,7 @@ ${discountBlock}
         eventName: receiptEventName(hasName ? d.customer : '', d.eventName || d.type),
         date: d.date,
         hall: d.hall || '아리아홀',
-        adult: numValue(firstValue(d.adult, d.guests)),
+        adult: numValue(firstValue(d.adult), Math.max(0, numValue(d.guests) - numValue(d.child))),
         child: numValue(d.child),
         unit: d.unit,
         unitChild: d.unitChild,
@@ -5575,12 +5602,11 @@ ${discountBlock}
       const saved = Object.assign({ id: target ? target.id : `bk_${Date.now()}` }, target || {}, fields);
       if (target) {
         Object.assign(target, fields);
-        showToast('예약 내용을 수정했습니다. 구글 시트에 저장 중…');
       } else {
         bookings.push(saved);
-        showToast('예약 장부에 등록했습니다. 구글 시트에 저장 중…');
       }
-      saveBookings();
+      if (!saveBookings()) return;
+      showToast(target ? '예약 내용을 수정했습니다. 구글 시트에 저장 중…' : '예약 장부에 등록했습니다. 구글 시트에 저장 중…');
       renderBookings();
       if (activeTab === 'calendar') renderCalendar();
       if (activeTab === 'weekly') renderWeeklySheet();
@@ -5788,6 +5814,15 @@ ${discountBlock}
       }
       // 수정 중인 계약서가 있으면 그 항목을 덮어쓴다(새 항목을 추가하지 않음)
       const prev = editingContractId ? savedContracts.find(x => x.id === editingContractId) : null;
+      // 계약 탭 직접 저장도 중복예약을 막는다(골드/그린↔통합홀 포함, 자기 예약 제외)
+      if (d.date) {
+        const ignoreId = (prev && prev.bookingId) || d.bookingId || contractBookingId || null;
+        const conflict = findHallConflict(d.hall, d.date, d.slot, ignoreId);
+        if (conflict) {
+          showToast('⚠️ 중복 예약 차단: ' + d.date + ' ' + d.slot + ' [' + d.hall + ']에는 이미 ' + conflict.customer + '님(' + conflict.status + ' · ' + conflict.hall + ' ' + conflict.slot + ') 예약이 있습니다. 저장하지 않았습니다.');
+          return;
+        }
+      }
       const item = Object.assign({}, d, { id: prev ? prev.id : 'ct_' + Date.now() });
       if (prev) {
         item.savedDate = prev.savedDate || item.savedDate;
@@ -5797,7 +5832,7 @@ ${discountBlock}
       const idx = prev ? savedContracts.findIndex(x => x.id === prev.id) : -1;
       if (idx >= 0) savedContracts[idx] = item;
       else savedContracts.unshift(item);
-      saveContracts();
+      if (!saveContracts()) return;
       if (!d.date) {
         setContractEditing(item.id);
         showToast(prev ? '계약서를 수정 저장했습니다(보관 폴더). 행사 날짜를 넣으면 예약장부에도 기록됩니다.' : '계약서를 폴더에 보관했습니다. 행사 날짜를 넣으면 예약장부에도 기록됩니다.');
@@ -5821,7 +5856,7 @@ ${discountBlock}
       };
       if (existing) Object.assign(existing, booking);
       else bookings.push(booking);
-      saveBookings();
+      if (!saveBookings()) return;
       renderBookings();
       renderDdaySelect();
       contractBookingId = booking.id;
@@ -6043,6 +6078,13 @@ ${discountBlock}
 
     // 부대품목 입력 → 계약서 다시 그리기
     (function bindContractOthers() {
+      const addBtn = document.getElementById('ctOtherAddBtn');
+      if (addBtn) addBtn.addEventListener('click', () => {
+        const cur = readContractOthers();
+        buildContractOtherInputs(CT_OTHER_ROWS + 1);
+        writeContractOthers(cur);
+        renderContract();
+      });
       const box = document.getElementById('ctOtherInputs');
       if (!box) return;
       box.addEventListener('input', renderContract);
