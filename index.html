@@ -270,6 +270,8 @@
         </div>
       </div>
     </div>
+    <!-- 다른 업종 문의를 이 화면에서 채웠을 때 금액 차이 안내 -->
+    <div id="inquiryFillNote" class="no-print hidden lg:col-span-12"></div>
     <div id="printableQuote" class="hidden print:block lg:col-span-12 rounded-2xl bg-white p-6 text-[11px] leading-tight text-slate-900 space-y-2.5">
       <div class="flex items-start justify-between gap-3 border-b-2 border-slate-800 pb-2">
         <div class="flex items-center gap-2">
@@ -774,9 +776,9 @@
       </div>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-12">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <!-- Booking Form -->
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-4">
+      <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-4">
         <h2 id="bkFormTitle" class="mb-3 text-base font-bold text-slate-900">새 예약 등록 (중복 자동 체크)</h2>
         <div id="dupWarning" class="mb-3 hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700"></div>
         <form id="bookingForm" class="space-y-3">
@@ -836,22 +838,22 @@
           </div>
 
           <div class="grid grid-cols-3 gap-2">
-            <div>
+            <div class="min-w-0">
               <label for="bkGuests" class="mb-1 block text-xs font-semibold text-slate-600">보증인원</label>
               <input id="bkGuests" type="number" min="10" value="65" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label for="bkDeco" class="mb-1 block text-xs font-semibold text-slate-600">상차림</label>
-              <select id="bkDeco" class="w-full rounded-xl border border-slate-200 px-2 py-2 text-sm focus:border-amber-500 focus:outline-none">
+              <select id="bkDeco" class="w-full min-w-0 rounded-xl border border-slate-200 px-2 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 <option value="기본 상차림">기본</option>
                 <option value="풀 패키지">풀</option>
                 <option value="없음">없음</option>
                 <option value="직접 입력">직접</option>
               </select>
             </div>
-            <div>
+            <div class="min-w-0">
               <label for="bkStatus" class="mb-1 block text-xs font-semibold text-slate-600">상태</label>
-              <select id="bkStatus" class="w-full rounded-xl border border-slate-200 px-2 py-2 text-sm focus:border-amber-500 focus:outline-none">
+              <select id="bkStatus" class="w-full min-w-0 rounded-xl border border-slate-200 px-2 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 <option value="계약확정">계약확정</option>
                 <option value="가예약">가예약</option>
               </select>
@@ -888,7 +890,7 @@
       </div>
 
       <!-- Booking List -->
-      <div class="space-y-4 lg:col-span-8">
+      <div class="min-w-0 space-y-4 lg:col-span-8">
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4">
           <div class="flex flex-wrap items-center gap-2">
             <select id="bkFilterHall" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700">
@@ -2667,7 +2669,13 @@ ${discountBlock}
       }
 
       const sorted = [...hallBookings]
-        .filter(b => (hallFilter === 'all' || b.hall === hallFilter) && (statusFilter === 'all' || b.status === statusFilter))
+        .filter(b => {
+          if (hallFilter !== 'all' && b.hall !== hallFilter) return false;
+          if (statusFilter === 'all') return true;
+          // '취소' 필터는 '계약취소·고객 변심' 같은 비표준 취소 상태도 함께 보여 준다
+          if (statusFilter === '취소') return isCancelled(b.status);
+          return String(b.status || '') === statusFilter;
+        })
         .sort((a, b) => a.date.localeCompare(b.date));
 
       const tbody = document.getElementById('bkTableBody');
@@ -4367,8 +4375,10 @@ ${discountBlock}
       document.getElementById('eventDate').value = item.eventDateISO || parseISO(item.eventDateText) || '';
       setEventTypeValue('eventType', 'eventTypeCustom', item.eventType);
       const put = (id, val, fallback) => { document.getElementById(id).value = (val === undefined || val === null) ? fallback : val; };
-      put('adultCount', Math.min(500, Math.max(0, Number(item.adultCount) || 0)) || 60, 60);
-      document.getElementById('adultCountInput').value = String(Math.min(500, Math.max(0, Number(item.adultCount) || 0)) || 60);
+      // 성인 0명도 유효한 값으로 보존한다 (0 || 60 으로 60명이 되던 버그). 아주 옛 항목만 60명 기본값.
+      const adultRaw = (item.adultCount === undefined || item.adultCount === null || item.adultCount === '') ? 60 : Math.min(500, Math.max(0, Number(item.adultCount) || 0));
+      put('adultCount', adultRaw, 60);
+      document.getElementById('adultCountInput').value = String(adultRaw);
       put('childCount', item.childCount, 5);
       put('adultPrice', item.adultPrice, 49000);
       put('childPrice', item.childPrice, 27000);
@@ -5322,16 +5332,23 @@ ${discountBlock}
 
     // 영수증 탭을 열 때: 계약서를 방금 불러왔거나 아직 손대지 않은 영수증이면 자동으로 채운다
     function autoFillReceiptOnOpen() {
-      if (receiptTouched) return;
-      const sel = document.getElementById('rcSourceSelect');
-      const selId = sel ? sel.value : '';
       renderContract();
       const d = contractDraft || {};
-      // 고객명 없이 행사정보·식대만 있어도 채운다(견적서 → 계약서 직후)
-      if (contractHasContent(d, true)) {
-        if (fillReceiptFromContract({ silent: true, strict: true })) return;
+      const sel = document.getElementById('rcSourceSelect');
+      const selId = sel ? sel.value : '';
+      // 계약서의 신원(고객·행사일·예약 id)이 바뀌었으면 앞 손님 영수증이 남지 않게 다시 채운다
+      const curKey = contractHasContent(d, true) ? contractKeyOf(d) : (selId ? 'bk:' + selId : '');
+      let switched = false;
+      if (receiptTouched && curKey && curKey !== receiptSourceKey) {
+        receiptTouched = false;
+        switched = true;
       }
-      if (selId) fillReceiptFromBooking(selId, { silent: true });
+      if (receiptTouched) return;
+      let filled = false;
+      // 고객명 없이 행사정보·식대만 있어도 채운다(견적서 → 계약서 직후)
+      if (contractHasContent(d, true)) filled = fillReceiptFromContract({ silent: true, strict: true });
+      if (!filled && selId) filled = fillReceiptFromBooking(selId, { silent: true });
+      if (switched && filled) setReceiptFillHint('다른 계약서로 바뀌어 이 고객 기준으로 영수증을 새로 채웠습니다. 앞서 직접 고쳤던 영수증 값이 있으면 다시 입력해 주세요.');
     }
 
     // 영수증에 옮길 만한 계약서 내용이 있는지. strict면 고객명·행사일·행사명·부대품목처럼
@@ -5730,10 +5747,16 @@ ${discountBlock}
         const item = bookings.find(b => b.id === toggleBtn.dataset.bkToggle);
         if (!item) return;
         const order = ['가예약', '계약확정', '취소'];
-        const next = order[(order.indexOf(item.status) + 1) % order.length];
-        // 배지를 한 번 잘못 누르면 계약이 취소되는 일이 없도록 취소로 넘어갈 때만 확인한다
-        if (next === '취소') {
-          const ok = window.confirm(`'${item.customer || '고객'}'님 예약(${item.date} ${item.slot} · ${item.hall})을 「취소」로 바꿀까요?\n취소하면 그 홀·시간의 잠금이 풀리고 구글 시트에도 「취소」로 저장됩니다.`);
+        const curIdx = order.indexOf(item.status);
+        const next = curIdx === -1 ? '가예약' : order[(curIdx + 1) % order.length];
+        const who = `'${item.customer || '고객'}'님 예약(${item.date} ${item.slot} · ${item.hall})`;
+        if (isCancelled(item.status) && !isCancelled(next)) {
+          // 취소된 예약(계약취소·고객 변심 등 포함)을 배지 한 번에 되살리지 않도록 한 번 더 묻는다
+          const ok = window.confirm(`${who}은 「${item.status}」 상태입니다.\n취소된 예약을 「${next}」로 되돌릴까요?\n되돌리면 그 홀·시간이 다시 잠기고 구글 시트에도 「${next}」로 저장됩니다.`);
+          if (!ok) return;
+        } else if (next === '취소') {
+          // 배지를 한 번 잘못 누르면 계약이 취소되는 일이 없도록 취소로 넘어갈 때만 확인한다
+          const ok = window.confirm(`${who}을 「취소」로 바꿀까요?\n취소하면 그 홀·시간의 잠금이 풀리고 구글 시트에도 「취소」로 저장됩니다.`);
           if (!ok) return;
         }
         item.status = next;
@@ -6774,10 +6797,43 @@ ${discountBlock}
 
       renderHalls();
       calculateAndRender();
+      // 반대 업종(출장) 문의를 홀 견적으로 채우면 금액이 홀 기준으로 다시 계산된다 — 두 금액을 나란히 보여 준다
+      showInquiryFillNote(rec);
       switchTab('quote');
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
       try { showToast((rec.name || '고객') + '님 상담 문의를 견적서에 채웠습니다. 금액과 홀을 확인해 주세요.'); } catch (e) {}
       return true;
+    }
+
+    // 다른 업종(출장) 문의를 홀에서 「그래도 여기서 채우기」로 채웠을 때: 금액이 달라진다는 것을 숨기지 않는다
+    function showInquiryFillNote(rec) {
+      const box = document.getElementById('inquiryFillNote');
+      if (!box) return;
+      const cross = !!rec && !!rec.type && rec.type !== 'hall';
+      if (!cross) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      const q = readQuoteState();
+      const hallTotal = Number(q.finalTotal) || 0;
+      const asked = Number(rec.amount) || 0;
+      const diff = asked ? hallTotal - asked : 0;
+      const menu = String(rec.menu || '').trim() || '메뉴 미기재';
+      const head = '⚠️ 출장 케이터링 문의를 홀 견적서에 채웠습니다. 문의의 메뉴·금액은 홀 기준으로 다시 계산됩니다.';
+      const parts = [];
+      parts.push(asked
+        ? `문의 예상 금액 ${money(asked)}원 (${menu}${rec.guests ? ' · ' + rec.guests + '명' : ''})`
+        : `문의 메뉴 ${menu}`);
+      parts.push(`지금 홀 견적 ${money(hallTotal)}원 (성인 ${q.adultCount}명 × ${money(q.adultPrice)}원 + 대관료·상차림)`);
+      if (asked && diff !== 0) parts.push(diff > 0 ? `문의보다 ${money(diff)}원 많습니다` : `문의보다 ${money(-diff)}원 적습니다`);
+      box.className = 'no-print lg:col-span-12';
+      box.innerHTML = '<div class="rounded-2xl border border-sky-300 bg-sky-50 px-4 py-3 text-sky-900">'
+        + '<p class="text-xs font-bold">' + head + '</p>'
+        + '<p class="mt-1 text-[11px] leading-relaxed">' + parts.map(p => esc(p)).join(' · ') + '</p>'
+        + '<div class="mt-2 flex flex-wrap gap-1.5">'
+        + '<a href="catering.html?inq=' + encodeURIComponent(rec.id || '') + '" class="rounded-xl bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800">출장 견적서로 열기 →</a>'
+        + '<button type="button" id="inquiryFillNoteClose" class="rounded-xl border border-sky-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-sky-800 hover:bg-sky-100">확인했습니다</button>'
+        + '</div></div>';
+      box.classList.remove('hidden');
+      const close = document.getElementById('inquiryFillNoteClose');
+      if (close) close.addEventListener('click', () => { box.classList.add('hidden'); box.innerHTML = ''; });
     }
 
     if (window.__HaneulInquiry) {

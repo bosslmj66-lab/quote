@@ -136,6 +136,16 @@
       body.pdf-printing #printRoot .pdf-doc.pdf-print td { padding: 3px 4px; }
       body.pdf-printing #printRoot .pdf-doc.pdf-print .doc-title { font-size: 24px !important; }
     }
+
+    /* 🖨 인쇄 = 앱 PDF 저장과 같은 A4 스테이지 그대로 찍는다 (A4 폭 794px · 여백 0 · 내용은 1장에 맞춤) */
+    @media print {
+      body.pdf-printing-a4 { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
+      body.pdf-printing-a4 > *:not(#printRoot) { display: none !important; }
+      body.pdf-printing-a4 #printRoot { position: static !important; left: auto !important; top: auto !important; width: 794px !important; display: block !important; }
+      body.pdf-printing-a4 #printRoot .pdf-doc { width: 794px !important; max-width: none !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+      body.pdf-printing-a4 #printRoot .no-print { display: none !important; }
+      body.pdf-printing-a4 #printRoot .pdf-doc > * { page-break-inside: avoid !important; break-inside: avoid !important; }
+    }
   </style>
   <style id="ctAlignStyle">
     /* ── 계약서 서식 줄맞춤 (2026-12-13) ───────────────────────────────
@@ -227,6 +237,7 @@
       #tabReceipt #printableReceipt #rcMenuSheet table th { white-space: normal; word-break: keep-all; line-height: 1.35; }
     }
   </style>
+  <style id="pageRule"></style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
 
@@ -303,6 +314,21 @@
 
   <!-- ═══════════════════ 1. 10초 견적서 ═══════════════════ -->
   <section id="tabQuote" class="tab-section mx-auto max-w-6xl px-4 py-5 sm:px-6">
+    <!-- 작성 중인 견적서 표시 · 새 견적 시작 (앞 손님 견적을 엎지 않게) -->
+    <div id="qEditBar" class="no-print mb-4 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-slate-800">🧾 출장 견적서 <span id="qEditWho" class="font-semibold text-amber-800"></span></p>
+          <p id="qEditMeta" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="qSaveAsNewBtn" class="hidden rounded-xl border border-amber-400 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">🆕 다른 이름으로 새로 저장</button>
+          <button type="button" id="qNewBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">＋ 새 견적서</button>
+        </div>
+      </div>
+    </div>
+    <!-- 다른 업종 문의를 이 화면에서 채웠을 때 금액 차이 안내 -->
+    <div id="inquiryFillNote" class="no-print mb-4 hidden"></div>
     <div id="quoteFormGrid" class="grid gap-5 lg:grid-cols-[1fr_360px]">
       <div class="space-y-4">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
@@ -460,7 +486,7 @@
               <span id="qTotal" class="whitespace-nowrap text-xl font-bold text-rose-700">0원</span>
             </div>
             <div class="mt-1 flex items-center justify-between text-xs text-rose-700/80">
-              <span id="qDepositLabel">계약금 (10%)</span>
+              <span id="qDepositLabel">계약금 (공급가액 10%)</span>
               <span id="qDeposit" class="font-semibold">0원</span>
             </div>
           </div>
@@ -1778,13 +1804,16 @@
       const setup = num('qSetup');
       const other = num('qOtherFee');
       const total = base + drink + travel + setup + other;
-      // 계약금: 비우면 공급가액의 10% 자동, 숫자를 적으면 그 금액(0도 가능) 그대로.
+      // 계약금: 비우면 「공급가액의 10%」를 자동 계산(계약서와 같은 기준), 숫자를 적으면 그 금액(0도 가능) 그대로.
+      // 부가세 포함 메뉴는 총액에 VAT가 섮여 있으므로 총액에서 공급가액을 나눠 기준으로 쓰다(계약서와 일치).
+      const vatExCalc = !!(m && m.vatIncluded === false);
+      const supplyBase = vatExCalc ? total : Math.round(total / 1.1);
       const depRaw = val('qDepositInput');
       const depositManual = depRaw !== '';
       const deposit = depositManual
         ? Math.round(Number(String(depRaw).replace(/[^0-9.-]/g, '')) || 0)
-        : Math.round(total * 0.1);
-      return { guests, menu: m, unit, base, drinkPer, drink, travel, setup, other, otherLabel: val('qOtherLabel'), total, deposit, depositManual };
+        : Math.round(supplyBase * 0.1);
+      return { guests, menu: m, unit, base, drinkPer, drink, travel, setup, other, otherLabel: val('qOtherLabel'), total, supplyBase, deposit, depositManual };
     }
 
     function recalcQuote() {
@@ -1812,10 +1841,10 @@
       if ($('qTotalLabel')) $('qTotalLabel').textContent = vatEx ? '총 견적 금액 (공급가액)' : '총 견적 금액';
       if ($('qDepositLabel')) $('qDepositLabel').textContent = c.depositManual
         ? '계약금 (직접 입력)'
-        : (vatEx ? '계약금 (10% · 공급가액 기준)' : '계약금 (10%)');
+        : '계약금 (10% · 공급가액 기준)';
       if ($('qDepositHint')) $('qDepositHint').textContent = c.depositManual
         ? '직접 입력한 금액으로 계산합니다.'
-        : ('자동 계산 ' + won(Math.round(c.total * 0.1)) + ' (공급가액 10%)');
+        : ('자동 계산 ' + won(c.deposit) + ' (공급가액 ' + won(c.supplyBase) + '의 10% · 계약서와 같은 기준)');
       if ($('qVatBox')) $('qVatBox').classList.remove('hidden');
       const qSupplyAmt = vatEx ? c.total : Math.round(c.total / 1.1);
       const qVatSplit = vatEx ? vatAmt : c.total - qSupplyAmt;
@@ -1843,7 +1872,60 @@
       };
     }
 
-    function saveQuote() {
+    // 화면에 「지금 어느 견적서를 고치는 중인지」를 드러낸다.
+    // 비우면(null) 새 견적서 상태 — 저장하면 새 건으로 보관된다.
+    function setQuoteEditing(id) {
+      editingQuoteId = id || null;
+      const item = editingQuoteId ? quotes.find((x) => x.id === editingQuoteId) : null;
+      if (!item) editingQuoteId = null;
+      const bar = $('qEditBar');
+      if (bar) {
+        bar.classList.toggle('border-amber-300', !!item);
+        bar.classList.toggle('bg-amber-50', !!item);
+        bar.classList.toggle('border-slate-200', !item);
+        bar.classList.toggle('bg-white', !item);
+      }
+      if ($('qEditWho')) $('qEditWho').textContent = item ? ('— ' + (item.customer || '이름 없음')) : '';
+      if ($('qEditMeta')) {
+        $('qEditMeta').textContent = item
+          ? ['불러온 견적서를 고치는 중입니다. [수정 저장]을 누르면 이 견적서를 덮어씁니다.',
+             item.date ? dateLabel(item.date) : '일정 미정', item.time || '', (item.guests || 0) + '명', won(item.total || 0),
+             '보관 ' + (item.savedAt || '')].filter(Boolean).join(' · ')
+          : '새 견적서를 작성 중입니다. [💾 견적서 저장]을 누르면 새로 보관됩니다.';
+      }
+      if ($('qSaveBtn')) $('qSaveBtn').textContent = item ? '💾 수정 저장 (덮어쓰기)' : '💾 견적서 저장';
+      if ($('bottomQuoteSaveOnly')) $('bottomQuoteSaveOnly').textContent = item ? '💾 수정 저장' : '💾 견적서만 저장';
+      if ($('qSaveAsNewBtn')) $('qSaveAsNewBtn').classList.toggle('hidden', !item);
+      renderQuoteArchive();
+    }
+
+    // 견적 입력칸만 처음 상태로 (보관된 견적서는 그대로)
+    function resetQuoteFields() {
+      const noDrink = document.querySelector('input[name="qDrink"][value="0"]');
+      if (noDrink) noDrink.checked = true;
+      menuUnselected = true;
+      selectedMenuId = null;
+      pinnedMenuId = null;
+      ['qCustomer','qPhone','qEventName','qEventTypeCustom','qDate','qTime','qPlace','qSiteMemo','qTravel','qSetup','qOtherLabel','qOtherFee','qDepositInput'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+      if ($('qEventType')) $('qEventType').value = '';
+      if ($('qEventTypeCustom')) $('qEventTypeCustom').classList.add('hidden');
+      if ($('qMenuFilter')) $('qMenuFilter').value = '';
+      setGuests(0);
+      renderMenuGrid(); renderMenuDetail(); recalcQuote();
+    }
+
+    // 앞 손님 견적서를 엎지 않고 새 견적을 시작한다
+    function startNewQuote() {
+      const dirty = !!(val('qCustomer') || val('qPhone') || val('qEventName') || num('qGuests') || selectedMenuId);
+      if (dirty && !window.confirm('지금 화면의 입력 내용을 지우고 새 견적서를 시작할까요?\n(보관된 견적서는 그대로 남습니다. 저장하지 않은 입력만 사라집니다.)')) return;
+      const wasEditing = editingQuoteId;
+      resetQuoteFields();
+      setQuoteEditing(null);
+      toast(wasEditing ? '새 견적서를 시작합니다. 앞 견적서와 분리되어 새로 보관됩니다.' : '새 견적서를 시작합니다.');
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+
+    function saveQuote(asNew) {
       const q = quoteData();
       if (!q.customer) { toast('고객명(단체명)을 먼저 입력해 주세요.'); if ($('qCustomer')) $('qCustomer').focus(); return false; }
       if (!checkQuoteGuests()) return false;
@@ -1854,14 +1936,27 @@
       const payableQ = vatExQ ? q.total + Math.round(q.total * 0.1) : q.total;
       if (q.deposit > payableQ) { toast('계약금(' + won(q.deposit) + ')이 총 견적 금액(' + won(payableQ) + ')보다 큽니다.'); if ($('qDepositInput')) $('qDepositInput').focus(); return false; }
       if (!confirmPastDate(q.date, '행사')) return false;
+      // 수정 중인 견적서의 고객명이 달라졌다면 덮어쓰기 전에 한 번 확인한다
+      if (!asNew && editingQuoteId) {
+        const cur = quotes.find((x) => x.id === editingQuoteId);
+        const oldName = cur ? String(cur.customer || '').trim() : '';
+        const newName = String(q.customer || '').trim();
+        if (oldName && newName && oldName !== newName) {
+          const ok = window.confirm('보관된 「' + oldName + '」 견적서를 「' + newName + '」 이름으로 덮어쓸까요?\n새 손님이면 [취소]를 누르고 「🆕 다른 이름으로 새로 저장」을 써 주세요.');
+          if (!ok) return false;
+        }
+      }
+      if (asNew) q.id = 'qt_' + Date.now();
       const beforeQuotes = quotes.slice();
       const beforeEditing = editingQuoteId;
       const i = quotes.findIndex((x) => x.id === q.id);
       if (i >= 0) quotes[i] = q; else quotes.unshift(q);
-      editingQuoteId = q.id;
       if (!saveQuotes()) { quotes = beforeQuotes; editingQuoteId = beforeEditing; return false; }
-      renderQuoteArchive();
-      toast('견적서를 저장했습니다. (이 기기에 보관)');
+      setQuoteEditing(q.id);
+      toast(asNew
+        ? '다른 이름으로 새 견적서를 저장했습니다. (보관 ' + quotes.length + '건)'
+        : (beforeEditing ? '견적서를 수정 저장했습니다. (보관 ' + quotes.length + '건)'
+          : '견적서를 저장했습니다. 다음 손님은 [＋ 새 견적서]로 시작하세요. (보관 ' + quotes.length + '건)'));
       return true;
     }
 
@@ -1905,10 +2000,10 @@
       $('qOtherLabel').value = q.otherLabel || '';
       $('qOtherFee').value = q.other || '';
       if ($('qDepositInput')) $('qDepositInput').value = q.depositManual ? money(q.deposit || 0) : '';
-      editingQuoteId = q.id;
       pinMenuIfHidden();
       alignMenuFilterToSelectedMenu();
       renderMenuGrid(); renderMenuDetail(); recalcQuote();
+      setQuoteEditing(q.id);
     }
 
     // ── 💾 보관 데이터 백업 · 복원 (JSON 파일 / 구글 시트) ──────────────
@@ -2225,7 +2320,7 @@
       const beforeQ = quotes.slice(), beforeCQ = canceledQuotes.slice(), beforeEd = editingQuoteId;
       canceledQuotes.unshift(moved);
       quotes = quotes.filter((x) => x.id !== id);
-      if (editingQuoteId === id) editingQuoteId = null;
+      if (editingQuoteId === id) setQuoteEditing(null);
       if (!saveQuotes() || !saveCanceledQuotes()) {
         quotes = beforeQ; canceledQuotes = beforeCQ; editingQuoteId = beforeEd;
         saveQuotes(); saveCanceledQuotes(); renderQuoteArchive();
@@ -2283,7 +2378,7 @@
       if (c.other) lines.push('· 기타(' + (c.otherLabel || '') + ') : ' + won(c.other));
       const qVatEx = !!(c.menu && c.menu.vatIncluded === false);
       const qVatAmt = qVatEx ? Math.round(c.total * 0.1) : 0;
-      const qDepLabel = c.depositManual ? '계약금(직접 입력)' : '계약금(10%)';
+      const qDepLabel = c.depositManual ? '계약금(직접 입력)' : '계약금(공급가액 10%)';
       if (qVatEx) {
         lines.push('· 공급가액 : ' + won(c.total) + ' (부가세 별도)');
         lines.push('· 부가세(VAT 10%) : ' + won(qVatAmt));
@@ -2339,7 +2434,7 @@
       const vatAmt = vatEx ? Math.round(c.total * 0.1) : 0;
       const vatTotal = c.total + vatAmt;
       const vatWord = vatEx ? 'VAT 별도' : 'VAT 포함';
-      const depLabel = c.depositManual ? '계약금 (직접 입력)' : (vatEx ? '계약금 (10% · 공급가액 기준)' : '계약금 (10%)');
+      const depLabel = c.depositManual ? '계약금 (직접 입력)' : '계약금 (공급가액 10%)';
 
       const fb = [];
       fb.push(['기본 식사 (뷔페식 코스)', c.guests + '명', money(c.unit), money(c.base), (q.menuName || '메뉴 미선택') + ' · 1인 기준']);
@@ -3326,7 +3421,9 @@
       });
 
       // 견적 저장/복사/계약 연결
-      $('qSaveBtn').addEventListener('click', saveQuote);
+      $('qSaveBtn').addEventListener('click', function () { saveQuote(false); });
+      if ($('qSaveAsNewBtn')) $('qSaveAsNewBtn').addEventListener('click', function () { saveQuote(true); });
+      if ($('qNewBtn')) $('qNewBtn').addEventListener('click', startNewQuote);
       const ctLoadQuoteBtn = $('ctLoadQuoteBtn');
       if (ctLoadQuoteBtn) ctLoadQuoteBtn.addEventListener('click', () => {
         const id = $('ctQuoteSelect') ? $('ctQuoteSelect').value : '';
@@ -3663,10 +3760,46 @@
       return true;
     }
 
+    // 다른 업종(홀) 문의를 출장에서 「그래도 여기서 채우기」로 채웠을 때: 금액이 달라진다는 것을 숨기지 않는다
+    function showInquiryFillNote(rec) {
+      const box = $('inquiryFillNote');
+      if (!box) return;
+      const cross = !!rec && !!rec.type && rec.type !== 'catering';
+      if (!cross) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      const c = calcQuote();
+      const vatEx = !!(c.menu && c.menu.vatIncluded === false);
+      const totalIncl = c.total + (vatEx ? Math.round(c.total * 0.1) : 0);
+      const asked = Number(rec.amount) || 0;
+      const diff = asked ? totalIncl - asked : 0;
+      const head = '⚠️ 홀(연회장) 문의를 출장 견적서에 채웠습니다. 문의의 홀 대관료·상차림·금액은 출장 기준으로 다시 계산됩니다.';
+      const parts = [];
+      if (asked) {
+        parts.push('문의 예상 금액 ' + won(asked) + (rec.hall ? ' (' + rec.hall + ')' : '') + (rec.guests ? ' · ' + rec.guests + '명' : ''));
+      } else {
+        parts.push('문의 인원 ' + (rec.guests || 0) + '명');
+      }
+      if (c.menu) {
+        parts.push('지금 출장 견적 ' + won(totalIncl) + ' (' + c.menu.name + ' ' + won(c.unit) + ' × ' + c.guests + '명' + (vatEx ? ' · 부가세 별도' : '') + ')');
+      } else {
+        parts.push('메뉴를 아직 고르지 않아 출장 금액은 0원입니다 — 문의에 적힌 메뉴가 메뉴판에 없습니다. 메뉴를 직접 골라 주세요.');
+      }
+      if (asked && c.menu && diff !== 0) parts.push(diff > 0 ? '문의보다 ' + won(diff) + ' 많습니다' : '문의보다 ' + won(-diff) + ' 적습니다');
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="rounded-2xl border border-sky-300 bg-sky-50 px-4 py-3 text-sky-900">'
+        + '<p class="text-xs font-bold">' + esc(head) + '</p>'
+        + '<p class="mt-1 text-[11px] leading-relaxed">' + parts.map((p) => esc(p)).join(' · ') + '</p>'
+        + '<div class="mt-2 flex flex-wrap gap-1.5">'
+        + '<a href="index.html?inq=' + encodeURIComponent(rec.id || '') + '" class="rounded-xl bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800">홀 견적서로 열기 →</a>'
+        + '<button type="button" id="inquiryFillNoteClose" class="rounded-xl border border-sky-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-sky-800 hover:bg-sky-100">확인했습니다</button>'
+        + '</div></div>';
+      const close = $('inquiryFillNoteClose');
+      if (close) close.addEventListener('click', () => { box.classList.add('hidden'); box.innerHTML = ''; });
+    }
+
     // ── 📩 온라인 상담 문의 (홍보 페이지 → 구글 폼 응답 → 상단 배너) ──
     // 「1. 10초 견적서」 칸에 손님이 신청한 내용을 그대로 채운다
     function cateringFillFromInquiry(rec) {
-      editingQuoteId = null;
+      setQuoteEditing(null);
       // 앞 손님의 견적·계약·영수증 정보가 남지 않게 전부 비우고 문의 내용만 채운다
       const noDrink = document.querySelector('input[name="qDrink"][value="0"]');
       if (noDrink) noDrink.checked = true;
@@ -3743,6 +3876,7 @@
         renderMenuGrid(); renderMenuDetail();
       }
       recalcQuote();
+      showInquiryFillNote(rec);
       switchTab('quote');
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
       try {
@@ -3788,6 +3922,7 @@
       renderMenuFilter(); renderMenuGrid(); renderMenuDetail();
       recalcQuote();
       renderQuoteArchive(); renderCanceledQuotes(); renderContractArchive(); renderReceiptContractSelect(); renderCtQuoteSelect();
+      setQuoteEditing(editingQuoteId);
       newContract();
       switchTab('quote');
       startLock();
@@ -4154,14 +4289,16 @@
   }
 
   // 브라우저 인쇄(안드로이드 인쇄창)도 앱 화면이 아닌 서류 한 장만 찍히게 한다
+  // — 📥 PDF 저장과 같은 A4 스테이지(794px·여백 0)로 복제해 「1장에 맞추기」를 거친 뒤 인쇄한다
   function print(kind) {
     if (!has(kind)) { window.print(); return; }
     var rule = $('pageRule');
-    if (rule) rule.textContent = '@page { size: A4 portrait; margin: 10mm; }';
+    if (rule) rule.textContent = '@page { size: A4 portrait; margin: 0; }';
     enqueue(function () {
       var st;
-      try { st = stage(kind, 'print'); } catch (e) { window.print(); return; }
-      document.body.classList.add('pdf-printing');
+      try { st = stage(kind, 'save'); } catch (e) { window.print(); return; }
+      try { fitOnePage(st.clone); layoutDoc(st.clone); } catch (e) { console.warn('[print] 한 장 맞춤 실패', e); }
+      document.body.classList.add('pdf-printing-a4');
       var started = Date.now();
       var finished = false;
       function done() {
@@ -4171,7 +4308,7 @@
         // 안드로이드 인쇄창은 afterprint를 너무 일찍 보낼 때가 있어, 최소 4초는 서류를 그대로 둔다
         var wait = Math.max(0, 4000 - (Date.now() - started));
         setTimeout(function () {
-          document.body.classList.remove('pdf-printing');
+          document.body.classList.remove('pdf-printing-a4');
           try { st.root.innerHTML = ''; } catch (e) {}
         }, wait);
       }
