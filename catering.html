@@ -142,7 +142,7 @@
       body.pdf-printing-a4 { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
       body.pdf-printing-a4 > *:not(#printRoot) { display: none !important; }
       body.pdf-printing-a4 #printRoot { position: static !important; left: auto !important; top: auto !important; width: 794px !important; display: block !important; }
-      body.pdf-printing-a4 #printRoot .pdf-doc { width: 794px !important; max-width: none !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+      body.pdf-printing-a4 #printRoot .pdf-doc { width: 794px !important; max-width: none !important; margin: 0 auto !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
       body.pdf-printing-a4 #printRoot .no-print { display: none !important; }
       body.pdf-printing-a4 #printRoot .pdf-doc > * { page-break-inside: avoid !important; break-inside: avoid !important; }
     }
@@ -4115,6 +4115,16 @@
     return h;
   }
 
+  // 조이기 단계로도 모자라면(웨딩 코스처럼 표가 긴 계약서) 전체를 비율로 줄여 한 장에 맞춘다
+  function fitScale(clone) {
+    var target = A4_PX - 2;
+    var h = naturalHeight(clone);
+    if (h <= target) return 1;
+    var k = Math.max(0.55, Math.floor((target / h) * 1000) / 1000);
+    clone.style.zoom = k;
+    return k;
+  }
+
   // 표의 줄 높이를 조금씩 키워 여백을 내용 쪽으로 돌린다 (A4 한 장에 꽉 차 보이게)
   function growRows(clone, budget) {
     var cells = clone.querySelectorAll('td,th');
@@ -4314,7 +4324,7 @@
       window.addEventListener('afterprint', done);
       // 복제본에 화면 스타일(Tailwind CDN)이 반영된 뒤에 높이를 재야 한 장 맞춤이 틀어지지 않는다
       setTimeout(function () {
-        try { fitOnePage(st.clone); layoutDoc(st.clone); } catch (e) { console.warn('[print] 한 장 맞춤 실패', e); }
+        try { fitOnePage(st.clone); layoutDoc(st.clone); fitScale(st.clone); } catch (e) { console.warn('[print] 한 장 맞춤 실패', e); }
         setTimeout(function () {
           window.print();
           setTimeout(done, 60000);
@@ -4331,7 +4341,7 @@
 
   window.HaneulPdf = {
     save: save, share: share, print: print, has: has, fileName: fileName,
-    build: buildPdf, stage: stage, fit: fitOnePage, layout: layoutDoc, natural: naturalHeight
+    build: buildPdf, stage: stage, fit: fitOnePage, layout: layoutDoc, natural: naturalHeight, scale: fitScale
   };
 
   function init() {
