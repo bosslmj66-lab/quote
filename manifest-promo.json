@@ -1,0 +1,34 @@
+{
+  "name": "하늘정원더파티",
+  "short_name": "하늘정원더파티",
+  "description": "중랑구 먹골역 4개 단독 연회홀 · 프리미엄 뷔페 · 서울·경기 출장 케이터링",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "/quote/promo.html",
+  "scope": "/quote/",
+  "id": "/quote/promo.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1220",
+  "theme_color": "#14161a",
+  "icons": [
+    {
+      "src": "assets/promo-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/promo-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/promo-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
