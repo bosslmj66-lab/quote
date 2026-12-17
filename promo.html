@@ -517,6 +517,18 @@
 .qnav-link[aria-current="true"]{background:rgba(201,168,106,.24);border-color:rgba(228,198,145,.90);color:#fff8ea}
 @media (max-width:899px){ .qnav{display:block} }
 @media (prefers-reduced-motion:reduce){ .qnav-link{transition:none} }
+
+/* ── 공식 홍보영상 섹션 ── */
+.video-wrap{max-width:920px;margin:0 auto}
+.video-frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;
+  background:#12100d;border:1px solid rgba(201,168,106,.35);
+  box-shadow:0 24px 54px -24px rgba(24,19,13,.38)}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:22px}
+@media (max-width:600px){
+  .video-frame{border-radius:12px}
+  .video-actions .btn{flex:1 1 auto;min-width:140px}
+}
 </style>
 </head>
 <body>
@@ -526,6 +538,7 @@
     <img class="nav-logo" id="navLogo" alt="하늘정원더파티 로고" />
     <div class="nav-name">하늘정원더파티<span>MUK-DONG · JUNG-RANG · CATERING</span></div>
     <nav class="nav-right">
+      <a class="nav-link" href="#video">홍보영상</a>
       <a class="nav-link" href="#gallery">공간 보기</a>
       <a class="nav-link" href="#halls">홀 안내</a>
       <a class="nav-link" href="#estimate">예상 견적</a>
@@ -540,6 +553,7 @@
   </div>
   <nav class="qnav" id="qnav" aria-label="빠른 섹션 이동">
     <div class="qnav-in">
+      <a class="qnav-link" href="#video" data-qn-key="video">홍보영상</a>
       <a class="qnav-link" href="#halls" data-qn-key="halls" data-qn-tab="hall">홀 안내</a>
       <a class="qnav-link" href="#estimate" data-qn-key="estimate" data-qn-tab="hall">내부 견적</a>
       <a class="qnav-link" href="#estimate" data-qn-key="catering" data-qn-tab="catering">출장 케이터링</a>
@@ -603,6 +617,27 @@
     </div>
   </section>
 
+  <!-- VIDEO -->
+  <section class="sec" id="video">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" style="color:#a8874b">Official Film</p>
+        <h2 class="serif">영상으로 먼저 만나는 하늘정원더파티</h2>
+        <p>단독홀 분위기와 130여 종 프리미엄 뷔페, 먹골역 5분 거리 안내까지 57초로 담았습니다.</p>
+      </div>
+      <div class="video-wrap">
+        <div class="video-frame">
+          <iframe src="https://www.youtube-nocookie.com/embed/R-5edJRzT-w?rel=0" title="하늘정원더파티 공식 홍보영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        <div class="video-actions">
+          <a class="btn btn-gold" href="#estimate">예상 견적 보기<span class="arw" aria-hidden="true">→</span></a>
+          <button class="btn btn-dark js-open-inq" type="button">상담 신청</button>
+          <a class="btn btn-line" href="https://www.youtube.com/shorts/6RObODMAuTs" target="_blank" rel="noopener">세로 쇼츠(42초) 보기 ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- POINTS -->
   <section class="sec sec-paper" id="points">
     <div class="wrap">
@@ -622,7 +657,7 @@
           </div>
           <div class="point-body">
             <h3>4개의 단독홀<small>FOUR PRIVATE HALLS</small></h3>
-            <p>아리아 · 바이올렛 · 그린로즈 · 골드엔젤 4개 홀을 운영합니다. 30석 규모의 아늑한 모임부터 200명 통합홀 단체 연회까지, <b>다른 행사와 동선이 겹치지 않는 프라이빗 단독홀</b>입니다.</p>
+            <p>아리아 · 바이올렛 · 그린로즈 · 골드엔젤 4개 홀을 운영합니다. 30석 규모의 아늑한 모임부터 200명 통합홀, 전 홀 사용 시 최대 400명 대형 연회까지, <b>다른 행사와 동선이 겹치지 않는 프라이빗 단독홀</b>입니다.</p>
           </div>
         </article>
         <article class="point">
