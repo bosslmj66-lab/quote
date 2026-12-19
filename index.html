@@ -232,7 +232,7 @@
         <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-600 text-sm font-bold text-white sm:h-9 sm:w-9 sm:text-base">H</div>
         <div>
           <h1 class="text-[15px] font-bold leading-tight text-slate-900 sm:text-lg">하늘정원더파티 예약실</h1>
-          <p class="hidden text-xs text-slate-500 sm:block">상담문의 → 견적 → 계약 → 예약현황·대시보드 → 주간계획 → 영수증</p>
+          <p class="hidden text-xs text-slate-500 sm:block">상담문의 → 견적 → 계약 → 예약현황 → 행사 대시보드 → 영수증</p>
         </div>
       </div>
 
@@ -246,8 +246,7 @@
         <button id="tabBtnQuote" type="button" data-tab="quote" class="tab-btn truncate rounded-lg bg-white px-1 py-1 text-[10px] sm:whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-xs font-semibold text-slate-900 shadow-sm sm:px-2.5 sm:text-xs"><span class="sm:hidden">1.견적</span><span class="hidden sm:inline">1. 10초 견적서</span></button>
         <button id="tabBtnContract" type="button" data-tab="contract" class="tab-btn truncate rounded-lg px-1 py-1 text-[10px] sm:whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-xs font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">2.계약서</span><span class="hidden sm:inline">2. 계약서</span></button>
         <button id="tabBtnMonth" type="button" data-tab="month" class="tab-btn truncate rounded-lg px-1 py-1 text-[10px] sm:whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-xs font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">3.예약현황</span><span class="hidden sm:inline">3. 월별 예약현황</span></button>
-        <button id="tabBtnWeekly" type="button" data-tab="weekly" class="tab-btn truncate rounded-lg px-1 py-1 text-[10px] sm:whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-xs font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">4.주간</span><span class="hidden sm:inline">4. 주간 행사계획</span></button>
-        <button id="tabBtnDashboard" type="button" data-tab="dashboard" class="tab-btn truncate rounded-lg px-1 py-1 text-[10px] sm:whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-xs font-medium text-slate-600 hover:text-slate-900"><span class="sm:hidden">📈 대시보드</span><span class="hidden sm:inline">📈 행사 대시보드</span></button>
+        <button id="tabBtnDashboard" type="button" data-tab="dashboard" class="tab-btn truncate rounded-lg px-1 py-1 text-[10px] sm:whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-xs font-medium text-slate-600 hover:text-slate-900"><span class="sm:hidden">4.대시보드</span><span class="hidden sm:inline">4. 📈 행사 대시보드</span></button>
         <button id="tabBtnReceipt" type="button" data-tab="receipt" class="tab-btn truncate rounded-lg px-1 py-1 text-[10px] sm:whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-xs font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">5.영수증</span><span class="hidden sm:inline">5. 영수증 발행</span></button>
         <button id="tabBtnTasting" type="button" data-tab="tasting" class="tab-btn truncate rounded-lg px-1 py-1 text-[10px] sm:whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-xs font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">시식표</span><span class="hidden sm:inline">시식 일정표</span></button>
         <button id="tabBtnDday" type="button" data-tab="dday" class="tab-btn truncate rounded-lg px-1 py-1 text-[10px] sm:whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-xs font-medium text-slate-600 hover:text-slate-900 sm:px-2.5 sm:text-xs"><span class="sm:hidden">D-day</span><span class="hidden sm:inline">D-day 카톡</span></button>
@@ -1401,8 +1400,37 @@
     </div>
   </section>
 
-  <!-- TAB: WEEKLY SHEET -->
-  <section id="tabWeekly" class="mx-auto hidden max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+
+
+  <!-- TAB: 행사 대시보드 (주간 행사계획 포함 — 예약 장부 기준 오늘·내일·이번 주) -->
+  <section id="tabDashboard" class="mx-auto hidden max-w-6xl space-y-4 px-4 py-6 sm:px-6">
+    <div class="no-print rounded-2xl border border-slate-200 bg-white p-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-base font-bold text-slate-900">📈 행사 대시보드</h2>
+        <span class="text-[11px] text-slate-500">주간 행사계획까지 여기서 봅니다.</span>
+        <span id="dashRangeLabel" class="text-[11px] text-slate-500"></span>
+        <button id="dashRefresh" type="button" class="ml-auto rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">🔄 장부 새로고침</button>
+      </div>
+      <div id="dashSummary" class="mt-3 grid grid-cols-3 gap-2 text-center"></div>
+    </div>
+    <div class="no-print grid gap-4 lg:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4">
+        <h3 class="text-sm font-bold text-slate-900">오늘 · 내일 행사</h3>
+        <div id="dashTodayTomorrow" class="mt-2 space-y-2"></div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4">
+        <h3 class="text-sm font-bold text-slate-900">홀별 가동 (이번 주)</h3>
+        <div id="dashHalls" class="mt-2 space-y-2"></div>
+        <h3 class="mt-4 text-sm font-bold text-slate-900">준비 체크 (이번 주 메모 기준)</h3>
+        <div id="dashPrep" class="mt-2 space-y-1.5"></div>
+      </div>
+    </div>
+
+    <!-- 주간 행사계획 (대시보드 안) -->
+    <div class="no-print flex flex-wrap items-center gap-2 pt-1">
+      <h3 class="text-sm font-bold text-slate-900">🗓️ 주간 행사계획</h3>
+      <span class="text-[11px] text-slate-500">예전 주간 탭의 행사표를 그대로 여기서 보고 인쇄합니다.</span>
+    </div>
     <div class="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
       <div class="flex flex-wrap items-center gap-2">
         <button id="weekThisBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">이번 주</button>
@@ -1448,37 +1476,11 @@
         </table>
       </div>
     </div>
-  </section>
-
-
-  <!-- TAB: 행사 대시보드 (예약 장부 기준 오늘·내일·이번 주) -->
-  <section id="tabDashboard" class="mx-auto hidden max-w-6xl space-y-4 px-4 py-6 sm:px-6">
-    <div class="rounded-2xl border border-slate-200 bg-white p-4">
-      <div class="flex flex-wrap items-center gap-2">
-        <h2 class="text-base font-bold text-slate-900">📈 행사 대시보드</h2>
-        <span id="dashRangeLabel" class="text-[11px] text-slate-500"></span>
-        <button id="dashRefresh" type="button" class="ml-auto rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">🔄 장부 새로고침</button>
-        <button id="dashGoWeekly" type="button" class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">4. 주간 행사계획 →</button>
-      </div>
-      <div id="dashSummary" class="mt-3 grid grid-cols-3 gap-2 text-center"></div>
-    </div>
-    <div class="grid gap-4 lg:grid-cols-2">
-      <div class="rounded-2xl border border-slate-200 bg-white p-4">
-        <h3 class="text-sm font-bold text-slate-900">오늘 · 내일 행사</h3>
-        <div id="dashTodayTomorrow" class="mt-2 space-y-2"></div>
-      </div>
-      <div class="rounded-2xl border border-slate-200 bg-white p-4">
-        <h3 class="text-sm font-bold text-slate-900">홀별 가동 (이번 주)</h3>
-        <div id="dashHalls" class="mt-2 space-y-2"></div>
-        <h3 class="mt-4 text-sm font-bold text-slate-900">준비 체크 (이번 주 메모 기준)</h3>
-        <div id="dashPrep" class="mt-2 space-y-1.5"></div>
-      </div>
-    </div>
-    <div class="rounded-2xl border border-slate-200 bg-white p-4">
+    <div class="no-print rounded-2xl border border-slate-200 bg-white p-4">
       <h3 class="text-sm font-bold text-slate-900">앞으로 14일 날짜별 행사 건수</h3>
       <div id="dashNext14" class="mt-3 space-y-1.5"></div>
     </div>
-    <p class="text-[11px] leading-relaxed text-slate-400">예약 장부에 등록된 행사만 셉니다. 인원·연락처가 비어 있는 행사는 준비 체크에 따로 표시됩니다.</p>
+    <p class="no-print text-[11px] leading-relaxed text-slate-400">예약 장부에 등록된 행사만 셉니다. 인원·연락처가 비어 있는 행사는 준비 체크에 따로 표시됩니다.</p>
   </section>
 
   <!-- TAB: MONTHLY (달력 · 예약금 입금 내역 · 홀 예약 장부) -->
@@ -4844,7 +4846,7 @@ ${DIV}
 
     // ── 월별 예약현황: 탭 전환 ──────────────────────────────────
     const TAB_SECTIONS = {
-      inquiry: 'tabInquiryBoard', quote: 'tabQuote', contract: 'tabContract', month: 'tabMonth', weekly: 'tabWeekly', dashboard: 'tabDashboard',
+      inquiry: 'tabInquiryBoard', quote: 'tabQuote', contract: 'tabContract', month: 'tabMonth', dashboard: 'tabDashboard',
       receipt: 'tabReceipt', tasting: 'tabTasting', dday: 'tabDday', brief: 'tabBrief'
     };
     let monthPane = 'calendar';
@@ -4879,7 +4881,8 @@ ${DIV}
     }
 
     function switchTab(tabName) {
-      if (tabName === 'bookings') { monthPane = 'ledger'; tabName = 'month'; }
+      if (tabName === 'weekly') { tabName = 'dashboard'; } // 예전 주간 탭 링크는 대시보드로
+      else if (tabName === 'bookings') { monthPane = 'ledger'; tabName = 'month'; }
       else if (tabName === 'calendar') { monthPane = 'calendar'; tabName = 'month'; }
       activeTab = tabName;
       Object.keys(TAB_SECTIONS).forEach(key => {
@@ -4907,9 +4910,8 @@ ${DIV}
       if (tabName === 'month') setMonthPane(monthPane);
       if (tabName === 'dday') { renderDdaySelect(); renderDdayMessage(); }
       if (tabName === 'contract') { renderContract(); renderContractArchive(); }
-      if (tabName === 'weekly') renderWeeklySheet();
       if (tabName === 'inquiry') renderInquiryBoard(true);
-      if (tabName === 'dashboard') renderDashboard(true);
+      if (tabName === 'dashboard') { renderDashboard(true); renderWeeklySheet(); }
       if (tabName === 'receipt') { renderReceiptSourceList(); autoFillReceiptOnOpen(); renderReceipt(); }
       if (tabName === 'tasting') renderTasting();
       if (tabName === 'brief') {
@@ -5845,7 +5847,7 @@ ${DIV}
       showToast(target ? '예약 내용을 수정했습니다. 구글 시트에 저장 중…' : '예약 장부에 등록했습니다. 구글 시트에 저장 중…');
       renderBookings();
       if (activeTab === 'calendar') renderCalendar();
-      if (activeTab === 'weekly') renderWeeklySheet();
+      if (activeTab === 'dashboard') { renderDashboard(false); renderWeeklySheet(); }
       editingBookingId = null;
       document.getElementById('bookingForm').reset();
       document.getElementById('bkGuests').value = 65;
@@ -6414,7 +6416,7 @@ ${DIV}
     })();
 
     const initialTab = (location.hash || '').replace('#', '');
-    const START_TABS = ['quote', 'contract', 'month', 'weekly', 'receipt', 'tasting', 'dday', 'brief', 'bookings', 'calendar'];
+    const START_TABS = ['quote', 'contract', 'month', 'weekly', 'dashboard', 'receipt', 'tasting', 'dday', 'brief', 'bookings', 'calendar'];
     switchTab(START_TABS.indexOf(initialTab) >= 0 ? initialTab : 'quote');
     weeklyStart = localISO(mondayOf(new Date()));
     document.getElementById('bkDate').value = localISO();
@@ -7250,7 +7252,6 @@ ${DIV}
     }
 
     document.getElementById('dashRefresh').addEventListener('click', async () => { await pullFromSheet(true); renderDashboard(false); });
-    document.getElementById('dashGoWeekly').addEventListener('click', () => switchTab('weekly'));
 
     if (window.__HaneulInquiry) {
       window.__HaneulInquiry.init({
