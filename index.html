@@ -307,11 +307,11 @@
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
             <label for="customerName" class="mb-1 block text-xs font-semibold text-slate-600">고객명 (선택)</label>
-            <input id="customerName" type="text" placeholder="예: 김서연" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+            <input id="customerName" type="text" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="예: 김서연" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
           </div>
           <div>
             <label for="customerPhone" class="mb-1 block text-xs font-semibold text-slate-600">연락처 (전화번호)</label>
-            <input id="customerPhone" type="tel" inputmode="tel" placeholder="예: 010-1234-5678" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+            <input id="customerPhone" type="text" inputmode="tel" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="예: 010-1234-5678" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
           </div>
           <div>
             <label for="eventDate" class="mb-1 block text-xs font-semibold text-slate-600">희망 날짜 <span class="font-normal text-slate-400">· 달력에서 선택</span></label>
@@ -600,7 +600,7 @@
           <p class="text-xs text-slate-500">[불러오기/수정]으로 보관한 견적서를 폼에 그대로 채워 고칠 수 있고, 고친 뒤 [수정 저장(덮어쓰기)]을 누르면 같은 견적서가 갱신됩니다(중복 저장 없음). 행사가 확정되면 [📄 계약서로 가져오기]로 계약서를 한 번에 채울 수 있습니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="qtSearchInput" type="text" placeholder="고객명·날짜·홀 검색" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none" />
+          <input id="qtSearchInput" type="text" autocomplete="off" aria-autocomplete="none" data-lpignore="true" data-form-type="other" placeholder="고객명·날짜·홀 검색" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none" />
           <button id="exportQuotesCsvBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">폴더 내역 CSV</button>
         </div>
       </div>
@@ -818,7 +818,7 @@
       <div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-4">
         <h2 id="bkFormTitle" class="mb-3 text-base font-bold text-slate-900">새 예약 등록 (중복 자동 체크)</h2>
         <div id="dupWarning" class="mb-3 hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700"></div>
-        <form id="bookingForm" class="space-y-3">
+        <form id="bookingForm" class="space-y-3" autocomplete="off">
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label for="bkDate" class="mb-1 block text-xs font-semibold text-slate-600">행사 날짜</label>
@@ -866,11 +866,11 @@
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label for="bkCustomer" class="mb-1 block text-xs font-semibold text-slate-600">고객명</label>
-              <input id="bkCustomer" type="text" required placeholder="예: 김서연" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+              <input id="bkCustomer" type="text" required autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="예: 김서연" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
             </div>
             <div>
               <label for="bkPhone" class="mb-1 block text-xs font-semibold text-slate-600">연락처</label>
-              <input id="bkPhone" type="text" placeholder="010-0000-0000" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+              <input id="bkPhone" type="text" inputmode="tel" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="010-0000-0000" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
             </div>
           </div>
 
@@ -915,7 +915,7 @@
             </div>
             <div class="sm:col-span-2">
               <label for="bkMemo" class="mb-1 block text-xs font-semibold text-slate-600">특이사항 메모</label>
-              <input id="bkMemo" type="text" placeholder="예: 성장동영상 확인, 유아의자 3개" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+              <input id="bkMemo" type="text" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="예: 성장동영상 확인, 유아의자 3개" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
             </div>
           </div>
 
@@ -1073,25 +1073,25 @@
       <div class="grid gap-2.5 sm:grid-cols-3">
         <div>
           <label for="ctEventName" class="mb-1 block text-xs font-semibold text-slate-600">행사명</label>
-          <input id="ctEventName" type="text" placeholder="예: 돌잔치 / 신내공원에어로빅" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
+          <input id="ctEventName" type="text" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="예: 돌잔치 / 신내공원에어로빅" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
         <div>
           <label for="ctCustomer" class="mb-1 block text-xs font-semibold text-slate-600">계약자 성명</label>
-          <input id="ctCustomer" type="text" placeholder="고객명" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
+          <input id="ctCustomer" type="text" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="고객명" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
         <div>
           <label for="ctPhone" class="mb-1 block text-xs font-semibold text-slate-600">연락처</label>
-          <input id="ctPhone" type="text" placeholder="010-0000-0000" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
+          <input id="ctPhone" type="text" inputmode="tel" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="010-0000-0000" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
       </div>
       <div class="grid gap-2.5 sm:grid-cols-2">
         <div>
           <label for="ctAddress" class="mb-1 block text-xs font-semibold text-slate-600">주소</label>
-          <input id="ctAddress" type="text" placeholder="예: 서울 중랑구 묵동 164-4 101동 902호" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
+          <input id="ctAddress" type="text" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="예: 서울 중랑구 묵동 164-4 101동 902호" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
         <div>
           <label for="ctEmail" class="mb-1 block text-xs font-semibold text-slate-600">이메일</label>
-          <input id="ctEmail" type="email" placeholder="abc@example.com" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
+          <input id="ctEmail" type="text" inputmode="email" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="abc@example.com" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -1174,7 +1174,7 @@
         </div>
         <div>
           <label for="ctNote" class="mb-1 block text-xs font-semibold text-slate-600">특약 사항</label>
-          <input id="ctNote" type="text" placeholder="예: 유아의자 3개" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
+          <input id="ctNote" type="text" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="예: 유아의자 3개" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none" />
         </div>
       </div>
       <p id="ctBalanceHint" class="text-xs font-semibold text-slate-500">잔금: -</p>
@@ -1334,7 +1334,7 @@
           <p class="text-xs text-slate-500">보관된 계약서를 [불러오기/수정]으로 열어 고칠 수 있습니다. 고친 뒤 [계약 수정 저장]을 누르면 보관 폴더와 구글 시트 예약장부의 같은 행이 함께 갱신됩니다. 계약이 취소되면 [❌ 계약 취소]를 눌러 아래 📁 취소된 행사 폴더로 옮깁니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="ctSearchInput" type="text" placeholder="고객명·상담자·날짜 검색" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none" />
+          <input id="ctSearchInput" type="text" autocomplete="off" aria-autocomplete="none" data-lpignore="true" data-form-type="other" placeholder="고객명·상담자·날짜 검색" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none" />
           <button id="exportContractsCsvBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">폴더 내역 CSV</button>
         </div>
       </div>
@@ -1601,7 +1601,7 @@
         <tbody>
           <tr>
             <th class="border border-slate-400 bg-slate-50 px-1.5 py-1 text-left font-semibold">행사명</th>
-            <td class="border border-slate-400 px-1 py-1"><input id="rcEventName" type="text" placeholder="예: 신내공원에어로빅" class="rc-in w-full" /></td>
+            <td class="border border-slate-400 px-1 py-1"><input id="rcEventName" type="text" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="예: 신내공원에어로빅" class="rc-in w-full" /></td>
             <th class="border border-slate-400 bg-slate-50 px-1.5 py-1 text-left font-semibold">보증인원</th>
             <td class="border border-slate-400 whitespace-nowrap px-1 py-1"><input id="rcGuests" type="number" min="0" class="rc-in w-16 text-right" /> 명</td>
           </tr>
@@ -1779,7 +1779,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="ddayCustomer" class="mb-1 block text-xs font-semibold text-slate-600">고객명</label>
-            <input id="ddayCustomer" type="text" value="" placeholder="고객명" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
+            <input id="ddayCustomer" type="text" value="" autocomplete="off" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="고객명" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none" />
           </div>
           <div>
             <label for="ddayDateText" class="mb-1 block text-xs font-semibold text-slate-600">행사 일시</label>
