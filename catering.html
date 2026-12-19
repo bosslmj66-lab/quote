@@ -4385,7 +4385,7 @@
         try { file = new File([res.blob], res.name, { type: 'image/png' }); } catch (e) { file = null; }
         if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
           say('📤 공유 창에서 카카오톡 또는 메시지를 골라 주세요.');
-          return navigator.share({ files: [file], title: res.name, text: '하늘정원더파티 ' + DOCS[kind].label + ' 견적서' }).catch(function (err) {
+          return navigator.share({ files: [file], title: res.name, text: '하늘정원더파티 ' + DOCS[kind].label + ' 표 이미지' }).catch(function (err) {
             if (err && err.name === 'AbortError') return;
             downloadBlob(res.blob, res.name);
             say('공유가 안 되어 이미지로 저장했습니다. 카톡 사진 첨부·문자(MMS)로 보내세요.');
