@@ -31,6 +31,88 @@
   var urlApplied = false;
   var timer = null;
   var pendingRead = {};        // id → 저장 요청 중인 read 상태 (서버 응답 전에도 화면이 되돌아가지 않게)
+  var baseTitle = document.title;
+  var audioCtx = null;
+  var swReg = null;
+
+  // ── 새 상담 알림 (소리·진동·브라우저 알림) ──────────────
+  function ensureAudio() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+  function beep3() {
+    ensureAudio();
+    if (!audioCtx) return;
+    try {
+      [0, 0.35, 0.7].forEach(function (delay) {
+        var o = audioCtx.createOscillator();
+        var g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, audioCtx.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + delay + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + 0.28);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + delay);
+        o.stop(audioCtx.currentTime + delay + 0.3);
+      });
+    } catch (e) {}
+  }
+  function registerSW() {
+    if (!('serviceWorker' in window.navigator)) return Promise.resolve(null);
+    if (swReg) return Promise.resolve(swReg);
+    return window.navigator.serviceWorker.register('sw.js').then(function (r) { swReg = r; return r; }, function () { return null; });
+  }
+  function notifyBrowser(added) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var first = added[0] || {};
+    var title = '📩 새 온라인 상담 문의 ' + added.length + '건';
+    var body = (first.name || '이름 없음') + ' · ' + (first.type === 'catering' ? '출장 케이터링' : '홀 행사') + (first.phone ? ' · ' + first.phone : '');
+    var opts = { body: body, tag: 'haneul-inquiry', renotify: true, vibrate: [200, 100, 200, 100, 200], data: { url: window.location.href } };
+    registerSW().then(function (r) {
+      if (r && r.showNotification) return r.showNotification(title, opts);
+      try { new Notification(title, opts); } catch (e) {}
+    }).catch(function () {});
+  }
+  function alertNew(added) {
+    beep3();
+    try { if (window.navigator.vibrate) window.navigator.vibrate([200, 100, 200, 100, 200]); } catch (e) {}
+    notifyBrowser(added);
+  }
+  function updateTitle() {
+    var n = unreadCount();
+    document.title = n ? '(' + n + ') ' + baseTitle : baseTitle;
+  }
+  function alertBtnLabel() {
+    if (!('Notification' in window)) return '🔔 이 브라우저는 알림 미지원';
+    if (Notification.permission === 'granted') return '🔔 새 상담 알림 켜짐';
+    if (Notification.permission === 'denied') return '🔔 알림 차단됨 (브라우저 설정에서 허용)';
+    return '🔔 새 상담 알림 켜기';
+  }
+  function syncAlertBtns() {
+    document.querySelectorAll('[data-inq-alert]').forEach(function (b) { b.textContent = alertBtnLabel(); });
+  }
+  function enableAlert() {
+    ensureAudio(); beep3();
+    try { if (window.navigator.vibrate) window.navigator.vibrate(120); } catch (e) {}
+    registerSW();
+    if (!('Notification' in window)) { if (api && api.toast) api.toast('이 브라우저는 알림을 지원하지 않습니다. 소리·진동은 됩니다.'); return; }
+    if (Notification.permission === 'granted') { if (api && api.toast) api.toast('새 상담 알림이 켜져 있습니다.'); syncAlertBtns(); return; }
+    Notification.requestPermission().then(function (perm) {
+      syncAlertBtns();
+      if (api && api.toast) api.toast(perm === 'granted' ? '새 상담 알림을 켰습니다.' : '알림이 허용되지 않았습니다. 브라우저 설정에서 허용해 주세요.');
+    });
+  }
+  function makeAlertBtn(cls) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('data-inq-alert', '');
+    b.className = cls; b.textContent = alertBtnLabel();
+    b.addEventListener('click', enableAlert);
+    return b;
+  }
 
   var BTN_TESTS_ON = 'rounded-lg px-2 py-1 text-[11px] font-semibold text-amber-700 hover:bg-slate-100';
   var BTN_TESTS_OFF = 'rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-slate-100';
@@ -75,6 +157,7 @@
 
   // ── 배너 ────────────────────────────────────────────────
   function renderBanner() {
+    updateTitle();
     var el = $('inqBanner');
     if (!el) return;
     var n = unreadCount();
@@ -122,6 +205,7 @@
           '<div class="flex min-w-0 items-center gap-0.5">' +
             '<button type="button" data-inq-tests class="' + BTN_TESTS_OFF + '">테스트 응답 보기</button>' +
             '<button type="button" data-inq-reads class="hidden ' + BTN_READS_OFF + '">확인한 문의 보기</button>' +
+            '<button type="button" data-inq-alert class="' + BTN_READS_OFF + '">🔔 새 상담 알림 켜기</button>' +
           '</div>' +
           '<button type="button" data-inq-close class="shrink-0 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">닫기</button>' +
         '</div>' +
@@ -135,6 +219,9 @@
       showTests = !showTests;
       renderList();
     });
+    var alertBtn = m.querySelector('[data-inq-alert]');
+    if (alertBtn) alertBtn.addEventListener('click', enableAlert);
+    syncAlertBtns();
     var reads = m.querySelector('[data-inq-reads]');
     if (reads) reads.addEventListener('click', function () {
       showRead = !showRead;
@@ -323,7 +410,10 @@
         var known = {};
         lastIds.forEach(function (id) { known[id] = true; });
         var added = fresh.filter(function (q) { return !isTest(q) && !q.read && !known[q.id]; });
-        if (added.length && api.toast) api.toast('📩 새 온라인 상담 문의 ' + added.length + '건이 들어왔습니다.');
+        if (added.length) {
+          if (api.toast) api.toast('📩 새 온라인 상담 문의 ' + added.length + '건이 들어왔습니다.');
+          alertNew(added);
+        }
       }
       list = fresh;
       lastIds = fresh.map(function (q) { return q.id; });
@@ -385,16 +475,25 @@
         if (api.ready && api.ready()) {
           clearInterval(wait);
           refresh();
-          if (!timer) timer = setInterval(function () { if (!document.hidden) refresh(); }, 60000);
+          if (!timer) timer = setInterval(function () { refresh(); }, 60000); // 숨은 탭에서도 확인해 알림이 울리게
         } else if (waited > 120000) {
           clearInterval(wait);
         }
       }, 1000);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+      document.addEventListener('click', ensureAudio);
+      // 상담문의 관리표(index.html)에 알림 켜기 버튼을 새로고침 옆에 붙인다
+      var boardRefresh = $('inqBoardRefresh');
+      if (boardRefresh && !document.querySelector('#tabInquiryBoard [data-inq-alert]')) {
+        boardRefresh.parentNode.insertBefore(
+          makeAlertBtn('rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100'),
+          boardRefresh);
+      }
+      if ('Notification' in window && Notification.permission === 'granted') registerSW();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
   }
 
-  window.__HaneulInquiry = { init: init, refresh: refresh, open: open, close: close, count: unreadCount, list: function () { return list; } };
+  window.__HaneulInquiry = { init: init, refresh: refresh, open: open, close: close, count: unreadCount, list: function () { return list; }, enableAlert: enableAlert };
 })();
