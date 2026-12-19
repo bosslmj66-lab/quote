@@ -547,6 +547,7 @@
           <p class="mt-0.5 text-xs leading-relaxed text-slate-500">위 입력칸의 내용(고객·행사·메뉴·인원·금액)이 아래 정식 견적서 양식에 바로 반영됩니다. 고객에게 카톡·문자로 보내거나 인쇄·PDF로 저장하세요.</p>
         </div>
         <div class="flex flex-wrap gap-1.5">
+          <button type="button" id="qdImgShareBtn" class="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700" title="견적서 표를 그림으로 만들어 카카오톡·문자(MMS)로 보내기">🖼️ 표 이미지 공유</button>
           <button type="button" id="qdPrintBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">🖨 인쇄 / PDF</button>
           <button type="button" id="qdPdfBtn" class="rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">📥 PDF 저장</button>
           <button type="button" id="qdShareBtn" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">📤 카톡 공유</button>
@@ -2391,13 +2392,16 @@
       const c = calcQuote();
       const q = quoteData();
       const lines = [];
+      const DIV = '──────────';
       lines.push('[하늘정원더파티 출장 케이터링 견적]');
+      lines.push(DIV);
       lines.push('· 고객 : ' + (q.customer || '-') + (q.phone ? ' (' + q.phone + ')' : ''));
       lines.push('· 행사 : ' + (q.eventName || '-') + (q.eventType ? ' (' + q.eventType + ')' : ''));
       lines.push('· 일시 : ' + (q.date ? dateLabel(q.date) : '일정 협의') + ' ' + (q.time || ''));
       lines.push('· 장소 : ' + (q.place || '-'));
       if (q.siteMemo) lines.push('· 현장 : ' + q.siteMemo);
       lines.push('· 보증 인원 : ' + q.guests + '명');
+      lines.push(DIV);
       lines.push('· 메뉴 : ' + (q.menuName || '미선택') + ' (1인 ' + money(q.unit) + '원'
         + (c.menu && c.menu.vatIncluded === false ? ' · 부가세 별도' : '') + ')');
       lines.push('· 음료·주류 : ' + DRINK_SETTLE_LABEL);
@@ -2407,6 +2411,7 @@
       const qVatEx = !!(c.menu && c.menu.vatIncluded === false);
       const qVatAmt = qVatEx ? Math.round(c.total * 0.1) : 0;
       const qDepLabel = c.depositManual ? '계약금(직접 입력)' : '계약금(공급가액 10%)';
+      lines.push(DIV);
       if (qVatEx) {
         lines.push('· 공급가액 : ' + won(c.total) + ' (부가세 별도)');
         lines.push('· 부가세(VAT 10%) : ' + won(qVatAmt));
@@ -2416,8 +2421,9 @@
         lines.push('· 총 견적 : ' + won(c.total) + ' (VAT 포함)');
         lines.push('· ' + qDepLabel + ' : ' + won(c.deposit));
       }
+      lines.push(DIV);
       lines.push('무료 포함 : 테이블보·데코 / 식기·차핑디쉬 / 전문 서빙 스태프');
-      lines.push('');
+      lines.push(DIV);
       lines.push('- 하늘정원더파티 출장 케이터링 · 010-2647-9950');
       return lines.join('\n');
     }
@@ -3513,6 +3519,7 @@
         openCustomerSms(val('qPhone'), kakaoText, 'qPhone', e.currentTarget);
       });
       // 📄 정식 견적서 카드 툴바 버튼
+      $('qdImgShareBtn').addEventListener('click', () => { if (window.HaneulPdf && window.HaneulPdf.shareImage) window.HaneulPdf.shareImage('quote'); });
       $('qdPrintBtn').addEventListener('click', () => printDoc('quote'));
       $('qdPdfBtn').addEventListener('click', () => { if (window.HaneulPdf && window.HaneulPdf.save) window.HaneulPdf.save('quote'); else printDoc('quote'); });
       $('qdShareBtn').addEventListener('click', () => { if (window.HaneulPdf && window.HaneulPdf.share) window.HaneulPdf.share('quote'); });
@@ -4290,6 +4297,106 @@
     return pdf;
   }
 
+
+  // ── 견적서 표를 PNG 이미지로 구워 카톡·문자(MMS)로 공유 ──────────────────
+  function ensureCanvasLib() {
+    return new Promise(function (resolve, reject) {
+      var n = 0;
+      (function tick() {
+        if (window.html2canvas) return resolve();
+        if (++n > 150) return reject(new Error('no-lib'));
+        setTimeout(tick, 100);
+      })();
+    });
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise(function (resolve) {
+      if (!canvas || !canvas.toBlob) return resolve(null);
+      canvas.toBlob(function (blob) { resolve(blob && blob.size > 0 ? blob : null); }, 'image/png');
+    });
+  }
+
+  // A4 스테이지(794px)에 정식 견적서 표를 그려 PNG Blob으로 굽는다 — 공유·저장이 같은 결과를 쓴다
+  function buildImage(kind) {
+    kind = kind || 'quote';
+    if (!has(kind)) return Promise.reject(new Error('no-target'));
+    return ensureCanvasLib().then(function () {
+      var st = stage(kind, 'save');
+      fitOnePage(st.clone);
+      layoutDoc(st.clone);
+      return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+          var height = Math.max(st.clone.scrollHeight, st.clone.offsetHeight, 1);
+          window.html2canvas(st.clone, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false,
+            width: STAGE_W,
+            height: height,
+            windowWidth: STAGE_W,
+            scrollX: 0,
+            scrollY: 0
+          }).then(function (canvas) {
+            return canvasToPngBlob(canvas).then(function (blob) {
+              st.root.innerHTML = '';
+              if (!blob) { reject(new Error('png-empty')); return; }
+              resolve({
+                blob: blob,
+                name: fileName(kind).replace(/\.pdf$/i, '.png'),
+                width: canvas.width,
+                height: canvas.height
+              });
+            });
+          }).catch(function (e) {
+            st.root.innerHTML = '';
+            reject(e);
+          });
+        }, 150);
+      });
+    });
+  }
+
+  function imgFailMsg(e) {
+    if (e && e.message === 'no-lib') return '이미지 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.';
+    console.warn('[img] 생성 실패', e);
+    return '표 이미지를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
+  }
+
+  function saveImage(kind) {
+    if (!has(kind)) return;
+    say('🖼️ ' + DOCS[kind].label + ' 표 이미지 만드는 중…');
+    return enqueue(function () {
+      return buildImage(kind).then(function (res) {
+        downloadBlob(res.blob, res.name);
+        say('✅ ' + res.name + ' 저장했습니다. 카톡 사진 첨부·문자(MMS)에 붙여 보내세요.');
+      }).catch(function (e) { say(imgFailMsg(e)); });
+    });
+  }
+
+  function shareImage(kind) {
+    kind = kind || 'quote';
+    if (!has(kind)) return;
+    say('🖼️ ' + DOCS[kind].label + ' 표 이미지 준비 중…');
+    return enqueue(function () {
+      return buildImage(kind).then(function (res) {
+        var file;
+        try { file = new File([res.blob], res.name, { type: 'image/png' }); } catch (e) { file = null; }
+        if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          say('📤 공유 창에서 카카오톡 또는 메시지를 골라 주세요.');
+          return navigator.share({ files: [file], title: res.name, text: '하늘정원더파티 ' + DOCS[kind].label + ' 견적서' }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            downloadBlob(res.blob, res.name);
+            say('공유가 안 되어 이미지로 저장했습니다. 카톡 사진 첨부·문자(MMS)로 보내세요.');
+          });
+        }
+        downloadBlob(res.blob, res.name);
+        say('이 브라우저는 바로 공유가 안 되어 이미지로 저장했습니다. 카톡 사진 첨부·문자(MMS)로 보내세요.');
+      }).catch(function (e) { say(imgFailMsg(e)); });
+    });
+  }
+
   function buildPdf(kind) {
     return ensureLibs().then(function () {
       var st = stage(kind, 'save');
@@ -4438,6 +4545,7 @@
 
   window.HaneulPdf = {
     save: save, share: share, print: print, has: has, fileName: fileName,
+    shareImage: shareImage, saveImage: saveImage, buildImage: buildImage,
     build: buildPdf, stage: stage, fit: fitOnePage, layout: layoutDoc, natural: naturalHeight, scale: fitScale
   };
 

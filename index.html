@@ -632,6 +632,7 @@
           <p class="mt-0.5 text-xs leading-relaxed text-slate-500">위 입력칸의 내용(고객·행사·홀·인원·금액)이 아래 정식 견적서에 바로 반영됩니다. 고객에게 카톡·문자로 보내거나 인쇄·PDF로 저장하세요.</p>
         </div>
         <div class="flex flex-wrap gap-1.5">
+          <button type="button" id="dqImgShareBtn" class="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700" title="견적서 표를 그림으로 만들어 카카오톡·문자(MMS)로 보내기">🖼️ 표 이미지 공유</button>
           <button type="button" id="dqPrintBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">🖨 인쇄 / PDF</button>
           <button type="button" id="dqPdfBtn" class="rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">📥 PDF 저장</button>
           <button type="button" id="dqShareBtn" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">📤 카톡 공유</button>
@@ -2696,15 +2697,17 @@
         ? discountNotes.map(n => `  · ${n}`).join('\n')
         : '  · 적용된 추가 할인 없음';
 
+      const DIV = '──────────';
       const text = `${greeting}
 하늘정원더파티입니다. 😊
 문의주신 [${eventType}] 예상 견적 안내드립니다.
-
+${DIV}
 ■ 행사 및 홀 안내
 · 희망 일정: ${eventDate}${q.slot ? ' ' + q.slot : ''} (2시간 30분 단독 이용)
 · 추천 홀: ${hall.name} (${hall.capacity}, ${hall.desc})
 · 식사 구성: 130여 가지 한·중·일·양식 프리미엄 뷔페
 
+${DIV}
 ■ 예상 견적 내역
 · 성인 ${adultCount}명 × ${adultPrice.toLocaleString()}원 = ${(adultCount * adultPrice).toLocaleString()}원
 · 소인 ${childCount}명 × ${childPrice.toLocaleString()}원 = ${(childCount * childPrice).toLocaleString()}원
@@ -2716,6 +2719,7 @@ ${discountBlock}
 
 ▶ 최종 예상 합계: ${finalTotal.toLocaleString()}원
 
+${DIV}
 ■ 오시는 길 & 매장 안내
 · 도로명: 서울특별시 중랑구 숙선옹주로 6-9 묵동자이아파트 101동 지하 1층
 · 지번: 서울특별시 중랑구 묵동 164-4 묵동자이아파트 101동 지하 1층
@@ -2725,6 +2729,7 @@ ${discountBlock}
 · 대표번호: 02-978-6677
 · 네이버 지도: https://map.naver.com/p/search/%ED%95%98%EB%8A%98%EC%A0%95%EC%9B%90%EB%8D%94%ED%8C%8C%ED%8B%B0
 
+${DIV}
 홀 투어 및 시식 상담 원하시면 편하신 날짜 말씀해 주세요!`;
 
       document.getElementById('quotePreview').value = text;
@@ -5700,6 +5705,7 @@ ${discountBlock}
     });
 
     // ── 📄 정식 견적서(하늘정원더파티 연회 견적서) 서식 카드 툴바 ─────────────
+    document.getElementById('dqImgShareBtn').addEventListener('click', () => { if (window.HaneulPdf && window.HaneulPdf.shareImage) window.HaneulPdf.shareImage('quote'); });
     document.getElementById('dqPrintBtn').addEventListener('click', () => printSection('quote'));
     document.getElementById('dqPdfBtn').addEventListener('click', () => document.getElementById('pdfQuoteBtn').click());
     document.getElementById('dqShareBtn').addEventListener('click', () => document.getElementById('shareQuoteBtn').click());
@@ -6668,6 +6674,106 @@ ${discountBlock}
     return pdf;
   }
 
+
+  // ── 견적서 표를 PNG 이미지로 구워 카톡·문자(MMS)로 공유 ──────────────────
+  function ensureCanvasLib() {
+    return new Promise(function (resolve, reject) {
+      var n = 0;
+      (function tick() {
+        if (window.html2canvas) return resolve();
+        if (++n > 150) return reject(new Error('no-lib'));
+        setTimeout(tick, 100);
+      })();
+    });
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise(function (resolve) {
+      if (!canvas || !canvas.toBlob) return resolve(null);
+      canvas.toBlob(function (blob) { resolve(blob && blob.size > 0 ? blob : null); }, 'image/png');
+    });
+  }
+
+  // A4 스테이지(794px)에 정식 견적서 표를 그려 PNG Blob으로 굽는다 — 공유·저장이 같은 결과를 쓴다
+  function buildImage(kind) {
+    kind = kind || 'quote';
+    if (!has(kind)) return Promise.reject(new Error('no-target'));
+    return ensureCanvasLib().then(function () {
+      var st = stage(kind, 'save');
+      fitOnePage(st.clone);
+      layoutDoc(st.clone);
+      return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+          var height = Math.max(st.clone.scrollHeight, st.clone.offsetHeight, 1);
+          window.html2canvas(st.clone, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false,
+            width: STAGE_W,
+            height: height,
+            windowWidth: STAGE_W,
+            scrollX: 0,
+            scrollY: 0
+          }).then(function (canvas) {
+            return canvasToPngBlob(canvas).then(function (blob) {
+              st.root.innerHTML = '';
+              if (!blob) { reject(new Error('png-empty')); return; }
+              resolve({
+                blob: blob,
+                name: fileName(kind).replace(/\.pdf$/i, '.png'),
+                width: canvas.width,
+                height: canvas.height
+              });
+            });
+          }).catch(function (e) {
+            st.root.innerHTML = '';
+            reject(e);
+          });
+        }, 150);
+      });
+    });
+  }
+
+  function imgFailMsg(e) {
+    if (e && e.message === 'no-lib') return '이미지 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.';
+    console.warn('[img] 생성 실패', e);
+    return '표 이미지를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
+  }
+
+  function saveImage(kind) {
+    if (!has(kind)) return;
+    say('🖼️ ' + DOCS[kind].label + ' 표 이미지 만드는 중…');
+    return enqueue(function () {
+      return buildImage(kind).then(function (res) {
+        downloadBlob(res.blob, res.name);
+        say('✅ ' + res.name + ' 저장했습니다. 카톡 사진 첨부·문자(MMS)에 붙여 보내세요.');
+      }).catch(function (e) { say(imgFailMsg(e)); });
+    });
+  }
+
+  function shareImage(kind) {
+    kind = kind || 'quote';
+    if (!has(kind)) return;
+    say('🖼️ ' + DOCS[kind].label + ' 표 이미지 준비 중…');
+    return enqueue(function () {
+      return buildImage(kind).then(function (res) {
+        var file;
+        try { file = new File([res.blob], res.name, { type: 'image/png' }); } catch (e) { file = null; }
+        if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          say('📤 공유 창에서 카카오톡 또는 메시지를 골라 주세요.');
+          return navigator.share({ files: [file], title: res.name, text: '하늘정원더파티 ' + DOCS[kind].label + ' 견적서' }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            downloadBlob(res.blob, res.name);
+            say('공유가 안 되어 이미지로 저장했습니다. 카톡 사진 첨부·문자(MMS)로 보내세요.');
+          });
+        }
+        downloadBlob(res.blob, res.name);
+        say('이 브라우저는 바로 공유가 안 되어 이미지로 저장했습니다. 카톡 사진 첨부·문자(MMS)로 보내세요.');
+      }).catch(function (e) { say(imgFailMsg(e)); });
+    });
+  }
+
   function buildPdf(kind) {
     return ensureLibs().then(function () {
       var st = stage(kind, 'save');
@@ -6811,6 +6917,7 @@ ${discountBlock}
 
   window.HaneulPdf = {
     save: save, share: share, print: print, has: has, fileName: fileName,
+    shareImage: shareImage, saveImage: saveImage, buildImage: buildImage,
     build: buildPdf, stage: stage, fit: fitOnePage, layout: layoutDoc, natural: naturalHeight
   };
 
