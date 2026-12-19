@@ -71,9 +71,11 @@
   header.nav{position:sticky;top:0;z-index:60;background:rgba(16,13,10,.90);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,168,106,.30)}
   .nav-in{display:flex;align-items:center;gap:11px;height:62px}
   .nav-logo{width:34px;height:34px;flex:0 0 auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
-  .nav-name{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ivory);letter-spacing:.01em;line-height:1.2;min-width:0}
-  .nav-name span{display:block;font-family:var(--sans);font-size:13px;letter-spacing:.15em;color:var(--gold);margin-top:3px;white-space:nowrap}
-  .nav-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .nav-name{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ivory);letter-spacing:.01em;line-height:1.2;min-width:0;flex:1 1 auto}
+  .nav-name > span{display:block;font-family:var(--sans);font-size:13px;letter-spacing:.15em;color:var(--gold);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-name .nav-sub-sep{display:inline}
+  .nav-name .nav-sub2{display:inline}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
   .nav-link{display:none;color:#ded5c6;font-size:13.5px;padding:8px 10px;border-radius:999px}
   .nav-link:hover{color:#fff;background:rgba(255,255,255,.07)}
   .nav-tel{display:inline-flex;align-items:center;gap:8px;background:rgba(32,24,16,.55);color:#f7e8c8;border:1px solid rgba(207,173,112,.62);font-weight:800;font-size:13.5px;padding:7px 15px 7px 8px;border-radius:999px;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -401,15 +403,18 @@
     .row-hall{grid-template-columns:1fr}
   }
   @media (max-width:430px){
-    .nav-in{height:58px;gap:9px}
+    .nav-in{height:60px;gap:8px}
     .nav-logo{width:30px;height:30px}
     .nav-name{font-size:15px}
-    .nav-name span{font-size:13px;letter-spacing:.05em}
+    .nav-name > span{font-size:12.5px;letter-spacing:.04em;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip}
+    .nav-name .nav-sub-sep{display:none}
+    .nav-name .nav-sub2{display:block}
     .nav-tel{font-size:13px;gap:6px;padding:6px 12px 6px 6px}
     .nav-tel .tel-ic{width:22px;height:22px}
   }
   @media (max-width:360px){
-    .nav-name span{font-size:13px;letter-spacing:.01em}
+    .nav-in{height:64px}
+    .nav-name > span{font-size:11px;letter-spacing:.01em}
     .nav-tel{font-size:13px;padding:6px 10px 6px 5px}
   }
   @media (max-width:639px){
@@ -440,7 +445,7 @@
     .nav-in{height:72px}
     .nav-logo{width:38px;height:38px}
     .nav-name{font-size:19px}
-    .nav-name span{font-size:13px;letter-spacing:.17em}
+    .nav-name > span{font-size:13px;letter-spacing:.17em}
     .nav-tel{font-size:14px;padding:8px 18px 8px 9px}
     .hero{min-height:clamp(600px,74vh,780px);padding:82px 0 74px}
     .hero-in{max-width:940px}
@@ -526,6 +531,10 @@
 .qnav-link:active{background:rgba(201,168,106,.26);border-color:rgba(228,198,145,.92);color:#fff8ea}
 .qnav-link[aria-current="true"]{background:rgba(201,168,106,.24);border-color:rgba(228,198,145,.90);color:#fff8ea}
 @media (max-width:899px){ .qnav{display:block} }
+@media (max-width:430px){
+  .qnav-in{gap:6px;padding:6px 12px}
+  .qnav-link{height:36px;padding:0 9px;font-size:12px}
+}
 @media (prefers-reduced-motion:reduce){ .qnav-link{transition:none} }
 
 /* ── 공식 홍보영상 섹션 ── */
@@ -574,7 +583,7 @@
 <header class="nav">
   <div class="wrap nav-in">
     <img class="nav-logo" id="navLogo" alt="하늘정원더파티 로고" />
-    <div class="nav-name">하늘정원더파티<span>MUK-DONG · JUNG-RANG · CATERING</span></div>
+    <div class="nav-name">하늘정원더파티<span>MUK-DONG · JUNG-RANG<span class="nav-sub-sep"> · </span><span class="nav-sub2">CATERING</span></span></div>
     <nav class="nav-right">
       <a class="nav-link" href="#video">홍보영상</a>
       <a class="nav-link" href="#gallery">공간 보기</a>
@@ -593,9 +602,9 @@
     <div class="qnav-in">
       <a class="qnav-link" href="#video" data-qn-key="video">홍보영상</a>
       <a class="qnav-link" href="#halls" data-qn-key="halls" data-qn-tab="hall">홀 안내</a>
+      <a class="qnav-link" href="#gallery" data-qn-key="gallery">갤러리</a>
       <a class="qnav-link" href="#estimate" data-qn-key="estimate" data-qn-tab="hall">내부 견적</a>
       <a class="qnav-link" href="#estimate" data-qn-key="catering" data-qn-tab="catering">출장 케이터링</a>
-      <a class="qnav-link" href="#gallery" data-qn-key="gallery">갤러리</a>
       <a class="qnav-link" href="#faq" data-qn-key="faq">FAQ</a>
       <a class="qnav-link" href="#visit" data-qn-key="visit">오시는 길</a>
     </div>
