@@ -1392,8 +1392,8 @@
     {f:'wedding-deco',  cat:'wedding', cap:'출장 웨딩 · 생화·캔들 포토테이블 데코', w:1000, h:749},
     {f:'wedding-bridal',cat:'wedding', cap:'출장 웨딩 · 신부대기실 플라워 아치', w:1000, h:749},
     {f:'wedding-aisle', cat:'wedding', cap:'출장 웨딩 · 교회 버진로드 생화 꽃길', w:1000, h:749},
-    /* 프리미엄 뷔페 — 샐러드 → 차가운 요리 → 한식 → 뜨거운 요리 → 디저트 순.
-       g = 구역 키(salad·cold·korean·hot·dessert) */
+    /* 프리미엄 뷔페 — 샐러드 → 차가운 요리 → 한식 → 뜨거운 요리 → 디저트 → 전통 음료 순.
+       g = 구역 키(salad·cold·korean·hot·dessert·drink) */
     {f:'food-salad-lettuce', cat:'food', g:'salad', cap:'양상추 샐러드', w:760, h:832},
     {f:'food-caprese',  cat:'food', g:'salad', cap:'카프레제 샐러드', w:900, h:674},
     {f:'food-salad-bocconcini', cat:'food', g:'salad', cap:'보코치니 샐러드', w:760, h:1028},
@@ -1423,6 +1423,13 @@
     {f:'food-shrimp-fried-rice', cat:'food', g:'hot', cap:'새우 야채 볶음밥', w:760, h:1018},
     {f:'food-fried-chicken', cat:'food', g:'hot', cap:'프라이드치킨', w:760, h:1114},
     {f:'food-kkanpung', cat:'food', g:'hot', cap:'깐풍기', w:900, h:674},
+    {f:'food-kimmari-twigim', cat:'food', g:'hot', cap:'김말이 튀김', w:760, h:1009},
+    {f:'food-goguma-twigim',  cat:'food', g:'hot', cap:'고구마 튀김', w:760, h:1009},
+    {f:'food-gamja-twigim',   cat:'food', g:'hot', cap:'감자튀김', w:760, h:1009},
+    {f:'food-donggeurangttaeng', cat:'food', g:'hot', cap:'동그랑땡', w:760, h:1009},
+    {f:'food-wanjeon',        cat:'food', g:'hot', cap:'야채·해물 완자전', w:760, h:1009},
+    {f:'food-kimchijeon',     cat:'food', g:'hot', cap:'김치전', w:760, h:1009},
+    {f:'food-janchi-guksu',   cat:'food', g:'hot', cap:'잔치국수 사리 · 고명', w:900, h:506},
     {f:'food-watermelon', cat:'food', g:'dessert', cap:'수박', w:830, h:465},
     {f:'food-pineapple', cat:'food', g:'dessert', cap:'파인애플', w:830, h:465},
     {f:'food-melon',    cat:'food', g:'dessert', cap:'메론', w:830, h:465},
@@ -1438,6 +1445,8 @@
     {f:'food-injeolmi', cat:'food', g:'dessert', cap:'인절미', w:900, h:678},
     {f:'food-gyeongdan-pat', cat:'food', g:'dessert', cap:'팥 경단', w:900, h:678},
     {f:'food-jeolpyeon', cat:'food', g:'dessert', cap:'백절편', w:900, h:678},
+    {f:'food-sikhye',   cat:'food', g:'drink', cap:'식혜', w:900, h:720},
+    {f:'food-sujeonggwa', cat:'food', g:'drink', cap:'수정과', w:900, h:959},
     {f:'beauty-1',      cat:'dress', cap:'자체 미용실 · 헤어 & 메이크업', w:900, h:506},
     {f:'dressing-3',    cat:'dress', cap:'자체 의상실 · 한복 & 드레스 피팅룸', w:900, h:675},
     {f:'dressing-4',    cat:'dress', cap:'자체 의상실 · 한복 컬렉션', w:900, h:675}
@@ -1477,13 +1486,14 @@
 
   /* ── 갤러리 ── */
   var grid = $('grid'), currentCat = 'all', shown = [], lbIndex = 0;
-  /* 음식은 샐러드 → 차가운 요리 → 한식 → 뜨거운 요리 → 디저트 순으로 묶어 보여 준다 */
+  /* 음식은 샐러드 → 차가운 요리 → 한식 → 뜨거운 요리 → 디저트 → 전통 음료 순으로 묶어 보여 준다 */
   var FOOD_GROUPS = [
     {k:'salad',   t:'샐러드',       en:'Salad'},
     {k:'cold',    t:'차가운 요리',  en:'Cold Dishes'},
     {k:'korean',  t:'한식',         en:'Korean'},
     {k:'hot',     t:'뜨거운 요리',  en:'Hot Dishes'},
-    {k:'dessert', t:'디저트',       en:'Dessert'}
+    {k:'dessert', t:'디저트',       en:'Dessert'},
+    {k:'drink',   t:'전통 음료',    en:'Traditional Drinks'}
   ];
   var CATS = [
     {cat:'space',   t:'홀 · 공간',       en:'Halls & Space'},
