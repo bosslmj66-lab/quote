@@ -427,18 +427,11 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
           <h2 class="text-sm font-bold text-slate-900">4) 음료 · 주류 옵션</h2>
           <div class="mt-3 space-y-2">
-            <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 hover:bg-slate-50">
-              <span class="flex items-center gap-2"><input type="radio" name="qDrink" value="0" checked class="h-4 w-4 accent-rose-600" /><span class="text-sm font-medium">음료·주류 <span class="text-xs text-slate-500">당일 소모량 정산</span></span></span>
-              <span class="text-sm font-semibold text-slate-600">+0원</span>
+            <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/50 px-3 py-2.5">
+              <span class="flex items-center gap-2"><input type="radio" name="qDrink" value="0" checked class="h-4 w-4 accent-rose-600" /><span class="text-sm font-medium">탄산 · 생수 · 주류 당일 소모량 정산 <span class="text-xs text-slate-500">(병 단위 정산)</span></span></span>
+              <span class="whitespace-nowrap text-sm font-semibold text-slate-600">+0원</span>
             </label>
-            <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 hover:bg-slate-50">
-              <span class="flex items-center gap-2"><input type="radio" name="qDrink" value="3000" class="h-4 w-4 accent-rose-600" /><span class="text-sm font-medium">탄산 · 생수 무제한</span></span>
-              <span class="text-sm font-semibold text-slate-600">+3,000원/인</span>
-            </label>
-            <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 hover:bg-slate-50">
-              <span class="flex items-center gap-2"><input type="radio" name="qDrink" value="7000" class="h-4 w-4 accent-rose-600" /><span class="text-sm font-medium">주류 · 음료 종합 패키지</span></span>
-              <span class="text-sm font-semibold text-slate-600">+7,000원/인</span>
-            </label>
+            <p class="rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600">탄산 · 생수 · 주류는 인당 요금이 아니라 <b>행사 당일 실제 소모한 병 수 기준</b>으로 별도 정산합니다. 예상 견적 총액에는 포함되지 않습니다.</p>
           </div>
         </div>
 
@@ -514,6 +507,7 @@
           </div>
           <div class="mt-3 space-y-2">
             <button type="button" id="qKakaoBtn" class="w-full rounded-xl bg-amber-500 px-3 py-2.5 text-sm font-bold text-white hover:bg-amber-600">💬 카카오톡 상담 문구 복사</button>
+            <button type="button" id="qSmsBtn" class="w-full rounded-xl bg-sky-600 px-3 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-sky-700">💬 문자 보내기</button>
             <button type="button" id="qToContractBtn" class="w-full rounded-xl bg-slate-900 px-3 py-2.5 text-sm font-bold text-white hover:bg-slate-800">📄 계약서 작성으로 넘기기 →</button>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" id="qSaveBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">💾 견적서 저장</button>
@@ -571,6 +565,7 @@
           <button type="button" id="pdfContractBtn" class="rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">📥 PDF 저장</button>
           <button type="button" id="shareContractBtn" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">📤 카톡 공유</button>
           <button type="button" id="ctKakaoBtn" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100">💬 카톡 문구 복사</button>
+          <button type="button" id="ctSmsBtn" class="rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-100">💬 문자 보내기</button>
           <button type="button" id="ctSheetBtn" class="rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">📤 출장장부 등록</button>
           <button type="button" id="ctCancelBtn" class="rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">❌ 계약 취소</button>
           <button type="button" id="ctNewBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">＋ 새 계약서</button>
@@ -687,7 +682,7 @@
                     <td class="ct-mv"><span class="ct-amt"><input id="ctFood" type="text" class="fill-in" readonly /><span class="ct-unit">원</span></span></td>
                     <th class="ct-mh">음료 · 주류</th>
                     <td class="ct-mv">
-                      <input id="ctDrinkLabel" type="text" class="fill-in w-full" placeholder="당일 소모량 정산" />
+                      <input id="ctDrinkLabel" type="text" class="fill-in w-full" placeholder="탄산·생수·주류 당일 소모량 정산 (병 단위)" />
                       <span class="ct-amt mt-0.5"><input id="ctDrinkFee" type="text" class="fill-in" readonly /><span class="ct-unit">원</span></span>
                     </td>
                   </tr>
@@ -1219,7 +1214,9 @@
       g30: [2187, 1501], g40: [2187, 1501], g50: [2187, 1501], g60: [2187, 1501], g70: [2187, 1501]
     };
     const sheetOf = (m) => (m && (m.sheetImg || MENU_SHEET[m.id])) || '';
-    const DRINK_LABEL = { '0': '당일 소모량 정산', '3000': '탄산·생수 무제한', '7000': '주류·음료 종합' };
+    // 탄산·생수·주류는 인당 요금 없이 행사 당일 실제 소모 병 수(병 단위)로 별도 정산한다.
+    const DRINK_SETTLE_LABEL = '탄산·생수·주류 당일 소모량 정산 (병 단위)';
+    const DRINK_LABEL = { '0': DRINK_SETTLE_LABEL };
 
     const DEFAULT_MENUS = [
       {
@@ -1829,7 +1826,7 @@
         box.innerHTML = rows.map((r) => '<div class="flex items-start justify-between gap-2">'
           + '<span class="text-xs text-slate-600">' + esc(r[0]) + (r[1] ? '<span class="block text-[10px] text-slate-400">' + esc(r[1]) + '</span>' : '') + '</span>'
           + '<span class="whitespace-nowrap text-xs font-semibold text-slate-800">' + won(r[2]) + '</span></div>').join('')
-          + (c.drink ? '' : '<p class="text-[10px] text-slate-400">음료·주류는 당일 소모량 정산 (예상 총액에 포함되지 않습니다)</p>');
+          + (c.drink ? '' : '<p class="text-[10px] text-slate-400">탄산·생수·주류는 당일 소모량 정산 · 병 단위 (예상 총액에 포함되지 않습니다)</p>');
       }
       // 부가세 별도 메뉴(일반행사 5종 등)와 포함 메뉴(웨딩 3종·다과 3종)를 갈라 표기한다.
       const vatEx = !!(c.menu && c.menu.vatIncluded === false);
@@ -1992,8 +1989,8 @@
         selectedMenuId = menus.find((m) => m.name === q.menuName).id;
         menuUnselected = false;
       } else { selectedMenuId = null; menuUnselected = true; pinnedMenuId = null; }
-      const r = document.querySelector('input[name="qDrink"][value="' + String(q.drinkPer || 0) + '"]')
-        || document.querySelector('input[name="qDrink"][value="0"]');
+      // 예전에 저장된 견적서에 인당 음료 옵션(3,000·7,000원)이 남아 있어도 당일 소모량 정산으로 불러온다
+      const r = document.querySelector('input[name="qDrink"][value="0"]');
       if (r) r.checked = true;
       $('qTravel').value = q.travel || '';
       $('qSetup').value = q.setup || '';
@@ -2372,7 +2369,7 @@
       lines.push('· 보증 인원 : ' + q.guests + '명');
       lines.push('· 메뉴 : ' + (q.menuName || '미선택') + ' (1인 ' + money(q.unit) + '원'
         + (c.menu && c.menu.vatIncluded === false ? ' · 부가세 별도' : '') + ')');
-      lines.push('· 음료·주류 : ' + (c.drink ? DRINK_LABEL[String(c.drinkPer)] + ' +' + money(c.drinkPer) + '원/인' : '당일 소모량 정산'));
+      lines.push('· 음료·주류 : ' + DRINK_SETTLE_LABEL);
       if (c.travel) lines.push('· 출장·운반비 : ' + won(c.travel));
       if (c.setup) lines.push('· 현장 세팅비 : ' + won(c.setup));
       if (c.other) lines.push('· 기타(' + (c.otherLabel || '') + ') : ' + won(c.other));
@@ -2408,6 +2405,39 @@
       document.body.removeChild(ta);
     }
 
+    // ── 고객에게 문자 바로 보내기 (sms: 앱 열기) ──────────────────────
+    function smsPhoneDigits(raw) {
+      return String(raw || '').replace(/[^0-9]/g, '');
+    }
+    function smsUri(phone, body) {
+      const digits = smsPhoneDigits(phone);
+      if (!digits) return '';
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      // iOS는 sms:번호&body=, 안드로이드·데스크톱은 sms:번호?body= 형식을 쓴다
+      return 'sms:' + digits + (isIOS ? '&' : '?') + 'body=' + encodeURIComponent(String(body || ''));
+    }
+    function openCustomerSms(phone, textOrFn, phoneInputId, btn) {
+      const digits = smsPhoneDigits(phone);
+      if (!digits) {
+        toast('고객 연락처를 먼저 입력해 주세요');
+        const inp = $(phoneInputId);
+        if (inp) {
+          try { inp.focus(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { inp.focus(); } catch (e2) {} }
+        }
+        return false;
+      }
+      const body = typeof textOrFn === 'function' ? textOrFn() : textOrFn;
+      const href = smsUri(phone, body);
+      if (btn) { btn.dataset.smsPhone = digits; btn.dataset.smsUri = href; }
+      const a = document.createElement('a');
+      a.href = href;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      try { a.click(); } finally { setTimeout(function () { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} }, 1000); }
+      return true;
+    }
+
     function quoteValidUntil(iso) {
       const d = new Date(String(iso) + 'T00:00:00');
       if (isNaN(d.getTime())) return '';
@@ -2428,7 +2458,7 @@
       const head = 'border border-slate-400 px-1.5 py-1 text-left';
       const issued = todayISO();
       const until = quoteValidUntil(issued);
-      const drinkLabel = c.drink ? DRINK_LABEL[String(c.drinkPer)] : '';
+      const drinkLabel = DRINK_SETTLE_LABEL;
       // 부가세 처리: 일반행사 5종 등 「부가세 별도」 메뉴와 「VAT 포함」 메뉴를 정확히 가른다.
       const vatEx = !!(c.menu && c.menu.vatIncluded === false);
       const vatAmt = vatEx ? Math.round(c.total * 0.1) : 0;
@@ -2438,8 +2468,7 @@
 
       const fb = [];
       fb.push(['기본 식사 (뷔페식 코스)', c.guests + '명', money(c.unit), money(c.base), (q.menuName || '메뉴 미선택') + ' · 1인 기준']);
-      if (c.drink) fb.push(['음료·주류', c.guests + '명', money(c.drinkPer), money(c.drink), drinkLabel + ' (1인 기준)']);
-      else fb.push(['음료·주류', '-', '-', '-', '당일 소모량 정산']);
+      fb.push(['음료·주류', '-', '-', '-', drinkLabel]);
       while (fb.length < 2) fb.push(['', '', '', '', '']);
 
       const others = [];
@@ -2623,8 +2652,8 @@
       ctMenuSnapshot = q.menuSnapshot || (q.menuName ? snapshotOf(menus.find((m) => m.name === q.menuName) || null) : null);
       $('ctUnit').value = q.unit || '';
       $('ctGuests').value = q.guests || '';
-      ctDrinkPer = q.drinkPer || 0;
-      $('ctDrinkLabel').value = q.drinkPer ? DRINK_LABEL[String(q.drinkPer)] : '당일 소모량 정산';
+      ctDrinkPer = 0;
+      $('ctDrinkLabel').value = DRINK_SETTLE_LABEL;
       $('ctTravel').value = q.travel || 0;
       $('ctSetup').value = q.setup || 0;
       $('ctOtherLabel').value = q.otherLabel || '';
@@ -2710,6 +2739,8 @@
         '소중한 행사 계약을 확정해 주셔서 진심으로 감사드립니다.',
         when + ' 일정에 맞춰 정성과 품격을 담아 꼼꼼히 준비하겠습니다.',
         '',
+        '· 음료·주류 : ' + DRINK_SETTLE_LABEL,
+        '',
         '진행 중 문의나 변경 사항이 있으시면 언제든 편하게 연락 주세요 😊',
         '',
         '📞 문의 : 02-978-6677'
@@ -2733,7 +2764,7 @@
         menuId: (ctMenuSnapshot && ctMenuSnapshot.id) || ((menus.find((m) => m.name === val('ctMenu')) || {}).id || null), menuName: val('ctMenu'),
         menuSnapshot: ctMenuSnapshot || null,
         unit: c.unit, guests: c.guests, food: c.food,
-        drinkLabel: (!ctDrinkPer && (!val('ctDrinkLabel') || ['선택 없음', '음료 없음', '없음(현장 별도)', '현장 별도 정산'].indexOf(val('ctDrinkLabel')) >= 0)) ? '당일 소모량 정산' : val('ctDrinkLabel'), drinkPer: ctDrinkPer, drink: c.drink,
+        drinkLabel: (!ctDrinkPer && (!val('ctDrinkLabel') || ['선택 없음', '음료 없음', '없음(현장 별도)', '현장 별도 정산'].indexOf(val('ctDrinkLabel')) >= 0)) ? DRINK_SETTLE_LABEL : val('ctDrinkLabel'), drinkPer: ctDrinkPer, drink: c.drink,
         travel: c.travel, setup: c.setup, otherLabel: val('ctOtherLabel'), other: c.other,
         supply: c.supply, vat: c.vat, vatEx: c.vatEx,
         total: c.total, deposit: c.deposit, balance: c.balance,
@@ -2810,8 +2841,8 @@
       ctMenuSnapshot = r.menuSnapshot || null;
       $('ctUnit').value = r.unit || '';
       $('ctGuests').value = r.guests || '';
-      ctDrinkPer = Number(r.drinkPer) || 0;
-      $('ctDrinkLabel').value = (!Number(r.drinkPer) && (!r.drinkLabel || ['선택 없음', '음료 없음', '없음(현장 별도)', '현장 별도 정산'].indexOf(r.drinkLabel) >= 0)) ? '당일 소모량 정산' : (r.drinkLabel || '');
+      ctDrinkPer = 0;
+      $('ctDrinkLabel').value = DRINK_SETTLE_LABEL;
       $('ctTravel').value = r.travel || 0;
       $('ctSetup').value = r.setup || 0;
       $('ctOtherLabel').value = r.otherLabel || '';
@@ -2839,7 +2870,7 @@
       $('ctDate').value = '';
       $('ctSignDate').value = '';
       $('ctTime').value = '';
-      $('ctDrinkLabel').value = '당일 소모량 정산';
+      $('ctDrinkLabel').value = DRINK_SETTLE_LABEL;
       if ($('ctQuoteSelect')) $('ctQuoteSelect').value = '';
       resetReceiptState();
       ctDrinkPer = 0;
@@ -3433,6 +3464,9 @@
         if (applyQuoteToContract(false, q)) toast('보관된 견적서로 계약서를 채웠습니다.');
       });
       $('qKakaoBtn').addEventListener('click', () => copyText(kakaoText()));
+      $('qSmsBtn').addEventListener('click', (e) => {
+        openCustomerSms(val('qPhone'), kakaoText, 'qPhone', e.currentTarget);
+      });
       $('qPrintBtn').addEventListener('click', () => { renderQuotePrint(); printDoc('quote'); });
       $('qToContractBtn').addEventListener('click', () => {
         // 발주자 성명을 아직 안 적었어도 메뉴·인원·금액은 계약서로 넘긴다(영수증까지 이어서 볼 수 있게)
@@ -3504,6 +3538,9 @@
       $('ctKakaoBtn').addEventListener('click', () => {
         if (!val('ctCustomer')) { toast('고객명(발주자)을 먼저 입력해 주세요.'); $('ctCustomer').focus(); return; }
         copyText(contractKakaoText());
+      });
+      $('ctSmsBtn').addEventListener('click', (e) => {
+        openCustomerSms(val('ctPhone'), contractKakaoText, 'ctPhone', e.currentTarget);
       });
       $('ctSheetBtn').addEventListener('click', () => pushContractToSheet(null));
       $('ctCancelBtn').addEventListener('click', () => {

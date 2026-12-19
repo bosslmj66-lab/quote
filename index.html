@@ -734,6 +734,7 @@
               <button id="pdfQuoteBtn" type="button" class="rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">📥 PDF 저장 (카톡용)</button>
               <button id="shareQuoteBtn" type="button" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">📤 카톡 공유</button>
               <button id="copyQuoteBtn" type="button" class="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-amber-700">카톡 문구 복사</button>
+              <button id="smsQuoteBtn" type="button" class="rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-100">💬 문자 보내기</button>
             </div>
           </div>
           <textarea id="quotePreview" rows="15" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-800 focus:border-amber-500 focus:bg-white focus:outline-none"></textarea>
@@ -965,6 +966,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button id="ctFromQuoteBtn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">견적서에서 채우기</button>
         <button id="copyContractBtn" type="button" class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100">💬 카톡 감사 문구 복사</button>
+        <button id="ctSmsBtn" type="button" class="rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-100">💬 문자 보내기</button>
         <button id="printContractBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">🖨 인쇄</button>
         <button id="pdfContractBtn" type="button" class="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700">📥 PDF 저장 (카톡용)</button>
         <button id="shareContractBtn" type="button" class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">📤 카톡 공유</button>
@@ -2091,6 +2093,39 @@
         showToast('복사에 실패했습니다.');
       }
       document.body.removeChild(ta);
+    }
+
+    // ── 고객에게 문자 바로 보내기 (sms: 앱 열기) ──────────────────────
+    function smsPhoneDigits(raw) {
+      return String(raw || '').replace(/[^0-9]/g, '');
+    }
+    function smsUri(phone, body) {
+      const digits = smsPhoneDigits(phone);
+      if (!digits) return '';
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      // iOS는 sms:번호&body=, 안드로이드·데스크톱은 sms:번호?body= 형식을 쓴다
+      return 'sms:' + digits + (isIOS ? '&' : '?') + 'body=' + encodeURIComponent(String(body || ''));
+    }
+    function openCustomerSms(phone, textOrFn, phoneInputId, btn) {
+      const digits = smsPhoneDigits(phone);
+      if (!digits) {
+        showToast('고객 연락처를 먼저 입력해 주세요');
+        const inp = document.getElementById(phoneInputId);
+        if (inp) {
+          try { inp.focus(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { inp.focus(); } catch (e2) {} }
+        }
+        return false;
+      }
+      const body = typeof textOrFn === 'function' ? textOrFn() : textOrFn;
+      const href = smsUri(phone, body);
+      if (btn) { btn.dataset.smsPhone = digits; btn.dataset.smsUri = href; }
+      const a = document.createElement('a');
+      a.href = href;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      try { a.click(); } finally { setTimeout(function () { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} }, 1000); }
+      return true;
     }
 
     // ── 구글 시트 예약 장부 연동 ─────────────────────────────────
@@ -5643,6 +5678,10 @@ ${discountBlock}
       copyText(document.getElementById('quotePreview').value, '카톡 견적서가 복사되었습니다!');
     });
 
+    document.getElementById('smsQuoteBtn').addEventListener('click', (e) => {
+      openCustomerSms(document.getElementById('customerPhone').value, () => document.getElementById('quotePreview').value, 'customerPhone', e.currentTarget);
+    });
+
     document.getElementById('sendToBookingBtn').addEventListener('click', () => {
       const hall = HALLS.find(h => h.id === selectedHallId) || HALLS[0];
       const q = readQuoteState();
@@ -5970,6 +6009,11 @@ ${discountBlock}
     document.getElementById('copyContractBtn').addEventListener('click', () => {
       renderContract();
       copyText(contractSummaryText(contractDraft), '계약 감사 문구를 복사했습니다. 카톡에 붙여넣기 하세요.');
+    });
+
+    document.getElementById('ctSmsBtn').addEventListener('click', (e) => {
+      renderContract();
+      openCustomerSms(document.getElementById('ctPhone').value, () => contractSummaryText(contractDraft), 'ctPhone', e.currentTarget);
     });
 
     document.getElementById('saveContractBtn').addEventListener('click', () => {
