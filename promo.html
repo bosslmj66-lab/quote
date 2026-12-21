@@ -1389,6 +1389,7 @@
     {f:'hero-lobby',    cat:'space', cap:'로비 전경 · 샹들리에와 뷔페 라인', w:1600, h:1000},
     {f:'lobby-flower',  cat:'space', cap:'로비 플라워 센터피스', w:900, h:1200},
     {f:'flower-crystal',cat:'space', cap:'크리스탈 화병 플라워 데코', w:760, h:1015},
+    {f:'reservation-suite', cat:'space', cap:'예약실 입구 · RESERVATION SUITE', w:1000, h:749},
     {f:'buffet-hall',   cat:'space', cap:'뷔페홀 전경 · 오픈 뷔페 라인', w:1000, h:749},
     {f:'food-zone',     cat:'space', cap:'푸드존 · 오픈 뷔페 라인', w:1000, h:749},
     {f:'hall-gold',     cat:'space', cap:'골드엔젤홀 · 전경', w:1200, h:799},
@@ -1402,8 +1403,8 @@
     {f:'wedding-deco',  cat:'wedding', cap:'출장 웨딩 · 생화·캔들 포토테이블 데코', w:1000, h:749},
     {f:'wedding-bridal',cat:'wedding', cap:'출장 웨딩 · 신부대기실 플라워 아치', w:1000, h:749},
     {f:'wedding-aisle', cat:'wedding', cap:'출장 웨딩 · 교회 버진로드 생화 꽃길', w:1000, h:749},
-    /* 프리미엄 뷔페 — 샐러드 → 차가운 요리 → 한식 → 뜨거운 요리 → 디저트 → 전통 음료 순.
-       g = 구역 키(salad·cold·korean·hot·dessert·drink) */
+    /* 프리미엄 뷔페 — 샐러드 → 차가운 요리 → 일식·초밥 → 한식 → 뜨거운 요리 → 디저트 → 전통 음료 순.
+       g = 구역 키(salad·cold·sushi·korean·hot·dessert·drink) */
     {f:'food-salad-lettuce', cat:'food', g:'salad', cap:'양상추 샐러드', w:760, h:832},
     {f:'food-caprese',  cat:'food', g:'salad', cap:'카프레제 샐러드', w:900, h:674},
     {f:'food-salad-bocconcini', cat:'food', g:'salad', cap:'보코치니 샐러드', w:760, h:1028},
@@ -1419,6 +1420,14 @@
     {f:'food-gimbap',   cat:'food', g:'cold', cap:'김밥 · 모둠 초밥', w:760, h:1015},
     {f:'food-sushi',    cat:'food', g:'cold', cap:'새우 · 가리비 초밥', w:760, h:1015},
     {f:'food-jellyfish',cat:'food', g:'cold', cap:'해파리 냉채', w:900, h:674},
+    {f:'food-flatfish-eel-sushi', cat:'food', g:'sushi', cap:'광어 · 장어 초밥', w:960, h:420},
+    {f:'food-octopus-sushi', cat:'food', g:'sushi', cap:'문어 초밥', w:900, h:675},
+    {f:'food-squid-sushi', cat:'food', g:'sushi', cap:'한치 초밥', w:900, h:675},
+    {f:'food-salmon-sushi', cat:'food', g:'sushi', cap:'연어 초밥', w:900, h:675},
+    {f:'food-shrimp-sushi', cat:'food', g:'sushi', cap:'단새우 초밥', w:900, h:675},
+    {f:'food-scallop-sushi', cat:'food', g:'sushi', cap:'가리비 관자 초밥', w:900, h:675},
+    {f:'food-egg-sushi', cat:'food', g:'sushi', cap:'계란말이 초밥', w:900, h:675},
+    {f:'food-gimbap-mix', cat:'food', g:'sushi', cap:'김밥 모둠', w:900, h:675},
     {f:'food-yukhoe',   cat:'food', g:'korean', cap:'한우 육회', w:760, h:1015},
     {f:'food-hongeo-muchim', cat:'food', g:'korean', cap:'홍어무침', w:760, h:1015},
     {f:'food-kimchi',   cat:'food', g:'korean', cap:'김치', w:760, h:1015},
@@ -1503,10 +1512,11 @@
 
   /* ── 갤러리 ── */
   var grid = $('grid'), currentCat = 'all', shown = [], lbIndex = 0;
-  /* 음식은 샐러드 → 차가운 요리 → 한식 → 뜨거운 요리 → 디저트 → 전통 음료 순으로 묶어 보여 준다 */
+  /* 음식은 샐러드 → 차가운 요리 → 일식·초밥 → 한식 → 뜨거운 요리 → 디저트 → 전통 음료 순으로 묶어 보여 준다 */
   var FOOD_GROUPS = [
     {k:'salad',   t:'샐러드',       en:'Salad'},
     {k:'cold',    t:'차가운 요리',  en:'Cold Dishes'},
+    {k:'sushi',   t:'일식 · 초밥',  en:'Sushi'},
     {k:'korean',  t:'한식',         en:'Korean'},
     {k:'hot',     t:'뜨거운 요리',  en:'Hot Dishes'},
     {k:'dessert', t:'디저트',       en:'Dessert'},
