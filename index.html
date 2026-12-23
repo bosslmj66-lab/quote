@@ -1947,7 +1947,7 @@
     // 달력 뱃지·표에서 쓰는 짧은 홀 이름
     function shortHallName(name) {
       if (String(name || '').indexOf('통합') >= 0) return '골드엔젤+그린로즈';
-      return String(name || '').replace('엔젤홀', '').replace('로즈홀', '').replace('홀', '');
+      return String(name || '').replace(/홀$/, '');
     }
 
     const BOOKING_STORAGE_KEY = 'haneul_bookings_v1';
