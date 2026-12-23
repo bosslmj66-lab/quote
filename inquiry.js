@@ -270,6 +270,19 @@
     document.body.style.overflow = '';
   }
 
+  // 홀 이름 표기 통일(2026-12-23): 옛 값(골드·그린·퍼플·골드+그린 통합)도 새 이름으로 보여 준다
+  function hallName(h) {
+    var s = String(h == null ? '' : h).trim();
+    if (!s) return '';
+    if (s.indexOf('통합') >= 0 || (s.indexOf('골드') >= 0 && s.indexOf('그린') >= 0)) return '골드엔젤+그린로즈 통합홀';
+    if (s.indexOf('퍼플') >= 0) return '바이올렛홀';
+    if (s.indexOf('골드') >= 0) return '골드엔젤홀';
+    if (s.indexOf('그린') >= 0) return '그린로즈홀';
+    if (s.indexOf('바이올렛') >= 0 || s.indexOf('바이오렛') >= 0) return '바이올렛홀';
+    if (s.indexOf('아리아') >= 0) return '아리아홀';
+    return s + (/홀$/.test(s) ? '' : '홀');
+  }
+
   function card(q) {
     var mine = api && api.myType === q.type;
     var kindLabel = q.type === 'catering' ? '출장 케이터링' : '홀(연회장) 행사';
@@ -279,7 +292,7 @@
     var bits = [];
     if (q.date) bits.push(esc(q.date));
     if (q.guests) bits.push(nums(q.guests));
-    if (q.hall) bits.push(esc(q.hall) + '홀');
+    if (q.hall) bits.push(esc(hallName(q.hall)));
     if (q.menu) bits.push(esc(q.menu));
     if (q.amount) bits.push('<b class="text-slate-900">' + won(q.amount) + '</b>');
     var msg = String(q.msg || '').trim();

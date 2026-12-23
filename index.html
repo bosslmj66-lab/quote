@@ -841,7 +841,7 @@
               <select id="bkHall" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 <option value="골드엔젤홀">골드엔젤홀</option>
                 <option value="그린로즈홀">그린로즈홀</option>
-                <option value="골드+그린 통합홀">골드+그린 통합홀 (120~200명)</option>
+                <option value="골드엔젤+그린로즈 통합홀">골드엔젤+그린로즈 통합홀 (120~200명)</option>
                 <option value="바이올렛홀">바이올렛홀</option>
                 <option value="아리아홀">아리아홀</option>
                 <option value="출장">출장 (케이터링)</option>
@@ -933,7 +933,7 @@
               <option value="all">전체 홀</option>
               <option value="골드엔젤홀">골드엔젤홀</option>
               <option value="그린로즈홀">그린로즈홀</option>
-              <option value="골드+그린 통합홀">골드+그린 통합홀</option>
+              <option value="골드엔젤+그린로즈 통합홀">골드엔젤+그린로즈 통합홀</option>
               <option value="바이올렛홀">바이올렛홀</option>
               <option value="아리아홀">아리아홀</option>
             </select>
@@ -1063,7 +1063,7 @@
           <select id="ctHall" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none">
             <option value="골드엔젤홀">골드엔젤홀</option>
             <option value="그린로즈홀">그린로즈홀</option>
-            <option value="골드+그린 통합홀">골드+그린 통합홀 (120~200명)</option>
+            <option value="골드엔젤+그린로즈 통합홀">골드엔젤+그린로즈 통합홀 (120~200명)</option>
             <option value="바이올렛홀">바이올렛홀</option>
             <option value="아리아홀">아리아홀</option>
           </select>
@@ -1615,7 +1615,7 @@
               <select id="rcHall" class="rc-in w-full">
                 <option value="골드엔젤홀">골드엔젤홀</option>
                 <option value="그린로즈홀">그린로즈홀</option>
-                <option value="골드+그린 통합홀">골드+그린 통합홀</option>
+                <option value="골드엔젤+그린로즈 통합홀">골드엔젤+그린로즈 통합홀</option>
                 <option value="바이올렛홀">바이올렛홀</option>
                 <option value="아리아홀">아리아홀</option>
               </select>
@@ -1795,7 +1795,7 @@
             <select id="ddayHall" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none">
               <option value="골드엔젤홀">골드엔젤홀</option>
               <option value="그린로즈홀">그린로즈홀</option>
-              <option value="골드+그린 통합홀">골드+그린 통합홀</option>
+              <option value="골드엔젤+그린로즈 통합홀">골드엔젤+그린로즈 통합홀</option>
               <option value="바이올렛홀">바이올렛홀</option>
               <option value="아리아홀">아리아홀</option>
             </select>
@@ -1887,7 +1887,7 @@
     const HALLS = [
       { id: 'gold', name: '골드엔젤홀', capacity: '70~125석', desc: '고급 골드 인테리어', recMin: 70 },
       { id: 'green', name: '그린로즈홀', capacity: '50~100석', desc: '단정한 블루 계열', recMin: 50 },
-      { id: 'goldgreen', name: '골드+그린 통합홀', capacity: '120~200명', desc: '골드·그린 동시 사용 · 기본 대관료 적용', recMin: 120, rentDefault: 250000 },
+      { id: 'goldgreen', name: '골드엔젤+그린로즈 통합홀', capacity: '120~200명', desc: '골드엔젤·그린로즈 동시 사용 · 기본 대관료 적용', recMin: 120, rentDefault: 250000 },
       { id: 'violet', name: '바이올렛홀', capacity: '최대 100석', desc: '심플하고 단아한 연출', recMin: 50 },
       { id: 'aria', name: '아리아홀', capacity: '30~80석', desc: '고풍스러운 목재 마감', recMin: 30 }
     ];
@@ -1931,9 +1931,22 @@
       if (on) setTimeout(() => custom.focus(), 0);
     }
 
+    // 옛 홀 이름(골드·그린·퍼플·골드+그린 통합)도 기준 명칭으로 맞춘다 — 화면 표기는 새 이름, 시트·장부에 남은 옛 값은 불러올 때 변환
+    function canonicalHallName(name) {
+      const s = String(name == null ? '' : name).trim();
+      if (!s || s.indexOf('출장') === 0) return s;
+      if (s.indexOf('통합') >= 0 || (s.indexOf('골드') >= 0 && s.indexOf('그린') >= 0)) return '골드엔젤+그린로즈 통합홀';
+      if (s.indexOf('퍼플') >= 0) return '바이올렛홀';
+      if (s.indexOf('골드') >= 0) return '골드엔젤홀';
+      if (s.indexOf('그린') >= 0) return '그린로즈홀';
+      if (s.indexOf('바이올렛') >= 0 || s.indexOf('바이오렛') >= 0) return '바이올렛홀';
+      if (s.indexOf('아리아') >= 0) return '아리아홀';
+      return s;
+    }
+
     // 달력 뱃지·표에서 쓰는 짧은 홀 이름
     function shortHallName(name) {
-      if (name === '골드+그린 통합홀') return '골드+그린';
+      if (String(name || '').indexOf('통합') >= 0) return '골드엔젤+그린로즈';
       return String(name || '').replace('엔젤홀', '').replace('로즈홀', '').replace('홀', '');
     }
 
@@ -2060,7 +2073,7 @@
         const raw = localStorage.getItem(BOOKING_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) return normalizeBookings(parsed);
         }
       } catch (e) {}
       return [];
@@ -2169,7 +2182,11 @@
     }
 
     function normalizeBookings(list) {
-      return (list || []).map(b => Object.assign({ estimate: 0 }, b));
+      return (list || []).map(b => {
+        const o = Object.assign({ estimate: 0 }, b);
+        if (o.hall) o.hall = canonicalHallName(o.hall);
+        return o;
+      });
     }
 
     async function sheetPost(action, payload) {
@@ -3492,6 +3509,7 @@ ${DIV}
     const HALL_BADGE = {
       '골드엔젤홀': 'bg-amber-100 text-amber-900 border-amber-200',
       '그린로즈홀': 'bg-emerald-100 text-emerald-900 border-emerald-200',
+      '골드엔젤+그린로즈 통합홀': 'bg-orange-100 text-orange-900 border-orange-200',
       '골드+그린 통합홀': 'bg-orange-100 text-orange-900 border-orange-200',
       '바이올렛홀': 'bg-violet-100 text-violet-900 border-violet-200',
       '아리아홀': 'bg-sky-100 text-sky-900 border-sky-200',
@@ -3501,6 +3519,7 @@ ${DIV}
     const HALL_DOT = {
       '골드엔젤홀': 'bg-amber-500',
       '그린로즈홀': 'bg-emerald-500',
+      '골드엔젤+그린로즈 통합홀': 'bg-orange-500',
       '골드+그린 통합홀': 'bg-orange-500',
       '바이올렛홀': 'bg-violet-500',
       '아리아홀': 'bg-sky-500',
@@ -3510,7 +3529,7 @@ ${DIV}
     function loadContracts() {
       try {
         const raw = localStorage.getItem(CONTRACT_STORAGE_KEY);
-        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p.map(c => { if (c && c.hall) c.hall = canonicalHallName(c.hall); return c; }); }
       } catch (e) {}
       return [];
     }
@@ -4022,7 +4041,7 @@ ${DIV}
     function loadCancelledContracts() {
       try {
         const raw = localStorage.getItem(CANCELLED_STORAGE_KEY);
-        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p.map(c => { if (c && c.hall) c.hall = canonicalHallName(c.hall); return c; }); }
       } catch (e) {}
       return [];
     }
@@ -4365,7 +4384,7 @@ ${DIV}
     function loadQuotes() {
       try {
         const raw = localStorage.getItem(QUOTE_STORAGE_KEY);
-        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p.map(c => { if (c && c.hallName) c.hallName = canonicalHallName(c.hallName); return c; }); }
       } catch (e) {}
       return [];
     }
@@ -4578,7 +4597,7 @@ ${DIV}
     function loadCancelledQuotes() {
       try {
         const raw = localStorage.getItem(CANCELLED_QUOTES_KEY);
-        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p.map(c => { if (c && c.hallName) c.hallName = canonicalHallName(c.hallName); return c; }); }
       } catch (e) {}
       return [];
     }
@@ -4800,7 +4819,7 @@ ${DIV}
       editingBookingId = id;
       document.getElementById('bkDate').value = b.date;
       setSlotValue('bkSlot', 'bkSlotCustom', b.slot);
-      document.getElementById('bkHall').value = b.hall;
+      document.getElementById('bkHall').value = canonicalHallName(b.hall);
       setEventTypeValue('bkType', 'bkTypeCustom', b.type);
       document.getElementById('bkCustomer').value = b.customer;
       document.getElementById('bkPhone').value = b.phone || '';
@@ -7020,7 +7039,7 @@ ${DIV}
       }
 
       if (rec.hall) {
-        const key = String(rec.hall).replace(/\s*홀$/, '').trim();
+        const key = canonicalHallName(rec.hall).replace(/\s*홀$/, '').trim();
         const hall = HALLS.find(h => h.name.indexOf(key) === 0) || HALLS.find(h => h.name.indexOf(key) >= 0);
         if (hall) selectedHallId = hall.id;
       }
@@ -7116,7 +7135,7 @@ ${DIV}
         const bits = [];
         if (q.date) bits.push('행사 ' + esc(q.date));
         if (q.guests) bits.push(Number(q.guests).toLocaleString('ko-KR') + '명');
-        if (q.hall) bits.push(esc(q.hall) + '홀');
+        if (q.hall) bits.push(esc(canonicalHallName(q.hall)));
         if (q.menu) bits.push(esc(q.menu));
         if (q.amount) bits.push('<b class="text-slate-900">예상 ' + Number(q.amount).toLocaleString('ko-KR') + '원</b>');
         const next = q.read ? '확인한 문의입니다. 필요하면 견적서에 다시 채울 수 있습니다.'
