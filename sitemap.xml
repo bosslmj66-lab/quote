@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://bosslmj66-lab.github.io/quote/promo.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -22,9 +22,14 @@
       <image:caption>돌잔치와 생신연회 — 최대 100석</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://bosslmj66-lab.github.io/quote/assets/hero-lobby.webp</image:loc>
-      <image:title>하늘정원더파티 입구 로비</image:title>
-      <image:caption>샹들리에와 뷔페 라인이 있는 로비</image:caption>
+      <image:loc>https://bosslmj66-lab.github.io/quote/assets/hall-green.webp</image:loc>
+      <image:title>그린로즈홀 전경</image:title>
+      <image:caption>무대와 스크린을 갖춘 전통상차림 — 50~100석</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://bosslmj66-lab.github.io/quote/assets/hall-aria.webp</image:loc>
+      <image:title>아리아홀 전경</image:title>
+      <image:caption>고풍스러운 목재 마감의 전통상차림 — 30~80석</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://bosslmj66-lab.github.io/quote/assets/hero-catering.webp</image:loc>
