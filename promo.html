@@ -210,6 +210,21 @@
 
   /* ── estimator ── */
   .est{display:grid;gap:18px}
+  /* 예상 견적 맨 위 전화 상담 배너 */
+  .est-call{display:grid;gap:10px;margin:0 0 18px;padding:16px;border-radius:16px;background:var(--charcoal);color:var(--ivory);border:1px solid rgba(201,168,106,.5);box-shadow:0 14px 34px -22px rgba(20,22,26,.7)}
+  .est-call-txt{min-width:0;text-align:center}
+  .est-call-txt b{display:block;font-size:15.5px;font-weight:800;color:#f6e9cb;line-height:1.4;letter-spacing:-.01em}
+  .est-call-txt small{display:block;margin-top:3px;font-size:13px;color:#c2baa9;line-height:1.5}
+  .est-call-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:12px 18px;border-radius:999px;background:linear-gradient(135deg,#e3cb9c,#c9a86a);color:#1c1a15;font-size:16px;font-weight:900;line-height:1.2;letter-spacing:-.01em;white-space:nowrap}
+  .est-call-btn .ph-ic{font-size:17px;line-height:1}
+  .est-call:hover .est-call-btn{filter:brightness(1.05)}
+  .est-call:active .est-call-btn{transform:translateY(1px)}
+  .est-call:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media (min-width:640px){
+    .est-call{grid-template-columns:1fr auto;align-items:center;gap:16px;padding:16px 20px}
+    .est-call-txt{text-align:left}
+    .est-call-btn{padding:12px 26px}
+  }
   .tabs{display:flex;gap:8px;background:#eae3d4;padding:5px;border-radius:14px}
   .tab{flex:1;border:0;background:transparent;border-radius:10px;padding:12px 8px;font-weight:800;font-size:14px;color:#6d6450}
   .tab[aria-selected="true"]{background:#fff;color:var(--charcoal);box-shadow:0 8px 20px -14px rgba(0,0,0,.5)}
@@ -359,18 +374,17 @@
   }
 
   /* ── visit ── */
-  .visit{display:grid;gap:16px}
+  .visit{display:grid;gap:16px;max-width:820px}
   .visit-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
   .visit-card h3{margin:0 0 12px;font-family:var(--serif);font-size:19px}
   .vrow{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
   .vrow:last-child{border-bottom:0}
   .vrow dt{color:#6b6253;font-weight:800;font-size:13px;letter-spacing:.04em}
   .vrow dd{margin:0;color:var(--ink)}
-  .map-card{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#dfe6ea;min-height:220px;display:grid;place-items:center;text-align:center;padding:24px}
-  .map-card .pin{font-size:34px;line-height:1}
-  .map-card b{display:block;margin-top:8px;font-size:14.5px}
-  .map-card span{font-size:13px;color:#5c6a72}
-  .map-card a{margin-top:14px}
+  .visit-map{display:flex;width:100%;min-height:48px;margin-top:16px;border-radius:12px;background:var(--charcoal);color:#fff;font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+  .visit-map:hover{filter:brightness(1.12)}
+  .visit-map:active{transform:translateY(1px)}
+  .visit-map .pin-ic{font-size:16px;line-height:1}
 
   /* ── footer ── */
   footer{background:var(--charcoal);color:#a9a294;padding:34px 0 40px;font-size:13px}
@@ -433,7 +447,6 @@
     .cta3{grid-template-columns:1fr 1fr}
     .cta3 .btn:first-child{grid-column:1 / -1}
     .cta3 .btn-map{grid-column:1 / -1}
-    .visit{grid-template-columns:1.05fr .95fr}
   }
   @media (min-width:1024px){
     .points{grid-template-columns:repeat(4,1fr);gap:16px}
@@ -819,6 +832,14 @@
         <p>조건만 고르시면 예상 금액이 바로 계산됩니다. 표시되는 금액은 예상치이며, 부가세 포함·별도는 메뉴에 따라 다릅니다(일반행사 메뉴는 부가세(VAT 10%) 별도). 결과 화면에 표시된 기준을 확인해 주세요. 실제 견적은 예약실 상담으로 확정됩니다.</p>
       </div>
 
+      <a class="est-call" href="tel:02-978-6677" aria-label="전화 상담 02-978-6677 바로 걸기">
+        <span class="est-call-txt">
+          <b>날짜·시간·홀 고민되시나요?</b>
+          <small>예약실에서 바로 안내해 드립니다</small>
+        </span>
+        <span class="est-call-btn"><span class="ph-ic" aria-hidden="true">📞</span> 전화 상담 02-978-6677</span>
+      </a>
+
       <div class="est">
         <div class="tabs" role="tablist" aria-label="견적 종류">
           <button class="tab" id="tabHall" role="tab" aria-selected="true" aria-controls="panelHall">연회장 · 홀 행사</button>
@@ -1131,16 +1152,7 @@
             <div class="vrow"><dt>주차</dt><dd>건물 주차 200대 · 보조 주차장 300대 포함 최대 500대 무료</dd></div>
             <div class="vrow"><dt>이메일</dt><dd>theparty7@naver.com</dd></div>
           </dl>
-        </div>
-        <div class="map-card">
-          <div>
-            <div class="pin" aria-hidden="true"></div>
-            <b>네이버 지도에서 길찾기</b>
-            <span>중랑구 숙선옹주로 6-9 · 묵동자이 101동 지하 1층</span>
-            <div>
-              <a class="btn btn-dark" href="https://map.naver.com/p/search/%ED%95%98%EB%8A%98%EC%A0%95%EC%9B%90%EB%8D%94%ED%8C%8C%ED%8B%B0" target="_blank" rel="noopener">네이버 지도로 열기</a>
-            </div>
-          </div>
+          <a class="visit-map" href="https://map.naver.com/p/search/%ED%95%98%EB%8A%98%EC%A0%95%EC%9B%90%EB%8D%94%ED%8C%8C%ED%8B%B0" target="_blank" rel="noopener"><span class="pin-ic" aria-hidden="true">📍</span> 네이버 지도로 열기</a>
         </div>
       </div>
     </div>
