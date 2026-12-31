@@ -31,6 +31,9 @@
   var urlApplied = false;
   var timer = null;
   var pendingRead = {};        // id → 저장 요청 중인 read 상태 (서버 응답 전에도 화면이 되돌아가지 않게)
+  var totalCount = null;       // 서버가 알려 준 전체 문의 수 (페이징 응답 total)
+  var hasMore = false;         // 서버에 더 이전 문의가 남았는지
+  var loadingMore = false;
   var baseTitle = document.title;
   var audioCtx = null;
   var swReg = null;
@@ -196,7 +199,7 @@
         '<div class="flex items-start gap-2 border-b border-slate-100 px-4 py-3">' +
           '<div class="min-w-0">' +
             '<h3 class="text-base font-bold text-slate-900">📩 온라인 상담 문의</h3>' +
-            '<p class="mt-0.5 text-[11px] leading-relaxed text-slate-500">홍보 페이지에서 들어온 신청입니다. 「견적서에 채우기」를 누르면 상담 내용이 그대로 들어가고, 확인한 문의는 목록에서 사라집니다.</p>' +
+            '<p class="mt-0.5 text-[11px] leading-relaxed text-slate-500">홍보 페이지에서 들어온 신청입니다. 「견적서에 채우기」를 눌러도 확인 완료로 바뀌지 않으며, 다 본 문의는 「확인 완료(숨김)」 버튼을 눌러야 목록에서 사라집니다.</p>' +
           '</div>' +
           '<button type="button" data-inq-close class="ml-auto shrink-0 rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-100">✕</button>' +
         '</div>' +
@@ -333,14 +336,48 @@
       if (!!a.read !== !!b.read) return a.read ? 1 : -1;
       return String(b.at).localeCompare(String(a.at));
     });
+    // 지금 화면에 올라온 건수 안내 — 200건까지만 읽어 오므로 몇 건이 표시 중인지 밝힌다
+    var infoText = (totalCount !== null && totalCount > list.length)
+      ? ('전체 ' + totalCount + '건 중 최근 ' + list.length + '건 표시')
+      : ('최근 ' + list.length + '건 표시');
+    var noteHtml = list.length ? '<p class="pb-1 text-[11px] text-slate-500" data-inq-count>' + esc(infoText) + '</p>' : '';
+    var moreHtml = hasMore
+      ? '<button type="button" data-more class="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">' + (loadingMore ? '불러오는 중…' : '이전 문의 더 보기') + '</button>'
+      : '';
     if (!items.length) {
       var n = readCount();
-      body.innerHTML = '<p class="py-10 text-center text-xs leading-relaxed text-slate-400">새 상담 문의가 없습니다.<br>손님이 홍보 페이지에서 상담을 신청하면 여기에 바로 뜹니다.' +
+      body.innerHTML = noteHtml + '<p class="py-10 text-center text-xs leading-relaxed text-slate-400">새 상담 문의가 없습니다.<br>손님이 홍보 페이지에서 상담을 신청하면 여기에 바로 뜹니다.' +
         (n && !showRead ? '<br><span class="text-slate-500">확인한 문의 ' + n + '건은 아래 「확인한 문의 ' + n + '건 보기」에서 다시 볼 수 있습니다.</span>' : '') +
-        '</p>';
+        '</p>' + moreHtml;
       return;
     }
-    body.innerHTML = items.map(card).join('');
+    body.innerHTML = noteHtml + items.map(card).join('') + moreHtml;
+  }
+
+  // 「이전 문의 더 보기」 — 서버에 남은 다음 페이지(offset)를 이어 붙인다
+  function loadMore() {
+    if (!api || !api.list || loadingMore || !hasMore) return;
+    loadingMore = true;
+    renderList();
+    Promise.resolve(api.list({ offset: list.length, limit: 200 })).then(function (d) {
+      loadingMore = false;
+      if (!d || !d.ok || !Array.isArray(d.inquiries)) { renderList(); return; }
+      var seen = {};
+      for (var i = 0; i < list.length; i++) seen[list[i].id] = true;
+      for (var j = 0; j < d.inquiries.length; j++) {
+        var q = d.inquiries[j];
+        if (!seen[q.id]) { list.push(q); seen[q.id] = true; }
+      }
+      if (typeof d.total === 'number') totalCount = d.total;
+      hasMore = !!d.hasMore;
+      applyPending();
+      renderBanner();
+      renderList();
+    }, function () {
+      loadingMore = false;
+      renderList();
+      if (api.toast) api.toast('이전 문의를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+    });
   }
 
   function findRec(id) {
@@ -351,15 +388,14 @@
   function onListClick(e) {
     var btn = e.target.closest ? e.target.closest('button') : null;
     if (!btn) return;
+    if (btn.hasAttribute('data-more')) { e.preventDefault(); loadMore(); return; }
     var wrap = btn.closest('[data-id]');
     var rec = wrap ? findRec(wrap.getAttribute('data-id')) : null;
     if (!rec) return;
     if (btn.hasAttribute('data-fill')) { e.preventDefault(); fill(rec); return; }
     if (btn.hasAttribute('data-cross')) {
       e.preventDefault();
-      // 반대쪽 페이지로 넘어가면 그쪽 fill(rec)에서 다시 한 번 확인 표시를 보낸다.
-      // 여기서도 미리 보내 두어 이동이 취소되거나 상대 페이지가 잠겨 있어도 확인한 것으로 남게 한다.
-      if (!rec.read) mark(rec, true, true);
+      // 반대쪽 페이지로 이동만 한다 — 확인 완료는 「확인 완료(숨김)」 버튼으로만 표시한다 (2026-12-31)
       if (api && api.crossUrl) window.location.href = api.crossUrl(rec);
       return;
     }
@@ -372,8 +408,7 @@
       var ok = api.fill(rec);
       if (ok === false) return;
       close();
-      // 견적서로 채웠으면 확인한 문의다 — 배너 건수를 줄이고 목록에서 숨긴다
-      if (!rec.read) mark(rec, true, true);
+      // 견적서에 채우기만으로는 확인 완료로 바꾸지 않는다 — 「확인 완료(숨김)」 버튼을 눌러야 처리된다 (2026-12-31)
       if (api.afterFill) api.afterFill(rec);
     } catch (err) {
       if (api.toast) api.toast('견적서를 채우지 못했습니다: ' + err.message);
@@ -416,9 +451,11 @@
   // ── 불러오기 ─────────────────────────────────────────────
   function refresh() {
     if (!api || !api.ready || !api.ready()) return Promise.resolve();
-    return Promise.resolve(api.list()).then(function (d) {
+    return Promise.resolve(api.list({ offset: 0, limit: 200 })).then(function (d) {
       if (!d || !d.ok || !Array.isArray(d.inquiries)) return;
       var fresh = d.inquiries;
+      totalCount = (typeof d.total === 'number') ? d.total : null;
+      hasMore = !!d.hasMore;
       if (loadedOnce && lastIds) {
         var known = {};
         lastIds.forEach(function (id) { known[id] = true; });
